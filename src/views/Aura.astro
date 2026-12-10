@@ -378,9 +378,19 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .res-photo .blob { animation: drift 10s ease-in-out infinite alternate; }
   .res-photo .b2 { animation-direction: alternate-reverse; animation-duration: 12s; }
   .hero .shroom { animation: float 5s ease-in-out infinite; }
-  /* one composited layer for the whole photo, as the result card has: each drifting light composited on its own
-     inside the tilted polaroid left thin grey seams at its edges on GPU-drawn screens */
-  .hero .photo { backface-visibility: hidden; }
+  /* GPU screens drew each drifting light's box edge as a thin grey line inside the tilted photo. Each box is 2.5x
+     wider around the same centre, the gradient ends at 40% and the drift is divided by 2.5, so the light looks and
+     moves the same, but every box edge stays outside the photo, where the clip hides it */
+  .hero .blob { background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 55%, transparent) 20%, transparent 40%); animation-name: drift-wide; }
+  .hero .blob.b1 { inset: -69% -57% -41% -93%; }
+  .hero .blob.b2 { inset: -57% -93.5% -73% -51.5%; }
+  .hero .blob.b3 { inset: -28% -43% -92% -67%; }
+  .hero .blob.b4 { inset: -83.5% -81% -21.5% -29%; }
+  @keyframes drift-wide {
+    0% { translate: 0 0; scale: 1; }
+    50% { translate: 3.2% -2.4%; scale: 1.12; }
+    100% { translate: -2.4% 2.8%; scale: 0.94; }
+  }
 
   /* ================= intro ================= */
   .intro {
