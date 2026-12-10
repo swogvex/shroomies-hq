@@ -8,7 +8,7 @@ draft: false
 
 ## Who runs this site
 
-Shroomies HQ (shroomieshq.fan) is run by **swogvex**, a private person living in Spain, as a personal and non-commercial project. The site has no ads, sells nothing and takes no donations.
+Shroomies HQ (shroomieshq.xyz) is run by **swogvex**, a private person living in Spain, as a personal and non-commercial project. The site has no ads, sells nothing and takes no donations.
 
 Contact: [git.swogvex@gmail.com](mailto:git.swogvex@gmail.com). Messages are read by the person who runs the site, usually within a week.
 

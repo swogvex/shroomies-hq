@@ -215,7 +215,7 @@ if (root) {
   );
 
   // ---- copy and the aura card ----
-  const copyText = () => (last!.era ? fill('copyText', { era: eraOf[last!.era].name, song: last!.song.title }) : fill('copyTextSolo', { song: last!.song.title })) + ' — shroomieshq.fan/aura';
+  const copyText = () => (last!.era ? fill('copyText', { era: eraOf[last!.era].name, song: last!.song.title }) : fill('copyTextSolo', { song: last!.song.title })) + ' — shroomieshq.xyz/aura';
   $('[data-copy]').addEventListener('click', async () => {
     const status = $('[data-copy-status]');
     try {
