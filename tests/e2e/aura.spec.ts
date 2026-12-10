@@ -209,3 +209,25 @@ test.describe('phone', () => {
     expect(broken).toEqual([]);
   });
 });
+
+test('phones: the reveal never makes the page wider than the screen (no zoom-out after the card)', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.goto('/aura/');
+  const d = await pageData(page);
+  await page.locator('[data-start]').click();
+  await answerAll(page, answersFor(d, false));
+  // sample the page width through the whole reveal (sparks fly out for ~2 s)
+  const widest = await page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let max = 0;
+        const t0 = performance.now();
+        const tick = () => {
+          max = Math.max(max, document.documentElement.scrollWidth);
+          performance.now() - t0 < 3500 ? requestAnimationFrame(tick) : done(max);
+        };
+        tick();
+      }),
+  );
+  expect(widest).toBeLessThanOrEqual(375);
+});
