@@ -15,15 +15,15 @@ describe('journal helpers', () => {
 });
 
 describe('rss', () => {
-  const channel = { title: 'Shroomies HQ · Journal', link: 'https://shroomieshq.fan/journal/', self: 'https://shroomieshq.fan/rss.xml', description: 'Fan journal', language: 'en' };
+  const channel = { title: 'Shroomies HQ · Journal', link: 'https://shroomieshq.xyz/journal/', self: 'https://shroomieshq.xyz/rss.xml', description: 'Fan journal', language: 'en' };
 
   it('escapes every text and has the required elements', () => {
-    const out = rss(channel, [{ title: 'A <b> & "quote"', link: 'https://shroomieshq.fan/journal/a/', date: '2026-11-12', summary: "it's </description><x>", category: 'Tour' }]);
+    const out = rss(channel, [{ title: 'A <b> & "quote"', link: 'https://shroomieshq.xyz/journal/a/', date: '2026-11-12', summary: "it's </description><x>", category: 'Tour' }]);
     expect(out).toContain('<title>A &lt;b&gt; &amp; &quot;quote&quot;</title>');
     expect(out).toContain('<description>it&apos;s &lt;/description&gt;&lt;x&gt;</description>');
     expect(out).toContain('<pubDate>Thu, 12 Nov 2026 00:00:00 GMT</pubDate>');
     expect(out).toContain('<language>en</language>');
-    expect(out).toContain('<guid isPermaLink="true">https://shroomieshq.fan/journal/a/</guid>');
+    expect(out).toContain('<guid isPermaLink="true">https://shroomieshq.xyz/journal/a/</guid>');
     expect(out).not.toMatch(/<x>/);
   });
 

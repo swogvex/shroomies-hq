@@ -4,7 +4,7 @@ import vercel from '@astrojs/vercel';
 import search, { spanish404 } from './integrations/search.ts';
 
 export default defineConfig({
-  site: 'https://shroomieshq.fan',
+  site: 'https://shroomieshq.xyz',
   trailingSlash: 'always',
   i18n: {
     // locale list lives here and in src/i18n/index.ts; PT and JA can join later

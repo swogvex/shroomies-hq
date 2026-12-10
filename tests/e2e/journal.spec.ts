@@ -72,7 +72,7 @@ for (const [path, lang] of [['/rss.xml', 'en'], ['/es/rss.xml', 'es']] as const)
     expect(feed.items).toBeGreaterThan(0);
     expect(feed.items).toBeLessThanOrEqual(30);
     expect(feed.complete).toBe(true);
-    for (const link of feed.links) expect(link).toMatch(lang === 'es' ? /^https:\/\/shroomieshq\.fan\/es\/journal\/[a-z0-9-]+\/$/ : /^https:\/\/shroomieshq\.fan\/journal\/[a-z0-9-]+\/$/);
+    for (const link of feed.links) expect(link).toMatch(lang === 'es' ? /^https:\/\/shroomieshq\.xyz\/es\/journal\/[a-z0-9-]+\/$/ : /^https:\/\/shroomieshq\.xyz\/journal\/[a-z0-9-]+\/$/);
   });
 }
 

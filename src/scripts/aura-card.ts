@@ -166,7 +166,7 @@ export async function drawCard(canvas: HTMLCanvasElement, format: CardFormat, ca
     ctx.fillText(card.s.fanLine!, x, H - 70, width);
     plain(ctx, '700 22px "Atkinson Hyperlegible Next", sans-serif');
     ctx.fillStyle = INK;
-    ctx.fillText('shroomieshq.fan/aura', x, H - 40);
+    ctx.fillText('shroomieshq.xyz/aura', x, H - 40);
   } else {
     // story: the era's night colour with the strobe edge, polaroid in the middle
     const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -203,6 +203,6 @@ export async function drawCard(canvas: HTMLCanvasElement, format: CardFormat, ca
     ctx.fillText(card.s.fanLine!, W / 2, H - 82, W - 140);
     plain(ctx, '700 28px "Atkinson Hyperlegible Next", sans-serif');
     ctx.fillStyle = '#ffffff';
-    ctx.fillText('shroomieshq.fan/aura', W / 2, H - 46);
+    ctx.fillText('shroomieshq.xyz/aura', W / 2, H - 46);
   }
 }
