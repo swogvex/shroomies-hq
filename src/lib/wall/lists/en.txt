@@ -1,0 +1,64 @@
+# HARD BLOCK (English). A note with any of these is refused and never stored (16-moderation step 3).
+# Owner reviews this file. One entry per line; "word*" also blocks words that start with it.
+# Matched on a folded form: lowercase, no accents, leetspeak undone, repeated letters squeezed.
+# NOT here on purpose: everyday swearing (fuck, shit, bitch…): her own titles use it ("SPOILED BITCH", "APESHIT",
+# "You're So Fucking Mean To Me") and fans quote them. Every note is read before it goes up anyway.
+
+# self-harm and threats
+kill yourself
+kill urself
+kys
+go die
+hope you die
+hope u die
+neck yourself
+slit your wrists
+i will kill you
+rape*
+
+# slurs (race, origin, religion)
+nigger*
+nigga*
+chink*
+gook*
+spic
+spics
+wetback*
+beaner*
+kike*
+raghead*
+towelhead*
+sand nigger*
+paki
+pakis
+coon
+coons
+jigaboo*
+porch monkey*
+gypsy scum
+
+# slurs (sexuality, gender, disability)
+faggot*
+fag
+fags
+dyke*
+tranny*
+shemale*
+retard*
+spaz
+
+# targeted sexual insults
+whore*
+slut*
+cunt*
+skank*
+thot
+thots
+
+# hate
+heil hitler
+sieg heil
+white power
+gas the*
+14 88
+1488

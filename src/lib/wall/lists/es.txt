@@ -1,0 +1,55 @@
+# BLOQUEO DURO (español). Una nota con cualquiera de estas se rechaza y no se guarda (16-moderation paso 3).
+# El owner revisa este archivo. Una entrada por línea; "palabra*" bloquea también lo que empieza así.
+# Se compara en forma plegada: minúsculas, sin tildes, leetspeak deshecho, letras repetidas juntas.
+# NO están a propósito: tacos de uso común (joder, mierda, coño…) que los fans usan con cariño. Todo se lee antes.
+
+# autolesión y amenazas
+matate
+mátate
+suicidate
+suicídate
+ojala te mueras
+ojalá te mueras
+ojala te mueras ya
+te voy a matar
+violar*
+violacion
+violación
+
+# insultos racistas y de origen
+negrata*
+sudaca*
+panchito*
+moro de mierda
+moros de mierda
+indio de mierda
+gitano de mierda
+
+# insultos por sexualidad, género o discapacidad
+maricon*
+maricón*
+marica
+maricas
+bollera*
+tortillera*
+travelo*
+mongolo*
+mongola*
+subnormal*
+retrasado mental
+retrasada mental
+
+# insultos sexuales dirigidos
+puta
+putas
+putita*
+zorra
+zorras
+guarra
+guarras
+perra asquerosa
+
+# odio
+heil hitler
+sieg heil
+1488

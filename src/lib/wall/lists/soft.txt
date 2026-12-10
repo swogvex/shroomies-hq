@@ -1,0 +1,80 @@
+# DOUBTFUL (both languages): the note is stored as pending but flagged, so the owner reads it first (step 4).
+# Borderline insults, sexual words, and anything that tends to start fights.
+# Owner: add here the names of other artists that come up in hostile comparisons; mentions get flagged, not blocked.
+
+# insults (en)
+idiot*
+stupid
+dumb
+loser*
+ugly
+fat
+pathetic
+trash
+garbage
+clown
+fake
+fraud
+flop*
+talentless
+overrated
+cringe
+hate you
+hate her
+plagiar*
+copied
+copycat
+ripoff
+rip off
+steal*
+stole
+
+# sexual (en)
+sex*
+nude*
+naked
+horny
+boob*
+tits
+dick
+pussy
+porn*
+
+# insultos (es)
+idiota*
+estupid*
+tonta
+tonto
+imbecil*
+imbécil*
+gilipollas
+pendej*
+cabron*
+cabrón*
+fea
+feo
+gorda
+gordo
+basura
+fracasad*
+patetic*
+patétic*
+falsa
+falso
+sobrevalorad*
+te odio
+la odio
+plagi*
+copia
+copiona
+robó
+robo
+
+# sexual (es)
+sexo
+desnud*
+tetas
+culo
+polla
+verga
+porno
