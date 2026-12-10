@@ -191,6 +191,12 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
 <style>
   /* ---------- plain dock: no JS, print, reader mode ---------- */
   .remote {
+    /* the remote's own ink, accent and lit key, so the light theme can turn it into a white remote */
+    --r-ink: var(--c-flash);
+    --r-accent: var(--c-lcd-1);
+    --r-on-hi: var(--c-flash);
+    --r-on-lo: var(--c-key-on-lo);
+    --r-on-ink: var(--c-ink);
     position: fixed;
     z-index: 50;
     inset-inline: 0;
@@ -200,9 +206,25 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
     margin-inline: auto;
     padding: 0.5rem;
     background: var(--c-remote-lo);
-    color: var(--c-flash);
+    color: var(--r-ink);
     border: 1px solid var(--c-remote-edge);
     box-shadow: 6px 6px 0 var(--c-strobe);
+  }
+  /* light theme: a white plastic remote with ink keys and outline (the other remote-coloured objects stay dark) */
+  :global([data-theme='light']) .remote {
+    --c-remote-hi: #ffffff;
+    --c-remote-mid: #f1f1f4;
+    --c-remote-lo: #dfe0e7;
+    --c-remote-edge: #121216;
+    --c-remote-line: #b4b6c4;
+    --c-remote-label: #4a4b55;
+    --c-key-hi: #ffffff;
+    --c-key-lo: #e4e5ec;
+    --r-ink: #121216;
+    --r-accent: #365f0b;
+    --r-on-hi: #41434f;
+    --r-on-lo: #121216;
+    --r-on-ink: #ffffff;
   }
   .skin { display: none; }
   .remote[data-keyboard] { display: none !important; }
@@ -217,7 +239,7 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
     padding: 0.25rem 0.375rem;
     font-size: 0.8125rem;
     line-height: 1.1;
-    color: var(--c-flash);
+    color: var(--r-ink);
     text-decoration: none;
   }
   .rk { text-decoration: none; }
@@ -225,7 +247,7 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
   @media (max-width: 30rem) {
     nav a { min-width: 0; padding-inline: 0.125rem; font-size: 0.6875rem; }
   }
-  nav a[aria-current='page'] { background: var(--c-flash); color: var(--c-ink); font-weight: 700; }
+  nav a[aria-current='page'] { background: var(--r-ink); color: var(--c-remote-lo); font-weight: 700; }
   nav b { font: 400 1.25rem/0.9 var(--font-lcd); }
   .lcd-name { display: none; }
   .remote :focus-visible { outline: var(--focus); outline-offset: 3px; }
@@ -268,7 +290,7 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
       padding: 0 0.375rem;
       border-radius: var(--radius-key);
       background: linear-gradient(var(--c-key-hi), var(--c-key-lo));
-      color: var(--c-flash);
+      color: var(--r-ink);
       font-size: 0.75rem;
       font-weight: 700;
       box-shadow:
@@ -280,17 +302,22 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
     :global(html[data-js]) .remote .rk:hover { transform: translateY(-2px); }
     :global(html[data-js]) .remote .rk:active { transform: translateY(2px); box-shadow: inset 0 3px 6px color-mix(in srgb, var(--c-ink) 65%, transparent), 0 1px 0 var(--c-remote-edge); }
     :global(html[data-js]) .remote .rk[aria-current='page'] {
-      background: linear-gradient(var(--c-flash), var(--c-key-on-lo));
-      color: var(--c-ink);
+      background: linear-gradient(var(--r-on-hi), var(--r-on-lo));
+      color: var(--r-on-ink);
       box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--c-ink) 16%, transparent), 0 3px 0 var(--c-remote-edge), 0 0 18px color-mix(in srgb, var(--c-lcd-1) 45%, transparent);
     }
     .rk-step svg, .rk-today svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-    /* right after next, the same place as on phones, so Tab order matches what you see */
+    /* right after next, the same place as on phones, so Tab order matches what you see. The round orange key of
+       B2-Remote; the light only catches its top corner, so the white label sits on the deeper orange */
     :global(html[data-js]) .remote .rk-today {
       display: flex;
-      min-width: 3.25rem;
-      background: linear-gradient(color-mix(in srgb, var(--c-aura) 80%, var(--c-flash)), var(--c-aura)); /* ink text stays above 4.5:1 */
-      color: var(--c-ink);
+      width: 52px;
+      min-width: 52px;
+      padding: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #ff8a5c, var(--c-aura) 18%, var(--c-aura-text) 48%);
+      color: var(--c-flash);
+      text-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
     }
     /* the blue search key (B2-Remote), at the end of the tracks */
     :global(html[data-js]) .remote .rk-search {
@@ -400,7 +427,7 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
       }
       :global(html[data-js]) .remote:has([aria-expanded='true']) .tracklist { display: block; }
       :global(html[data-js]) .tracklist-title { display: block; }
-      .tracklist-title { margin-bottom: 0.25rem; font: 400 1.25rem var(--font-lcd); color: var(--c-lcd-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .tracklist-title { margin-bottom: 0.25rem; font: 400 1.25rem var(--font-lcd); color: var(--r-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       :global(html[data-js]) nav ul { flex-direction: column; gap: 0; }
       :global(html[data-js]) .remote nav .rk {
         flex-direction: row;
@@ -417,8 +444,8 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
         box-shadow: none;
         border-bottom: 1px dashed var(--c-remote-line);
       }
-      :global(html[data-js]) .remote nav .rk[aria-current='page'] { background: color-mix(in srgb, var(--c-lcd-1) 12%, transparent); color: var(--c-flash); box-shadow: none; }
-      :global(html[data-js]) .remote nav .rk b { width: 1.75rem; color: var(--c-lcd-1); font-size: 1.5rem; }
+      :global(html[data-js]) .remote nav .rk[aria-current='page'] { background: color-mix(in srgb, var(--r-accent) 12%, transparent); color: var(--r-ink); box-shadow: none; }
+      :global(html[data-js]) .remote nav .rk b { width: 1.75rem; color: var(--r-accent); font-size: 1.5rem; }
       :global(html[data-js]) .lcd-name { display: block; flex: 1; font: 800 1.0625rem var(--font-display); font-stretch: 120%; }
       :global(html[data-js]) .remote nav .key-label { font-size: 0.75rem; font-weight: 400; color: var(--c-remote-label); }
       /* search: one more row of the tracklist, after 07 */
@@ -434,12 +461,13 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
         background: none;
         box-shadow: none;
         border-bottom: 1px dashed var(--c-remote-line);
+        color: var(--r-ink);
         font: 800 1.0625rem var(--font-display);
         font-stretch: 120%;
         text-transform: uppercase;
       }
-      :global(html[data-js]) .remote .rk-search:hover { transform: none; background: color-mix(in srgb, var(--c-lcd-1) 8%, transparent); }
-      .rk-search svg { width: 1.75rem; height: 1.375rem; color: var(--c-lcd-1); }
+      :global(html[data-js]) .remote .rk-search:hover { transform: none; background: color-mix(in srgb, var(--r-accent) 8%, transparent); }
+      .rk-search svg { width: 1.75rem; height: 1.375rem; color: var(--r-accent); }
       :global(html[data-js]) .calm { flex-direction: row; gap: 0.75rem; margin-top: 0.75rem; }
       .calm-label { font-size: 0.875rem; }
     }
