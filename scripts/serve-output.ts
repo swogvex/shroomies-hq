@@ -67,7 +67,7 @@ createServer(async (req, res) => {
       });
       const headers = new Headers(req.headers as Record<string, string>);
       if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', req.socket.remoteAddress ?? '127.0.0.1');
-      const response = await fn.fetch(new Request(url, { method: req.method, headers, body }));
+      const response = await fn.fetch(new Request(url, { method: req.method, headers, body: body && new Uint8Array(body) }));
       res.writeHead(response.status, Object.fromEntries(response.headers));
       return res.end(Buffer.from(await response.arrayBuffer()));
     }

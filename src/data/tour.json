@@ -108,11 +108,47 @@
     "source": "https://www.tiffdidwhat.com/tour"
   },
   {
+    "id": "60b99191-410b-4875-81fa-35f02f686a26",
+    "date": "2026-12-11",
+    "startsAt": "2026-12-11T19:00:00.000Z",
+    "city": "London, England",
+    "venue": "BASSFLUFF LONDON",
+    "soldOut": true,
+    "source": "https://www.tiffdidwhat.com/tour"
+  },
+  {
     "id": "145b8b02-4a0a-40af-877b-be506aab8af8",
     "date": "2026-12-30",
     "startsAt": "2026-12-31T03:00:00.000Z",
     "city": "San Diego, CA",
     "venue": "Petco Park",
+    "soldOut": false,
+    "source": "https://www.tiffdidwhat.com/tour"
+  },
+  {
+    "id": "2da386f8-0216-42d6-ac31-d1ec168bdb8a",
+    "date": "2027-01-28",
+    "startsAt": "2027-01-28T11:00:00.000Z",
+    "city": "Shanghai, China",
+    "venue": "VAS LIVEHOUSE",
+    "soldOut": false,
+    "source": "https://www.tiffdidwhat.com/tour"
+  },
+  {
+    "id": "59e53a8f-ba16-41d2-9bb4-8c3552e450b4",
+    "date": "2027-01-29",
+    "startsAt": "2027-01-29T11:00:00.000Z",
+    "city": "Guangzhou, China",
+    "venue": "MAO Live (Zhongda Branch)",
+    "soldOut": false,
+    "source": "https://www.tiffdidwhat.com/tour"
+  },
+  {
+    "id": "64152972-7923-40c1-aa74-b3ee99c71405",
+    "date": "2027-01-31",
+    "startsAt": "2027-01-31T11:00:00.000Z",
+    "city": "Chengdu, China",
+    "venue": "Mao Live Hall 2",
     "soldOut": false,
     "source": "https://www.tiffdidwhat.com/tour"
   },
