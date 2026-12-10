@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { averageGap, busiestYear, fridays, longestSilence, nextUpcoming, peaks } from '../../src/lib/tracker';
+import { averageGap, busiestYear, fridays, longestSilence, nextUpcoming, peaks, spread } from '../../src/lib/tracker';
 
 // Hand-checked fixture: a leap day, two releases on one day, a year-only date, one release after "today".
 const fixture = [
@@ -72,5 +72,27 @@ describe('waveform peaks', () => {
     expect(p.map((x) => x.height)).toEqual([0.2, 1, 0.4]);
     expect(p[0]!.x).toBeCloseTo(59 / 517);
     expect(p.at(-1)!.x).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('waveform spacing', () => {
+  const gaps = (xs: number[]) => xs.slice(1).map((x, i) => x - xs[i]!);
+  it('leaves well-spaced peaks where they are', () => {
+    expect(spread([10, 40, 90], 12, 8, 992)).toEqual([10, 40, 90]);
+  });
+  it('pushes a cluster apart, keeping order and moving as little as it can', () => {
+    const out = spread([100, 101, 103, 300], 12, 8, 992);
+    expect(out).toEqual([100, 112, 124, 300]);
+  });
+  it('pulls a cluster at the end back inside the panel', () => {
+    const out = spread([980, 985, 990, 991], 12, 8, 992);
+    expect(out).toEqual([956, 968, 980, 992]);
+    expect(Math.min(...gaps(out))).toBe(12);
+  });
+  it('shrinks the gap evenly when everything cannot fit', () => {
+    const out = spread(Array.from({ length: 11 }, () => 50), 12, 0, 100);
+    expect(out[0]).toBe(0);
+    expect(out.at(-1)).toBe(100);
+    expect(gaps(out).every((g) => Math.abs(g - 10) < 1e-9)).toBe(true);
   });
 });
