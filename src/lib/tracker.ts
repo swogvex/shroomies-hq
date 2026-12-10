@@ -64,3 +64,16 @@ export function peaks<T extends Dated & { tracks: number }>(releases: readonly T
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((item) => ({ item, x: daysBetween(start, item.date) / span, height: Math.max(item.tracks, 1) / max }));
 }
+
+/** Spreads sorted positions so neighbours are at least `gap` apart, inside [min, max], moving each as little as
+ *  possible: a forward pass pushes crowded peaks right, a backward pass pulls them back from the end.
+ *  The order never changes. If they cannot all fit, the spacing shrinks evenly instead. */
+export function spread(xs: readonly number[], gap: number, min: number, max: number): number[] {
+  if (xs.length < 2) return xs.map((x) => Math.min(max, Math.max(min, x)));
+  const g = Math.min(gap, (max - min) / (xs.length - 1));
+  const out = xs.map((x) => Math.min(max, Math.max(min, x)));
+  for (let i = 1; i < out.length; i++) out[i] = Math.max(out[i]!, out[i - 1]! + g);
+  out[out.length - 1] = Math.min(out.at(-1)!, max);
+  for (let i = out.length - 2; i >= 0; i--) out[i] = Math.min(out[i]!, out[i + 1]! - g);
+  return out;
+}
