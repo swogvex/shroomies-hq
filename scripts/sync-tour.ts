@@ -13,7 +13,7 @@ if (process.env.GITHUB_ACTIONS) {
 }
 
 try {
-  const res = await fetch(FEED, { headers: { 'User-Agent': 'ShroomiesHQ/1.0 ( https://shroomieshq.fan )' }, signal: AbortSignal.timeout(15_000) });
+  const res = await fetch(FEED, { headers: { 'User-Agent': 'ShroomiesHQ/1.0 ( https://shroomieshq.xyz )' }, signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(String(res.status));
   const fresh = fromSeated(await res.json());
   if (!fresh) throw new Error('unexpected feed shape');

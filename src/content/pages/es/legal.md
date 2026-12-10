@@ -8,7 +8,7 @@ draft: false
 
 ## Quién está detrás
 
-Shroomies HQ (shroomieshq.fan) la lleva **swogvex**, una persona particular que vive en España, como proyecto personal y sin ánimo de lucro. La web no tiene anuncios, no vende nada y no acepta donaciones.
+Shroomies HQ (shroomieshq.xyz) la lleva **swogvex**, una persona particular que vive en España, como proyecto personal y sin ánimo de lucro. La web no tiene anuncios, no vende nada y no acepta donaciones.
 
 Contacto: [git.swogvex@gmail.com](mailto:git.swogvex@gmail.com). Los mensajes los lee la persona que lleva la web, normalmente en menos de una semana.
 

@@ -8,7 +8,7 @@ import { assignSlugs, byDate, normalizeRelease, pickRelease, type MbRelease, typ
 
 const ARTIST = 'c9e3089c-a7bc-4df5-80f9-9161eaa74a02'; // Tiffany Day, verified with the owner 2026-11-26
 const API = 'https://musicbrainz.org/ws/2/';
-const USER_AGENT = 'ShroomiesHQ/1.0 ( https://shroomieshq.fan )';
+const USER_AGENT = 'ShroomiesHQ/1.0 ( https://shroomieshq.xyz )';
 const OUT = new URL('../src/data/discography.json', import.meta.url);
 
 if (process.env.GITHUB_ACTIONS) {
