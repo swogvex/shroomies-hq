@@ -1,0 +1,450 @@
+# DOUBTFUL / DUDOSO (both languages): the note is stored as pending but FLAGGED, so the owner reads it first
+# (16-moderation step 4). Nothing here is refused: these words also have harmless uses, or are mild.
+# Same matching rules as the hard lists ("word*" = also longer words).
+# Owner: add here the names of other artists that come up in hostile comparisons; mentions get flagged, not blocked.
+
+# ---------- insults, mild (en)
+idiot*
+moron*
+dumb
+dumbass*
+dumb ass
+dummy
+stupid*
+imbecile*
+cretin*
+dipshit*
+shithead*
+shitty
+asshole*
+arsehole*
+ass hole
+jackass*
+bastard*
+prick*
+dick
+dicks
+dickhead*
+douche*
+twat*
+wanker*
+tosser*
+bellend*
+knobhead*
+knob
+scumbag*
+scum
+pos
+trash
+garbage
+rubbish
+loser*
+clown*
+joke of an artist
+ugly
+uggo
+fat
+fatass*
+fatso
+pig
+cow
+hag
+witch
+bimbo*
+airhead*
+freak*
+weirdo*
+creep*
+psycho*
+crazy bitch
+bitch ass
+basic bitch
+incel*
+simp
+simps
+karen
+cuck*
+beta
+npc
+pick me
+pickme
+attention seeker*
+clout chaser*
+clout chasing
+fake fan*
+poser*
+nobody
+irrelevant
+washed
+washed up
+has been
+flop
+flops
+flopped
+flopping
+flop era
+mid
+overrated
+talentless
+untalented
+no talent
+cant sing
+can't sing
+tone deaf
+autotune*
+auto tune*
+industry plant*
+nepo baby
+nepo
+sellout*
+sell out
+fraud*
+fake
+liar*
+cringe*
+embarrassing
+pathetic
+gross
+disgusting
+annoying
+hate you
+hate her
+hate this
+i hate tiff*
+ratio
+touch grass
+get a life
+kill it with fire
+shut up
+stfu
+gtfo
+go to hell
+burn in hell
+die in a fire
+cancel*
+cancelled
+canceled
+is over party
+problematic
+racist
+homophobic
+abuser*
+groomer vibes
+manipulat*
+toxic
+narcissist*
+
+# ---------- other artists, copying, drama (en)
+plagiar*
+plagiaris*
+copied
+copying
+copycat
+copy cat
+ripoff
+rip off
+ripped off
+stole
+steal*
+thief
+thieves
+better than her
+she wishes she was
+wannabe
+knockoff
+knock off
+beef
+diss
+shade
+exposed
+expose
+tea
+drama
+
+# ---------- sexual (en)
+sex*
+sexy
+nude*
+nudes
+naked
+horny
+boob*
+tits
+titties
+ass pics
+dick pic*
+pussy
+cock
+cum
+porn*
+onlyfans
+only fans
+fap*
+jerk off
+thicc
+milf
+daddy
+step sis*
+hentai
+nsfw
+kinky
+fetish*
+feet pics
+send pics
+
+# ---------- drugs, self-harm mentions (read with care)
+suicid*
+self harm
+selfharm
+cutting myself
+kill myself
+kms
+want to die
+wanna die
+end my life
+overdose*
+od
+cocaine
+coke
+meth
+heroin
+xanax
+lean
+weed
+high af
+
+# ---------- insultos suaves (es)
+idiota*
+tonta
+tonto
+tontas
+tontos
+tontita*
+estupid*
+estúpid*
+imbecil*
+imbécil*
+gilipollas
+gilipuertas
+capullo*
+mamon*
+mamón*
+pendej*
+cabron*
+cabrón*
+cabrona*
+pinche*
+culero*
+culera*
+pelotudo*
+pelotuda*
+boludo de mierda
+forro*
+gil
+giles
+huevon*
+huevón*
+weon*
+weón*
+aweonao*
+gonorrea
+pajero*
+pajera*
+puto
+putos
+mierda
+mierdas
+basura
+asco
+das asco
+da asco
+das pena
+da pena
+patetic*
+patétic*
+ridicul*
+ridícul*
+payaso*
+payasa*
+fea
+feo
+feas
+fealdad
+gorda
+gordo
+gordas
+gordita de mierda
+foca
+vaca
+ballena
+cerda
+cerdo
+perra
+perras
+mono
+mona fea
+simio
+negro
+negra
+negrito
+negrita
+anorexica
+anoréxica
+esqueleto
+bruja
+loca
+loco de mierda
+tóxica
+toxica
+interesada
+lameculos
+chupamedias
+pelota
+tarado*
+tarada*
+retrasado*
+retrasada*
+autista*
+mongol
+anormal
+subnormalidad
+enferma
+enfermo
+psicopata*
+psicópata*
+loser
+perdedora
+fracasad*
+irrelevante
+nadie te quiere
+nadie te escucha
+callate
+cállate
+calla ya
+pesada
+pesado
+insoportable
+vete a la mierda
+vete al carajo
+vete a la verga
+a la verga
+chinga*
+chingada*
+verga
+vergas
+joder contigo
+jodete
+jódete
+odio
+te odio
+la odio
+odio a tiff*
+cancelada
+cancelar
+funa
+funada
+funar
+flop
+flopeo
+flopeó
+flopea
+sobrevalorad*
+sin talento
+no sabe cantar
+desafinad*
+autotune
+playback
+vendida
+vendido
+falsa
+falso
+mentirosa
+mentiroso
+farsante
+fraude
+
+# ---------- otros artistas, copias, polémica (es)
+plagi*
+copia
+copias
+copió
+copio
+copiona
+copion*
+robó
+robo
+robar
+ladrona
+ladron*
+mejor que ella
+quisiera ser
+imitadora
+imitación
+imitacion
+polémica
+polemica
+salseo
+beef
+tiradera
+
+# ---------- sexual (es)
+sexo
+sexy
+sexual*
+desnud*
+tetas
+teta
+culo
+culito
+nalgas
+polla
+pollas
+pene
+verga
+vergota
+pija
+chocho
+concha
+coño
+porno
+porn*
+pajas
+paja
+follar
+follame
+fóllame
+cachonda
+cachondo
+caliente
+calentura
+mamada
+mamadas
+chupar
+chupame
+chúpame
+onlyfans
+packs
+pack
+manda fotos
+nudes
+
+# ---------- drogas, autolesión (leer con cuidado)
+suicid*
+me quiero morir
+quiero morirme
+matarme
+me voy a matar
+cortarme
+autolesion*
+autolesión*
+cocaina
+cocaína
+farlopa
+perico
+porro
+porros
+marihuana
+droga*
+spook
+spooks
+sarasa

@@ -1,0 +1,273 @@
+# BLOQUEO DURO (español, de España y de Latinoamérica). Una nota con cualquiera de estas se rechaza y no se guarda.
+# El owner revisa este archivo. Una entrada por línea; "palabra*" bloquea también lo que empieza así.
+# Comparación: minúsculas, sin tildes, leetspeak deshecho, cada letra puede repetirse ("putaaa"), símbolos dentro
+# de una palabra ignorados ("p.u.t.a"), letras sueltas unidas ("p u t a").
+# NO están a propósito: tacos de uso común (joder, mierda, coño, hostia…) y palabras con otro significado normal
+# ("retrasado", "negro", "perra", "mono", "gorda"): esas van a soft.txt para que se lean primero.
+
+# ---------- autolesión, incitar al suicidio
+matate
+mátate
+matate ya
+mátate ya
+suicidate
+suicídate
+quitate la vida
+quítate la vida
+ahorcate
+ahórcate
+cuelgate
+cuélgate
+pegate un tiro
+pégate un tiro
+tirate de un puente
+tírate de un puente
+tirate por la ventana
+tírate por la ventana
+cortate las venas
+córtate las venas
+ojala te mueras
+ojalá te mueras
+ojala te mueras ya
+ojala se muera
+ojalá se muera
+ojala te de cancer
+ojalá te dé cáncer
+muerete
+muérete
+muerete ya
+muérete ya
+muerete puta
+muérete zorra
+nadie te va a extrañar
+el mundo estaria mejor sin ti
+el mundo estaría mejor sin ti
+mereces morir
+deberias morirte
+deberías morirte
+
+# ---------- amenazas, publicar datos
+te voy a matar
+te mato
+te voy a encontrar
+se donde vives
+sé dónde vives
+sabemos donde vives
+sabemos dónde vives
+te voy a partir la cara
+te voy a reventar
+te voy a violar
+cuidate la espalda
+cuídate la espalda
+voy a ir a tu casa
+filtrar tus datos
+doxear
+doxxear
+
+# ---------- violencia sexual
+violar*
+violacion
+violación
+violaciones
+violador*
+pedofil*
+pederasta*
+abusador de niños
+
+# ---------- insultos racistas y de origen
+negrata*
+negro de mierda
+negra de mierda
+negros de mierda
+sudaca*
+panchito*
+panchita*
+chino de mierda
+china de mierda
+chinos de mierda
+moro de mierda
+mora de mierda
+moros de mierda
+moraco*
+morito de mierda
+indio de mierda
+india de mierda
+indios de mierda
+gitano de mierda
+gitana de mierda
+gitanos de mierda
+judio de mierda
+judío de mierda
+judios de mierda
+judíos de mierda
+espalda mojada
+espaldas mojadas
+mayate*
+simio de mierda
+mono de mierda
+sudaca de mierda
+machupichu de mierda
+veneco*
+venezolano de mierda
+cholo de mierda
+indio pata rajada
+negro esclavo
+vuelve a tu pais
+vuelve a tu país
+
+# ---------- insultos por sexualidad o género
+maricon*
+maricón*
+marica
+maricas
+mariconazo*
+mariposon*
+mariposón*
+bujarra*
+bujarron*
+bujarrón*
+puto maricon
+joto
+jotos
+jotito*
+puñal de mierda
+bollera*
+tortillera*
+machorra*
+marimacho*
+camionera de mierda
+travelo*
+traba de mierda
+travesti de mierda
+trava de mierda
+sidoso*
+sidosa*
+
+# ---------- insultos por discapacidad
+mongolo*
+mongola*
+mongolico*
+mongólico*
+mongolica*
+mongólica*
+subnormal*
+retrasado mental
+retrasada mental
+retrasados mentales
+anormal de mierda
+paralitico de mierda
+paralítico de mierda
+deficiente mental
+
+# ---------- insultos sexuales dirigidos
+puta
+putas
+putita*
+putilla*
+putón*
+puton*
+hija de puta
+hijo de puta
+hijos de puta
+hijas de puta
+hdp
+hdlgp
+zorra
+zorras
+zorrita*
+zorron*
+zorrón*
+guarra
+guarras
+guarrilla*
+furcia*
+ramera*
+golfa de mierda
+perra asquerosa
+perra sucia
+perra de mierda
+pinche puta
+pinche perra
+puta barata
+puta madre tuya
+chupapollas
+chupa pollas
+comepollas
+come pollas
+chupavergas
+chupa vergas
+mamavergas
+mama vergas
+mamaguevo*
+mamahuevo*
+mamaguebo*
+calientapollas
+calienta pollas
+chupapija*
+lamepollas
+tragasables
+tragaleche*
+culiada
+culiá
+culia
+
+# ---------- ataques dirigidos con tacos
+me cago en tu madre
+me cago en tus muertos
+me cago en la puta de tu madre
+chinga tu madre
+chingas a tu madre
+chingada madre de tiff
+vete a la verga
+vete a la mierda puta
+concha de tu madre
+la concha de tu madre
+conchetumare
+conchatumare
+conchesumadre
+ctm
+csm
+reconchatumadre
+malparida*
+malparido*
+gonorrea hijueputa
+hijueputa*
+hijueputas
+jueputa*
+gran puta
+grandisima puta
+grandísima puta
+tu puta madre
+puta madre que te pario
+puta madre que te parió
+que te follen
+que te jodan
+que te den por culo
+cierra la puta boca
+callate puta
+cállate puta
+callate zorra
+cállate zorra
+eres basura
+eres una basura
+eres una mierda
+pedazo de mierda
+gorda asquerosa
+gorda de mierda
+fea de mierda
+cerda asquerosa
+vaca gorda
+foca asquerosa
+
+# ---------- odio, extremismo
+heil hitler
+sieg heil
+1488
+14 88
+kkk
+viva hitler
+raza superior
+infrahumano*
+genocidio ya
+fuera inmigrantes
+deportarlos a todos

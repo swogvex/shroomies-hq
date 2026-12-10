@@ -27,7 +27,7 @@ test('the missing address is shown as text, never as HTML', async ({ page }) => 
   expect(dialogs).toBe(0);
   // a right-to-left override cannot flip how the path reads
   await page.goto("/%E2%80%AEgnp.exe/");
-  await expect(page.locator("[data-path]")).toHaveText("/gnp.exe/");
+  await expect(page.locator("[data-path]")).toHaveText(/^\/gnp\.exe\/?$/); // Vercel drops the slash after a file-like name
 });
 
 test('the Spanish 404 is in Spanish', async ({ page }) => {
