@@ -22,6 +22,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // art drawn on the cards: the series 01 stickers (scene and sticker questions)
 const sceneArt = ['plushie-backpack', 'over-ears', 'ict-lax', 'nail-salon-rave'];
 const stickerArt = ['echo-well', 'mix-for-tiff', 'bunny-fruit', 'flash'];
+// postcard scenery, one per place (A–D): our own silhouettes, coloured by the era skin in CSS
+const stars = '<circle class="st" cx="14" cy="10" r=".8"/><circle class="st" cx="48" cy="20" r=".6"/><circle class="st" cx="84" cy="8" r=".7"/><circle class="st" cx="122" cy="16" r=".6"/><circle class="st" cx="164" cy="9" r=".9"/><circle class="st" cx="190" cy="24" r=".6"/>';
+const placeArt = [
+  // Wichita: fields to the horizon, a farmhouse with one lit window, a silo
+  `${stars}<circle class="sun" cx="152" cy="58" r="15"/><path class="g" d="M0 58Q50 54 100 57T200 56V88H0Z"/><path class="ln" d="M100 58L4 88M100 58L42 88M100 58L78 88M100 58L122 88M100 58L158 88M100 58L196 88"/><path class="g" d="M32 59V44L44 34L56 44V59ZM60 59V39a6 6 0 0 1 12 0V59Z"/><rect class="win" x="40" y="46" width="8" height="7"/>`,
+  // a campus in LA: low sun with stripes, a hall with a clock tower, two palms
+  `<circle class="sun" cx="100" cy="62" r="30"/><path class="g" d="M0 66H200V88H0ZM58 66V52H72V46H128V52H142V66ZM132 52V28L137 22L142 28V52Z"/><path class="sky" d="M60 56H140M62 61H138"/><path class="tr" d="M20 88Q25 66 18 42M182 88Q176 68 184 46"/><path class="g" d="M18 42q-12-6-21 2q10-3 21-2Zm0 0q12-8 23 0q-12-3-23 0Zm0 0q-4-11-15-13q9 5 15 13Zm0 0q4-11 15-13q-9 5-15 13ZM184 46q-12-6-21 2q10-3 21-2Zm0 0q12-8 23 0q-12-3-23 0Zm0 0q-4-11-15-13q9 5 15 13Zm0 0q4-11 15-13q-9 5-15 13Z"/>`,
+  // a San Francisco beach: the sun on the sea, a suspension bridge, sand
+  `<circle class="sun" cx="138" cy="58" r="15"/><path class="far" d="M0 58H200V76H0Z"/><path class="ln" d="M118 63H158M124 67H152M130 71H146"/><path class="g" d="M20 60V24h4V60ZM64 60V24h4V60ZM0 47H96v3H0Z"/><path class="tr thin" d="M0 34Q11 40 22 25Q44 52 66 25Q80 42 96 44"/><path class="g" d="M0 78Q60 72 120 78T200 75V88H0Z"/>`,
+  // LA at 3 a.m.: lit skyline, a rooftop ledge and its water tower
+  `${stars}<path class="far" d="M8 70V44h14v26ZM26 70V30h12v40ZM42 70V50h16v20ZM62 70V22h10v-6h4v6h10v48ZM90 70V40h14v30ZM108 70V34h18v36ZM130 70V48h12v22ZM146 70V38h14v32Z"/><path class="win" d="M29 34h2v2h-2zM34 42h2v2h-2zM66 28h2v2h-2zM78 36h2v2h-2zM66 48h2v2h-2zM112 40h2v2h-2zM120 52h2v2h-2zM94 46h2v2h-2zM150 44h2v2h-2zM12 50h2v2h-2zM48 56h2v2h-2zM134 54h2v2h-2z"/><path class="g" d="M0 72H200V88H0ZM150 48h22v14h-22ZM148 48l13-7l13 7Z"/><path class="tr thin" d="M152 62L150 72M170 62L172 72M161 62V72"/>`,
+];
 
 // the deck, grouped for the "every possible result" list
 const byEra = eras.map((e) => {
@@ -128,7 +140,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
                       <span class="app" aria-hidden="true"><span class="app-icon" data-aura-skin={o.era}></span><span class="app-name">{o.art && L(o.art)}</span><span class="now">{t(locale, 'aura.now')}</span></span>
                     )}
                     {q.kind === 'postcard' && (
-                      <span class="pc-front" aria-hidden="true"><span class="greet">{t(locale, 'aura.greetings')}</span><span class="state" data-aura-skin={o.era}>{o.art && L(o.art)}</span><span class="postmark"></span></span>
+                      <span class="pc-front" data-aura-skin={o.era} aria-hidden="true"><svg class="pc-scene" viewBox="0 0 200 88" preserveAspectRatio="xMidYMax slice" set:html={placeArt[j]} /><span class="greet">{t(locale, 'aura.greetings')}</span><span class="state">{o.art && L(o.art)}</span><span class="pc-stamp"></span></span>
                     )}
                     {q.kind === 'fader' && (
                       <span class="strip-ch" aria-hidden="true"><span class="scribble">CH {j + 1}</span><span class="meter"><span></span></span><span class="slot"><span class="cap"></span></span></span>
@@ -623,15 +635,32 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     display: grid;
     align-content: center;
     justify-items: center;
+    gap: 0.125rem;
     aspect-ratio: 16 / 7;
     padding: 0.5rem;
     overflow: hidden;
-    background: radial-gradient(90% 120% at 20% 0%, color-mix(in srgb, var(--a1) 45%, transparent), transparent), var(--a-bg);
+    isolation: isolate;
+    text-align: center;
+    color: var(--c-flash);
+    background: linear-gradient(180deg, var(--a-bg) 15%, color-mix(in srgb, var(--a1) 55%, var(--a-bg)));
     border: var(--border) solid var(--c-ink);
+    box-shadow: inset 0 0 0 4px #fbf6e9; /* the white border of an old postcard print */
   }
-  .pc-front[data-aura-skin], .k-postcard .pc-front { color: var(--c-flash); }
-  .greet { font: 1.25rem/1 var(--font-hand); color: #fbf6e9; rotate: -4deg; }
+  .pc-scene { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  .pc-scene :global(.g) { fill: color-mix(in srgb, var(--a-bg) 55%, #000); }
+  .pc-scene :global(.far) { fill: color-mix(in srgb, var(--a-bg) 70%, var(--a1)); }
+  .pc-scene :global(.sun) { fill: var(--a2); transition: translate 400ms ease-out; }
+  .pc-scene :global(.win) { fill: var(--a2); }
+  .pc-scene :global(.st) { fill: #ffffff; opacity: 0.85; }
+  .pc-scene :global(:is(.ln, .sky, .tr)) { fill: none; stroke-linecap: round; }
+  .pc-scene :global(.ln) { stroke: var(--a1); stroke-width: 1; opacity: 0.7; }
+  .pc-scene :global(.sky) { stroke: var(--a-bg); stroke-width: 2; }
+  .pc-scene :global(.tr) { stroke: color-mix(in srgb, var(--a-bg) 55%, #000); stroke-width: 2.5; }
+  .pc-scene :global(.tr.thin) { stroke-width: 1.25; }
+  .k-postcard .opt:hover .pc-scene :global(.sun) { translate: 0 -3px; }
+  .greet { position: relative; font: 1.25rem/1 var(--font-hand); color: #fbf6e9; rotate: -4deg; text-shadow: 1px 1px 0 var(--c-ink); }
   .state {
+    position: relative;
     font: 900 3.75rem/0.9 var(--font-display);
     font-stretch: 150%;
     color: transparent;
@@ -641,7 +670,9 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     -webkit-text-stroke: 2px #fbf6e9;
     filter: drop-shadow(3px 3px 0 var(--c-ink));
   }
-  .postmark { position: absolute; right: -0.75rem; bottom: -0.75rem; width: 3.5rem; height: 3.5rem; border: 2px dashed color-mix(in srgb, #fbf6e9 70%, transparent); border-radius: 50%; }
+  /* a stamp with a postmark ring over its corner */
+  .pc-stamp { position: absolute; top: 0.625rem; right: 0.625rem; width: 1.5rem; height: 1.875rem; background: linear-gradient(135deg, var(--a2), var(--a1)); border: 2px dotted #fbf6e9; }
+  .pc-stamp::after { content: ''; position: absolute; left: -0.875rem; bottom: -0.625rem; width: 1.75rem; height: 1.75rem; border: 1.5px solid color-mix(in srgb, #fbf6e9 75%, transparent); border-radius: 50%; }
   .k-postcard .txt { padding-inline: 0.25rem 2.5rem; }
   .k-postcard .key { top: auto; bottom: 0.875rem; }
 
@@ -762,6 +793,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     gap: 2rem 3rem;
     align-items: start;
     scroll-margin-top: 1rem;
+    overflow-x: clip; /* the sparks fly ~17rem out: never let them widen the page (phones zoomed out after the reveal) */
   }
   .reveal-stage { grid-area: photo; position: relative; display: grid; place-items: center; isolation: isolate; }
   /* the 3D lives only in .flip, so the halo and sparks around it layer normally */
@@ -979,11 +1011,13 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     .k-scene .art { width: 4rem; margin: 0; }
     .k-postit { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
     .k-postit .opt { min-height: 8.5rem; padding: 1.5rem 0.875rem 1rem; }
-    .k-postcard .opt { grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 0.875rem; padding: 0.625rem; }
-    .k-postcard .pc-front { aspect-ratio: 1; }
-    .k-postcard .txt { padding-inline: 0 2.25rem; }
-    .greet { font-size: 0.875rem; }
-    .state { font-size: 2.5rem; }
+    .k-postcard .opt { grid-template-columns: min(8.5rem, 34vw) minmax(0, 1fr); align-items: center; gap: 0.875rem; padding: 0.625rem; }
+    .k-postcard .pc-front { aspect-ratio: 4 / 3; }
+    .k-postcard .txt { padding-inline: 0; }
+    .k-postcard .sub { padding-inline-end: 2.25rem; } /* only the last line sits beside the key */
+    .greet { font-size: 0.75rem; white-space: nowrap; }
+    .state { font-size: 2.25rem; }
+    .pc-stamp { display: none; } /* too small to read on a phone tile */
     .k-bubble { gap: 1.5rem; }
     .k-bubble .opt { min-height: 0; padding-block: 1rem; }
     /* phones: the desk turns into four rows with horizontal faders that slide right when picked */
@@ -1017,6 +1051,11 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     .booklet.solo header { grid-template-columns: auto minmax(0, 1fr); }
     .booklet.solo .count { grid-column: 2; }
     .booklet.solo header .swatch { grid-row: span 2; }
+  }
+  /* the narrowest phones are touch-only: the A–D key hint would cover a long place name */
+  @media (max-width: 22.5rem) {
+    .k-postcard .key { display: none; }
+    .k-postcard .sub { padding-inline-end: 0; }
   }
   @media (max-width: 30rem) {
     .disc { width: 1.5rem; }
