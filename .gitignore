@@ -30,3 +30,4 @@ Thumbs.db
 *.log
 .vscode/*
 !.vscode/extensions.json
+SECURITY-HANDOFF.md

@@ -60,12 +60,18 @@ describe('contact data (EN and ES notes)', () => {
 });
 
 describe('word filter', () => {
-  it('folds case, accents, leetspeak and stretched letters', () => {
+  it('folds case, accents and leetspeak; glue joins a word cut by symbols', () => {
     expect(fold('MÁRICÓN')).toBe('maricon');
-    expect(fold('sl00ttt')).toBe('slot'); // 0→o, squeezed
-    expect(fold('k1ll y0urs3lf')).toBe('kil yourself');
+    expect(fold('sl00ttt')).toBe('sloottt'); // 0→o, letters kept as typed
+    expect(fold('k1ll y0urs3lf')).toBe('kill yourself');
+    expect(fold('fu-ck y.o.u', true)).toBe('fuck you');
   });
-  it.each(['you are a whore', 'kill yourself', 'k y s', 'eres una puta', 'mátate', 'MARICÓN', 'r3tard', 'sieg heil'])('blocks %s', (t) => {
+  it.each([
+    'you are a whore', 'kill yourself', 'k y s', 'go kill urself', 'K Y S pls', 'hope u get cancer', 'i know where you live',
+    'eres una puta', 'mátate', 'MARICÓN', 'r3tard', 'sieg heil', 'n i g g e r', 'niiiiggerrr', 'fu-ck you tiff',
+    'w.h.o.r.e', 'muéreteeee', 'h1j0 de put4', 'hijo de puuuta', 'te voy a matar', 'la concha de tu madre',
+    'eres un sudaca', 'pinche joto', 'vete a tu pais sudaca', 'go back ching chong', 'tranny', 'subnormal de mierda',
+  ])('blocks %s', (t) => {
     expect(judge(normalise(t)).block).toBe(true);
   });
   it('blocks a hateful nickname too', () => {
@@ -79,13 +85,27 @@ describe('word filter', () => {
     'la mejor canción de la historia',
     'I listened in Scunthorpe, Essex and Sussex',
     'computer science major crying to HALO',
+    'greetings from Nigeria and Niger!',
+    'my favourite rapper featured on this',
+    'my therapist told me to listen to HALO',
+    'spooky season playlist',
+    'from Japan and Pakistan with love',
+    'a raccoon ate my merch lol',
+    'el concierto empezó tarde pero valió la pena',
+    'la disputa entre mis amigos: KANSAS o HALO',
+    'mi color favorito es el violeta',
+    'computadora llena de sus canciones',
+    'grape soda and LOVER TOFU FRUIT',
   ])('lets her titles and everyday words through: %s', (t) => {
     expect(judge(normalise(t))).toEqual({ block: false, flagged: false, reason: null });
   });
   it('flags doubtful notes for review instead of blocking', () => {
     expect(judge('she copied that song')).toMatchObject({ block: false, flagged: true, reason: 'word' });
-    expect(judge('WHY DOES NOBODY TALK ABOUT THIS ALBUM')).toMatchObject({ flagged: true, reason: 'caps' });
+    expect(judge('WHY DOES NOBODY TALK ABOUT THIS ALBUM')).toMatchObject({ flagged: true, reason: expect.stringContaining('caps') });
     expect(judge('HALO!!!!!!!!')).toMatchObject({ flagged: true, reason: 'repeat' });
+    expect(judge('qué mono el vinilo negro')).toMatchObject({ block: false, flagged: true });
+    expect(judge('she is so mid and overrated')).toMatchObject({ block: false, flagged: true });
+    expect(judge('el concierto está retrasado')).toMatchObject({ block: false, flagged: true });
   });
 });
 

@@ -1,64 +1,308 @@
 # HARD BLOCK (English). A note with any of these is refused and never stored (16-moderation step 3).
-# Owner reviews this file. One entry per line; "word*" also blocks words that start with it.
-# Matched on a folded form: lowercase, no accents, leetspeak undone, repeated letters squeezed.
+# Owner reviews this file. One entry per line; "word*" also blocks longer words that start with it.
+# Matching: lowercase, accents off, leetspeak undone (0 1 3 4 5 7 @ $ !), each letter may repeat ("fuuuck"),
+# symbols inside a word are ignored ("fu-ck"), spelled-out letters are joined ("k y s").
+# A letter can never be dropped, so "nigger" does not hit "Niger"/"Nigeria" and "rape" does not hit "rapper".
 # NOT here on purpose: everyday swearing (fuck, shit, bitch…): her own titles use it ("SPOILED BITCH", "APESHIT",
-# "You're So Fucking Mean To Me") and fans quote them. Every note is read before it goes up anyway.
+# "You're So Fucking Mean To Me") and fans quote them. Insults aimed at someone are here; milder ones are in soft.txt.
 
-# self-harm and threats
+# ---------- self-harm, suicide baiting
 kill yourself
 kill urself
+kill ur self
+kill yourselves
+killyourself
 kys
+kysf
+go kill yourself
 go die
+go die in a hole
+just die
+pls die
+plz die
+please die
 hope you die
 hope u die
+i hope you die
+i hope u die
+hope she dies
+hope you get cancer
+hope u get cancer
+get cancer
 neck yourself
+neck urself
+rope yourself
+rope urself
+hang yourself
+hang urself
+unalive yourself
+unalive urself
+end yourself
+end urself
+end it all already
+drink bleach
+go drink bleach
 slit your wrists
-i will kill you
-rape*
+slit ur wrists
+cut yourself
+cut urself
+jump off a bridge
+jump off a building
+off yourself
+off urself
+nobody would miss you
+the world is better without you
+you should die
+u should die
+you deserve to die
+u deserve to die
+die bitch
+die whore
+die slut
 
-# slurs (race, origin, religion)
+# ---------- threats, doxxing
+i will kill you
+ill kill you
+i'll kill you
+im going to kill you
+gonna kill you
+gonna kill u
+i will find you
+i know where you live
+i know where u live
+we know where you live
+watch your back
+i will hurt you
+i will rape you
+dox
+doxx
+doxxed
+doxxing
+doxing
+swatting
+shoot up the show
+shoot up the concert
+bomb the show
+bomb the concert
+
+# ---------- sexual violence
+rape
+raped
+rapes
+raping
+rapist
+rapists
+rapey
+molest*
+pedo
+pedos
+pedophile*
+paedophile*
+groomer
+groomers
+grooming kids
+child porn
+cp links
+
+# ---------- racial and ethnic slurs
 nigger*
-nigga*
-chink*
-gook*
-spic
-spics
-wetback*
-beaner*
-kike*
-raghead*
-towelhead*
-sand nigger*
-paki
-pakis
+nigga
+niggas
+niggaz
+nigg
+niga
+nigas
+niglet*
+negroid*
 coon
 coons
 jigaboo*
+jiggaboo*
 porch monkey*
+sambo
+darkie*
+darky
+tar baby
+chink*
+ching chong
+chingchong
+gook*
+slant eye*
+slanteye*
+slanty
+zipperhead*
+jap
+japs
+spic
+spics
+spick
+spicks
+wetback*
+beaner*
+kike*
+hymie*
+heeb
+heebs
+yid
+yids
+christ killer*
+raghead*
+towelhead*
+sand nigger*
+camel jockey*
+paki
+pakis
+curry muncher*
+dothead*
+redskin*
+injun*
+squaw
+squaws
+pikey
+pikeys
+gyppo*
+honky
+honkies
+wigger*
+abbo
+abbos
+boong*
 gypsy scum
 
-# slurs (sexuality, gender, disability)
+# ---------- slurs about sexuality and gender
 faggot*
+fagot*
 fag
 fags
-dyke*
-tranny*
+faggy
+fagg
+dyke
+dykes
+lesbo
+lesbos
+tranny
+trannies
+trannie
+troon
+troons
 shemale*
-retard*
-spaz
+he she
+heshe
+poof
+poofs
+poofter*
+batty boy*
+battyboy*
+sodomite*
+lesbo trash
+trans freak*
 
-# targeted sexual insults
+# ---------- slurs about disability
+retard
+retards
+retarded
+retardo
+tard
+tards
+spaz
+spazz
+spastic
+mongoloid*
+mong
+window licker*
+short bus
+
+# ---------- targeted sexual insults
 whore*
 slut*
+sluts
 cunt*
 skank*
 thot
 thots
+hoe
+hoes
+hoebag*
+slag
+slags
+cumdump*
+cum dump*
+cumslut*
+cum slut*
+fuck toy
+fucktoy
+cocksucker*
+cock sucker*
+dicksucker*
+dick sucker*
+cocksleeve*
+gold digger whore
+attention whore
+camwhore*
+cam whore
+onlyfans whore
+sugar baby whore
 
-# hate
+# ---------- aimed abuse with swearing
+fuck you
+fuck u
+fuck ya
+fuk you
+fuk u
+fck you
+fck u
+fu tiff
+fuck off
+fuk off
+fuck tiff
+fuck tiffany
+fuck her
+fuck this bitch
+fuck that bitch
+stupid bitch
+dumb bitch
+ugly bitch
+fat bitch
+fat cow
+ugly cow
+fat pig
+ugly pig
+fat whore
+you are trash
+ur trash
+youre trash
+you're trash
+piece of shit
+pos bitch
+shut the fuck up
+stfu bitch
+stfu whore
+go to hell bitch
+eat shit
+eat shit and die
+burn in hell
+
+# ---------- hate, extremism
 heil hitler
 sieg heil
+seig heil
+hail hitler
 white power
+white pride world wide
 gas the*
+gas them
+gas chamber*
+oven dodger*
+holocaust never happened
+holohoax
+6 million wasnt enough
 14 88
 1488
+kkk
+white genocide
+great replacement
+race traitor*
+subhuman*
+untermensch*
+deport them all
+master race
