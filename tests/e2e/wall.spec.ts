@@ -1,0 +1,180 @@
+// The wall's front end against a mocked API: every state of B2-States is reached here. The API itself is covered by
+// the unit tests and was exercised against the preview database (see the PR).
+import { test, expect, type Page, type Route } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { watch } from './helpers';
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const PAGE = {
+  featured: { id: id(1), style: 'postit', country: 'CA', message: 'From the well video to Coachella. Proud of you', nickname: 'tofu', counts: { bolt: 31 } },
+  notes: [
+    { id: id(2), style: 'postit', country: 'US', message: 'Saw you at Elsewhere night 2', nickname: 'bunnybass', counts: { shroom: 12 } },
+    { id: id(3), style: 'ticket', country: 'ES', message: 'Gracias por PRETTY4U', nickname: null, counts: {} },
+    { id: id(4), sealed: true, openOn: '2027-04-03', country: 'PT', style: 'tape' },
+    { id: id(5), style: 'cutout', country: null, message: '<img src=x onerror=alert(1)>', nickname: '<b>x</b>', counts: {} },
+  ],
+  next: 'next-page',
+};
+const PAGE2 = { featured: null, notes: [{ id: id(6), style: 'sticker', country: 'BR', message: 'page two', nickname: 'bia', counts: {} }], next: null };
+
+/** Mock the wall API; `post` answers POST /notes/. Returns the bodies the page sent. */
+async function mock(page: Page, opts: { list?: (url: URL) => object | number; post?: { status: number; json: object } } = {}) {
+  const sent: Record<string, unknown[]> = { notes: [], react: [], report: [], delete: [] };
+  await page.route('**/api/wall/**', async (route: Route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const name = url.pathname.split('/').filter(Boolean).at(-1)!;
+    if (req.method() === 'GET') {
+      const answer = opts.list ? opts.list(url) : url.searchParams.get('cursor') ? PAGE2 : PAGE;
+      return typeof answer === 'number' ? route.fulfill({ status: answer, json: {} }) : route.fulfill({ json: answer });
+    }
+    sent[name]!.push(req.postDataJSON());
+    if (name === 'notes') return route.fulfill(opts.post ?? { status: 201, json: { status: 'pending', deleteCode: 'SHRM-7Q4KM-2PXAB' } });
+    if (name === 'react') return route.fulfill({ json: { counts: { shroom: 13 } } });
+    if (name === 'report') return route.fulfill({ status: 202, json: {} });
+    return route.fulfill({ json: { ok: true } });
+  });
+  return sent;
+}
+
+test('board: note of the week first, every note escaped, a capsule sealed, load more, no axe violations (EN/ES)', async ({ page, baseURL }) => {
+  const { foreign, errors } = watch(page, new URL(baseURL!).origin);
+  await mock(page);
+  for (const path of ['/wall/', '/es/wall/']) {
+    await page.goto(path);
+    await expect(page.locator('[data-featured] .wall-note')).toHaveAttribute('data-style', 'week');
+    await expect(page.locator('[data-notes] .wall-note')).toHaveCount(4);
+    // visitor text is text, never HTML
+    await expect(page.locator('[data-notes] .wall-note').nth(3).locator('.msg')).toHaveText('<img src=x onerror=alert(1)>');
+    await expect(page.locator('[data-notes] img')).toHaveCount(0);
+    await expect(page.locator('[data-sealed] .msg')).toHaveCount(0);
+    await expect(page.locator('[data-skeleton]')).toBeHidden();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations, path).toEqual([]);
+  }
+  await page.getByRole('button', { name: 'Cargar más notas' }).click();
+  await expect(page.locator('[data-notes] .wall-note')).toHaveCount(5);
+  await expect(page.locator('[data-more]')).toBeHidden();
+  expect(foreign).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('reactions: one per device, changing it moves the count; report thanks the visitor', async ({ page }) => {
+  const sent = await mock(page);
+  await page.goto('/wall/');
+  const note = page.locator('[data-notes] .wall-note').first();
+  await note.locator('[data-react="shroom"]').click();
+  await expect(note.locator('[data-react="shroom"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(note.locator('[data-react="shroom"] .count')).toHaveText('13');
+  expect(sent.react![0]).toMatchObject({ noteId: id(2), emoji: 'shroom' });
+  expect((sent.react![0] as { device: string }).device).toMatch(/^[0-9a-f-]{36}$/);
+  // the same reaction again sends nothing
+  await note.locator('[data-react="shroom"]').click();
+  expect(sent.react).toHaveLength(1);
+
+  await note.getByRole('button', { name: 'More options for this note' }).click();
+  await note.getByRole('button', { name: 'Report this note' }).click();
+  await expect(note.getByRole('status')).toHaveText('Thanks, it will be checked.');
+  expect(sent.report![0]).toMatchObject({ noteId: id(2) });
+});
+
+test('filter: an empty country says so and offers the form; the URL keeps the choice', async ({ page }) => {
+  await mock(page, { list: (url) => (url.searchParams.get('country') === 'PT' ? { featured: null, notes: [], next: null } : PAGE) });
+  await page.goto('/wall/');
+  await page.locator('[data-filter]').selectOption('PT');
+  await expect(page.locator('[data-empty-label]')).toHaveText('No notes from Portugal yet');
+  await expect(page).toHaveURL(/country=PT/);
+  await page.getByRole('link', { name: '+ Be the first' }).click();
+  await expect(page).toHaveURL(/#leave$/);
+});
+
+test('error: unplugged with a retry that loads the wall', async ({ page }) => {
+  let fail = true;
+  await mock(page, { list: () => (fail ? 500 : PAGE) });
+  await page.goto('/wall/');
+  await expect(page.getByRole('heading', { name: 'Unplugged' })).toBeVisible();
+  fail = false;
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.locator('[data-notes] .wall-note')).toHaveCount(4);
+  await expect(page.locator('[data-error]')).toBeHidden();
+});
+
+test('form: contact data is caught before sending, masked, and the text stays', async ({ page }) => {
+  const sent = await mock(page);
+  await page.goto('/wall/');
+  const box = page.getByLabel('Your note');
+  await box.fill('dm me at @tiffstan or call 612 345 678');
+  await expect(page.locator('[data-count]')).toHaveText('38 / 280');
+  await page.getByRole('button', { name: /Pin it to the wall/ }).click();
+  const problem = page.locator('[data-problem]');
+  await expect(problem).toContainText("Can't pin this");
+  await expect(problem).toContainText('an @handle or a phone number');
+  await expect(problem.locator('.masked')).not.toContainText('tiffstan');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue('dm me at @tiffstan or call 612 345 678');
+  expect(sent.notes).toHaveLength(0);
+});
+
+for (const [name, post, text] of [
+  ['blocked by the filter', { status: 422, json: { reason: 'blocked' } }, "This note can't be pinned. Check the wall rules."],
+  ['rate limited', { status: 429, json: { reason: 'limit' } }, "You've pinned 3 notes today. Come back tomorrow."],
+  ['server error', { status: 500, json: {} }, "The note didn't send."],
+] as const) {
+  test(`form: ${name}`, async ({ page }) => {
+    await mock(page, { post });
+    await page.goto('/wall/');
+    await page.getByLabel('Your note').fill('You made my year');
+    await page.getByRole('button', { name: /Pin it to the wall/ }).click();
+    await expect(page.locator('[data-problem]')).toContainText(text);
+    await expect(page.getByLabel('Your note')).toHaveValue('You made my year');
+  });
+}
+
+test('form: a sent note shows its delete code, the draft is cleared, the honeypot and timer go along', async ({ page }) => {
+  const sent = await mock(page);
+  await page.goto('/es/wall/');
+  await page.getByLabel('Tu nota').fill('Gracias por HALO');
+  await page.getByLabel('Apodo').fill('luz');
+  await page.locator('label.style-card', { hasText: 'Recorte' }).click();
+  await page.getByLabel(/Cápsula del tiempo/).selectOption('halo');
+  await page.getByRole('button', { name: /Clávala en el muro/ }).click();
+  await expect(page.locator('[data-code]')).toHaveText('SHRM-7Q4KM-2PXAB');
+  await expect(page.locator('[data-pinned]')).toBeFocused();
+  expect(sent.notes![0]).toMatchObject({ message: 'Gracias por HALO', nickname: 'luz', style: 'cutout', openOn: 'halo', lang: 'es', website: '' });
+  expect(typeof (sent.notes![0] as { t: number }).t).toBe('number');
+  await page.getByRole('button', { name: 'Escribir otra nota' }).click();
+  await expect(page.getByLabel('Tu nota')).toHaveValue('');
+});
+
+test('form: the draft survives a reload in the same tab', async ({ page }) => {
+  await mock(page);
+  await page.goto('/wall/');
+  await page.getByLabel('Your note').fill('half written');
+  await page.reload();
+  await expect(page.getByLabel('Your note')).toHaveValue('half written');
+});
+
+test('delete page: a code that cannot exist is caught; a valid one gets the same answer every time', async ({ page }) => {
+  const sent = await mock(page);
+  await page.goto('/wall/delete/');
+  await page.getByLabel('Delete code').fill('hello');
+  await page.getByRole('button', { name: 'Delete the note' }).click();
+  await expect(page.getByRole('status')).toContainText("doesn't look like a delete code");
+  expect(sent.delete).toHaveLength(0);
+  await page.getByLabel('Delete code').fill('shrm-7q4km-2pxab');
+  await page.getByRole('button', { name: 'Delete the note' }).click();
+  await expect(page.getByText('If the code was right, the note is gone for good.')).toBeVisible();
+  expect(sent.delete![0]).toEqual({ code: 'shrm-7q4km-2pxab' });
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+});
+
+test('home: the preview shows the newest notes, note of the week first', async ({ page }) => {
+  await mock(page);
+  await page.goto('/');
+  await page.locator('[data-wall-preview]').scrollIntoViewIfNeeded();
+  const notes = page.locator('[data-preview-notes] .wall-note');
+  await expect(notes).toHaveCount(3);
+  await expect(notes.first()).toHaveAttribute('data-style', 'week');
+  await expect(page.locator('[data-preview-notes] [data-react]')).toHaveCount(0);
+});

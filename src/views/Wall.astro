@@ -1,0 +1,271 @@
+---
+// 07 · The Corkboard (13-spec-wall; boards B2-Wall, B2-States, B2-Mobile). The page is static: the notes come from
+// the wall API once the board is on screen, and the form posts to it. Without JS the form and board explain why.
+import Base from '../layouts/Base.astro';
+import { localePath, t, type Key, type Locale } from '../i18n';
+import { COUNTRIES } from '../lib/wall/countries';
+import { MAX_MESSAGE, MAX_NICKNAME } from '../lib/wall/text';
+import { CAPSULES, STYLES } from '../lib/wall/validate';
+import en from '../i18n/en.json';
+import '../styles/wall-notes.css';
+
+const locale = (Astro.currentLocale ?? 'en') as Locale;
+const names = new Intl.DisplayNames([locale], { type: 'region' });
+const countries = [...COUNTRIES].map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) => a.name.localeCompare(b.name, locale));
+// every wall.* string the script needs, without the prefix
+const strings = Object.fromEntries(
+  Object.keys(en)
+    .filter((k) => k.startsWith('wall.'))
+    .map((k) => [k.slice(5), t(locale, k as Key)]),
+);
+const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo' } as const;
+---
+
+<Base title={t(locale, 'wall.title')} description={t(locale, 'wall.description')}>
+  <div class="wall-page" data-wall data-lang={locale} data-strings={JSON.stringify(strings)}>
+    <header class="head">
+      <div>
+        <p class="kicker">{t(locale, 'wall.kicker')}</p>
+        <h1 class="page-title">{t(locale, 'wall.title')}</h1>
+      </div>
+      <label class="filter">
+        <span>{t(locale, 'wall.country')}</span>
+        <select class="select lift" data-filter>
+          <option value="">{t(locale, 'wall.everywhere')}</option>
+          {countries.map((c) => <option value={c.code}>{c.name}</option>)}
+        </select>
+      </label>
+    </header>
+
+    <div class="layout">
+      <section class="board" aria-labelledby="board-title" aria-busy="true" data-board>
+        <h2 id="board-title" class="visually-hidden">{t(locale, 'wall.title')}</h2>
+        <a class="btn btn-hot leave" href="#leave">+ {t(locale, 'wall.leave')}</a>
+        <p class="visually-hidden" role="status" data-status>{t(locale, 'wall.loading')}</p>
+
+        <!-- loading: blank papers already in the real shapes -->
+        <ul class="skeleton" aria-hidden="true" data-skeleton>
+          {[0, 1, 2, 3].map(() => <li class="blank" />)}
+        </ul>
+
+        <ol class="featured" data-featured hidden></ol>
+        <ol class="notes" data-notes></ol>
+
+        <div class="empty" data-empty hidden>
+          <p class="empty-label" data-empty-label></p>
+          <a class="btn btn-hot" href="#leave">+ {t(locale, 'wall.beFirst')}</a>
+        </div>
+
+        <div class="unplugged" data-error hidden>
+          <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="30" r="15" /><circle cx="24" cy="30" r="6" /><path d="M39 30h8m0-6v12M47 26h7M47 34h7M10 50c6 6 16 6 22 0" /></svg>
+          <div>
+            <h3>{t(locale, 'wall.errorTitle')}</h3>
+            <p>{t(locale, 'wall.errorText')}</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-retry>{t(locale, 'wall.retry')}</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary more-notes" data-more hidden>{t(locale, 'wall.loadMore')}</button>
+        <noscript><p class="empty-label">{t(locale, 'wall.noscript')}</p></noscript>
+      </section>
+
+      <section class="paper" id="leave" aria-labelledby="leave-title">
+        <span class="tape" aria-hidden="true"></span>
+        <h2 id="leave-title">{t(locale, 'wall.formTitle')}</h2>
+
+        <form class="form" data-form novalidate>
+          <div class="field">
+            <label for="w-message">{t(locale, 'wall.message')}</label>
+            <textarea id="w-message" name="message" rows="5" maxlength={MAX_MESSAGE * 2} required placeholder={t(locale, 'wall.placeholder')} aria-describedby="w-count w-problem"></textarea>
+            <p class="count" id="w-count" aria-live="polite" data-count>0 / {MAX_MESSAGE}</p>
+          </div>
+
+          <div class="pair">
+            <div class="field">
+              <label for="w-nick">{t(locale, 'wall.nickname')} <span class="opt">{t(locale, 'wall.optional')}</span></label>
+              <input id="w-nick" name="nickname" maxlength={MAX_NICKNAME} autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="w-country">{t(locale, 'wall.country')} <span class="opt">{t(locale, 'wall.optional')}</span></label>
+              <select id="w-country" name="country" class="select">
+                <option value="">{t(locale, 'wall.countryNone')}</option>
+                {countries.map((c) => <option value={c.code}>{c.name}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="styles">
+            <legend>{t(locale, 'wall.style')}</legend>
+            <div class="style-grid">
+              {
+                STYLES.map((s, i) => (
+                  <label class="style-card">
+                    <input type="radio" name="style" value={s} checked={i === 0} />
+                    <span class="swatch" data-style={s} aria-hidden="true" />
+                    <span>{t(locale, `wall.s.${s}` as Key)}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="w-capsule">{t(locale, 'wall.capsule')} <span class="opt">{t(locale, 'wall.optional')}</span></label>
+            <select id="w-capsule" name="openOn" class="select">
+              <option value="">{t(locale, 'wall.capsuleNone')}</option>
+              {CAPSULES.map((c) => <option value={c}>{t(locale, capsuleLabel[c])}</option>)}
+            </select>
+          </div>
+
+          <!-- honeypot: people never see or reach it -->
+          <div class="trap" aria-hidden="true">
+            <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+
+          <p class="problem" id="w-problem" role="alert" data-problem hidden></p>
+
+          <p class="notice">{t(locale, 'wall.notice')} <a href={localePath('/wall-rules/', locale)}>{t(locale, 'wall.rules')}</a></p>
+          <button type="submit" class="btn btn-primary submit" data-submit>📌 {t(locale, 'wall.submit')}</button>
+          <p class="delete-link"><a href={localePath('/wall/delete/', locale)}>{t(locale, 'wall.deleteLink')}</a></p>
+        </form>
+
+        <!-- after sending: the pinned slip with its delete code -->
+        <div class="pinned" data-pinned hidden tabindex="-1">
+          <div class="slip">
+            <span class="pin" aria-hidden="true"></span>
+            <h3>{t(locale, 'wall.pendingTitle')}</h3>
+            <p>{t(locale, 'wall.pendingText')}</p>
+          </div>
+          <div class="code-box">
+            <p class="code-label">{t(locale, 'wall.codeLabel')}</p>
+            <p class="code" data-code></p>
+            <button type="button" class="btn btn-secondary btn-sm" data-copy>{t(locale, 'wall.copy')}</button>
+          </div>
+          <p class="code-note">{t(locale, 'wall.codeNote')}</p>
+          <button type="button" class="btn btn-secondary" data-another>{t(locale, 'wall.another')}</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .wall-page { width: var(--column); margin-inline: auto; display: grid; gap: 1.75rem; padding-block: 0.5rem 1rem; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1rem 2rem; }
+  .filter { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; }
+  .layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2rem; align-items: start; }
+
+  /* ---- the board: cork in a wooden frame; the notes are paper, the same colours in every theme ---- */
+  .board {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    min-height: 32rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    background:
+      radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--c-ink) 12%, transparent) 0 1px, transparent 1.5px) 0 0 / 7px 7px,
+      radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--c-flash) 18%, transparent) 0 1px, transparent 1.5px) 3px 2px / 9px 9px,
+      var(--cork);
+    border: 0.75rem solid color-mix(in srgb, var(--cork) 45%, var(--c-ink));
+    outline: var(--border) solid var(--c-ink);
+    box-shadow: 10px 10px 0 var(--shadow);
+    align-content: start;
+  }
+  .leave { display: none; justify-self: stretch; }
+  /* a message alone on the cork sits in its middle, not at the top of an empty board */
+  .board:has(> [data-error]:not([hidden]), > [data-empty]:not([hidden])) { align-content: center; }
+
+  .notes, .featured, .skeleton { margin: 0; padding: 0; list-style: none; }
+  /* columns, not a grid: notes of different lengths pack like paper on a board, with no holes under short ones */
+  .notes, .skeleton { columns: 13rem; column-gap: 1.5rem; }
+  .notes :global(.wall-note), .skeleton .blank { break-inside: avoid; margin-bottom: 1.75rem; }
+
+  .blank { height: 9rem; background: var(--c-flash); box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
+  .blank:nth-child(2n) { height: 11rem; rotate: 1.5deg; }
+  .blank:nth-child(3n) { rotate: -1.5deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    .blank { background: linear-gradient(100deg, var(--c-flash) 40%, color-mix(in srgb, var(--cork) 25%, var(--c-flash)) 50%, var(--c-flash) 60%) 0 0 / 300% 100%; animation: shimmer 1.6s linear infinite; }
+    @keyframes shimmer { to { background-position: -150% 0; } }
+  }
+
+  html[data-calm] .blank { rotate: none; }
+
+  /* ---- empty and error ---- */
+  .empty { display: grid; justify-items: center; gap: 1.25rem; padding-block: 4rem; text-align: center; }
+  .empty-label { padding: 0.75rem 1rem; background: var(--c-flash); color: var(--c-ink); font: 400 1.375rem / 1.2 var(--font-hand); rotate: -1deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
+  .unplugged { display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 6px 6px 0 var(--c-strobe); }
+  .unplugged svg { flex: none; width: 4.5rem; fill: none; stroke: var(--c-flash); stroke-width: 3; stroke-linecap: round; }
+  .unplugged h3 { font: 900 1.75rem var(--font-display); font-stretch: 125%; }
+  .unplugged p { margin: 0.25rem 0 0.875rem; }
+  .more-notes { justify-self: center; }
+
+  /* ---- the form: a sheet taped beside the board ---- */
+  .paper { position: relative; display: grid; gap: 1.25rem; padding: 1.75rem 1.5rem 1.5rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--accent); scroll-margin-top: 1rem; }
+  .paper h2 { font: 900 clamp(1.625rem, 1.25rem + 1vw, 2rem) / 1 var(--font-display); font-stretch: 125%; text-wrap: balance; }
+  .form { display: grid; gap: 1.125rem; }
+  .field { display: grid; gap: 0.375rem; min-width: 0; }
+  .field label, .styles legend { font-weight: 700; }
+  .opt { font-weight: 400; font-size: var(--fs-small); color: var(--muted); }
+  textarea, input:not([type='radio']) { width: 100%; min-height: 48px; padding: 0.625rem 0.75rem; font: 400 1rem / 1.4 var(--font-body); color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); border-radius: 0; }
+  textarea { min-height: 8.5rem; resize: vertical; font: 400 1.25rem / 1.35 var(--font-hand); }
+  textarea::placeholder { color: var(--muted); }
+  :is(textarea, input):focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+  .field .select { width: 100%; min-width: 0; }
+  .count { justify-self: end; font: 400 1.0625rem var(--font-lcd); color: var(--muted); }
+  .count[data-over] { color: var(--c-aura-text); font-weight: 700; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+  .styles { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .styles legend { margin-bottom: 0.5rem; padding: 0; }
+  .style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; }
+  .style-card { position: relative; display: grid; justify-items: center; gap: 0.375rem; padding: 0.5rem 0.25rem 0.375rem; border: var(--border) solid transparent; font-size: 0.8125rem; cursor: pointer; }
+  .style-card input { position: absolute; opacity: 0; pointer-events: none; }
+  .style-card:has(:checked) { border-color: var(--line); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-weight: 700; }
+  .style-card:has(:focus-visible) { box-shadow: 4px 4px 0 var(--accent); }
+  .swatch { width: 100%; height: 2.5rem; border: 1.5px solid var(--c-ink); box-shadow: 2px 3px 0 color-mix(in srgb, var(--c-ink) 25%, transparent); }
+  .swatch[data-style='postit'] { background: var(--c-lemon); }
+  .swatch[data-style='ticket'] { background: linear-gradient(90deg, var(--c-aura) 0 0.375rem, var(--c-flash) 0.375rem); }
+  .swatch[data-style='cutout'] { background: var(--c-strobe); }
+  .swatch[data-style='cdr'] { border-radius: 0.75rem; background: conic-gradient(from 200deg at 70% 30%, color-mix(in srgb, var(--c-plush) 45%, var(--c-flash)), color-mix(in srgb, var(--c-lemon) 55%, var(--c-flash)), color-mix(in srgb, var(--c-lcd-1) 45%, var(--c-flash)), color-mix(in srgb, var(--c-strobe) 25%, var(--c-flash)), color-mix(in srgb, var(--c-plush) 45%, var(--c-flash))); }
+  .swatch[data-style='tape'] { background: var(--c-flash); border-style: dashed; }
+  .swatch[data-style='sticker'] { background: var(--c-plush); border: 4px solid var(--c-flash); border-radius: 0.75rem; box-shadow: 0 0 0 1.5px var(--c-ink); }
+
+  .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .problem { padding: 0.75rem 0.875rem; border: var(--border) solid var(--c-aura-text); background: color-mix(in srgb, var(--c-aura) 10%, var(--surface)); font-size: 0.9375rem; }
+  .problem :global(b) { display: block; margin-bottom: 0.25rem; font: 900 1rem var(--font-display); font-stretch: 120%; text-transform: uppercase; color: var(--c-aura-text); }
+  .problem :global(.masked) { display: block; margin-top: 0.375rem; font: 400 1.0625rem / 1.3 var(--font-hand); overflow-wrap: anywhere; }
+  .notice { padding: 0.75rem 0.875rem; background: color-mix(in srgb, var(--muted) 12%, var(--surface)); font-size: 0.875rem; line-height: 1.45; }
+  .notice a, .delete-link a { color: inherit; font-weight: 700; }
+  .submit { width: 100%; }
+  .submit[aria-disabled='true'] { opacity: 0.7; cursor: progress; }
+  .delete-link { justify-self: center; font-size: var(--fs-small); }
+
+  /* ---- pinned: the slip and its code ---- */
+  .pinned { display: grid; gap: 1rem; outline: none; }
+  .slip { position: relative; padding: 1.5rem 1.25rem 1.125rem; background: var(--c-lemon); color: var(--c-ink); rotate: -1deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
+  .slip h3 { margin-bottom: 0.375rem; font: 400 1.5rem / 1.15 var(--font-hand); }
+  .code-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 0.75rem; padding: 0.875rem 1rem; border: var(--border) solid var(--line); }
+  .code-label { grid-column: 1; font-size: var(--fs-small); color: var(--muted); }
+  .code { grid-column: 1; font: 400 clamp(1.25rem, 1rem + 1vw, 1.625rem) / 1 var(--font-lcd); letter-spacing: 0.04em; white-space: nowrap; }
+  .code-box .btn { grid-column: 2; grid-row: 1 / 3; }
+  .code-note { font-size: 0.9375rem; color: var(--muted); }
+  html[data-calm] .slip { rotate: none; }
+
+  @media (max-width: 60rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .leave { display: inline-flex; }
+    .board { min-height: 0; }
+  }
+  @media (max-width: 48rem) { .head { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 30rem) {
+    .filter { justify-content: space-between; }
+    .filter .select { flex: 1; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
+    .board { border-width: 0.5rem; padding: 1rem 0.875rem; }
+    .paper { padding: 1.5rem 1rem 1.25rem; }
+  }
+</style>
+
+<script>
+  import '../scripts/wall';
+</script>

@@ -13,6 +13,7 @@ import { allShows, discography, journal, listenFor, mixtapes, songsOfDays, surpr
 import { lastRelease, monthlyCounts, nextShow } from '../lib/portal';
 import { seededShuffle } from '../lib/song-of-day';
 import { countsAsRelease } from '../lib/discography';
+import '../styles/wall-notes.css';
 
 const locale = (Astro.currentLocale ?? 'en') as Locale;
 const releases = await discography();
@@ -176,17 +177,27 @@ const hidden = (day: string) => day !== buildDay;
     </section>
 
     <div class:list={['lower', { solo: !featured }]}>
-    <section class="wall" aria-labelledby="wall-title">
-      <h2 id="wall-title">{t(locale, 'home.wall')}</h2>
-      <!-- three slots, like the three approved notes the preview will show in M6 (note of the week first) -->
-      <div class="notes">
-        <div class="note note-soon">
-          <span class="pin" aria-hidden="true"></span>
-          <p>{t(locale, 'home.wallSoon')}</p>
-        </div>
-        <div class="note note-blank note-ticket" aria-hidden="true"><span class="pin" /></div>
-        <div class="note note-blank note-ink" aria-hidden="true"><span class="pin" /></div>
+    <section
+      class="wall"
+      aria-labelledby="wall-title"
+      data-wall-preview
+      data-lang={locale}
+      data-empty={t(locale, 'home.wallEmpty')}
+      data-strings={JSON.stringify(Object.fromEntries((['anon', 'week', 'sealed', 'sealedNote'] as const).map((k) => [k, t(locale, `wall.${k}`)])))}
+    >
+      <div class="wall-head">
+        <h2 id="wall-title">{t(locale, 'home.wall')}</h2>
+        <a class="wall-open" href={localePath('/wall/', locale)}>{t(locale, 'home.wallOpen')} →</a>
       </div>
+      <!-- three slots for the newest notes (note of the week first); the script swaps in the real ones -->
+      <ul class="notes" data-preview-notes>
+        <li class="note note-soon">
+          <span class="pin" aria-hidden="true"></span>
+          <p data-preview-text>{t(locale, 'home.wallSoon')}</p>
+        </li>
+        <li class="note note-blank note-ticket" aria-hidden="true"><span class="pin" /></li>
+        <li class="note note-blank note-ink" aria-hidden="true"><span class="pin" /></li>
+      </ul>
     </section>
 
     {
@@ -206,6 +217,7 @@ const hidden = (day: string) => day !== buildDay;
 
 <script>
   import '../scripts/surprise';
+  import '../scripts/wall-preview';
   import '../scripts/local-day';
 
   // the visible song title names the card
@@ -350,7 +362,13 @@ const hidden = (day: string) => day !== buildDay;
   .wall { display: grid; gap: 1rem; padding: 1.5rem 1.625rem; background: var(--cork); color: var(--cork-ink); border: var(--border) solid var(--line); }
   .wall { align-self: stretch; grid-template-rows: auto 1fr; }
   /* the notes are paper on the cork: the same colours in every theme */
-  .notes { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.5rem 1.25rem; align-items: center; padding-top: 0.5rem; }
+  .wall-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+  .wall-open { color: inherit; font-weight: 700; white-space: nowrap; }
+  .notes { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.5rem 1.25rem; align-items: center; margin: 0; padding: 0.5rem 0 0; list-style: none; }
+  /* real notes: the preview shows the first lines, the wall shows them whole */
+  .notes :global(.wall-note) { align-self: start; }
+  .notes :global(.wall-note[data-style='week'] .msg) { font-size: 1.1875rem; }
+  .notes :global(.wall-note .msg) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
   .note { position: relative; min-height: 9.5rem; padding: 1.25rem 1.125rem 1rem; color: var(--c-ink); box-shadow: 3px 6px 0 color-mix(in srgb, var(--c-ink) 25%, transparent); }
   .note-soon { background: var(--c-lemon); rotate: -2deg; }
   .note-soon p { font: 400 1.1875rem / 1.3 var(--font-hand); }

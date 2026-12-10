@@ -1,0 +1,78 @@
+---
+// /wall/delete/: paste the code, the note is gone (13-spec-wall). The answer is the same whether or not the code
+// existed, so nobody can probe for codes. Not indexed: there is nothing to find here.
+import Base from '../layouts/Base.astro';
+import { localePath, t, type Locale } from '../i18n';
+
+const locale = (Astro.currentLocale ?? 'en') as Locale;
+---
+
+<Base title={t(locale, 'wall.deleteTitle')} description={t(locale, 'wall.deleteDescription')} noindex>
+  <div class="del">
+    <header>
+      <p class="kicker">{t(locale, 'wall.deleteKicker')}</p>
+      <h1 class="page-title">{t(locale, 'wall.deleteTitle')}</h1>
+    </header>
+    <section class="sheet">
+      <span class="tape" aria-hidden="true"></span>
+      <p>{t(locale, 'wall.deleteText')}</p>
+      <form class="form" data-delete data-bad={t(locale, 'wall.deleteBad')} data-error={t(locale, 'wall.sendError')} novalidate>
+        <label for="d-code">{t(locale, 'wall.deleteCode')}</label>
+        <input id="d-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SHRM-XXXXX-XXXXX" required aria-describedby="d-msg" />
+        <button type="submit" class="btn btn-primary">{t(locale, 'wall.deleteButton')}</button>
+        <p class="msg" id="d-msg" role="status" data-msg></p>
+      </form>
+      <p class="done" data-done hidden tabindex="-1">{t(locale, 'wall.deleteDone')}</p>
+      <a class="back" href={localePath('/wall/', locale)}>← {t(locale, 'wall.back')}</a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .del { width: min(var(--column), 40rem); margin-inline: auto; display: grid; gap: 1.75rem; padding-block: 0.5rem 1rem; }
+  .sheet { position: relative; display: grid; gap: 1.25rem; padding: 2rem 1.5rem 1.5rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--accent); }
+  .form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; align-items: end; }
+  label { grid-column: 1 / -1; font-weight: 700; }
+  input { min-height: 48px; padding: 0 0.75rem; font: 400 1.375rem var(--font-lcd); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); border-radius: 0; }
+  input::placeholder { color: var(--muted); }
+  input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+  .msg { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--c-aura-text); }
+  .msg:empty { display: none; }
+  .done { padding: 1rem 1.125rem; background: var(--c-lemon); color: var(--c-ink); font: 400 1.25rem / 1.3 var(--font-hand); rotate: -0.75deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); outline: none; }
+  .back { justify-self: start; color: inherit; font-weight: 700; }
+  :global([data-theme='dark']) .msg { color: var(--hot); }
+  html[data-calm] .done { rotate: none; }
+  @media (max-width: 30rem) {
+    .form { grid-template-columns: minmax(0, 1fr); }
+    .form .btn { width: 100%; }
+  }
+</style>
+
+<script>
+  import { readCode } from '../lib/wall/codes';
+
+  const form = document.querySelector<HTMLFormElement>('[data-delete]');
+  if (form) {
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const input = form.elements.namedItem('code') as HTMLInputElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      if (!readCode(input.value)) {
+        msg.textContent = form.dataset.bad!;
+        input.focus();
+        return;
+      }
+      try {
+        const res = await fetch('/api/wall/delete/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: input.value }) });
+        if (!res.ok) throw new Error(String(res.status));
+        form.hidden = true;
+        const done = document.querySelector<HTMLElement>('[data-done]')!;
+        done.hidden = false;
+        done.focus();
+      } catch {
+        msg.textContent = form.dataset.error!;
+      }
+    });
+  }
+</script>
