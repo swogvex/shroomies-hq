@@ -148,6 +148,8 @@
   "tracker.yearsAgoOn": "{n} years ago on {date}: {title} came out.",
   "tracker.yearAgoOn": "1 year ago on {date}: {title} came out.",
   "tracker.noAnniversary": "No release anniversaries this week.",
+  "tracker.nextAnniversary": "Next up: {title} turns {n} on {date}.",
+  "tracker.nextAnniversaryOne": "Next up: {title} turns 1 on {date}.",
   "tracker.countdown": "Countdown",
   "tracker.countdownTo": "{title} comes out {date}",
   "tracker.days": "days",

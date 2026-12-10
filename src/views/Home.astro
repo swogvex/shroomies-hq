@@ -38,8 +38,9 @@ const perDay = days.map((day) => {
   const release = releases.find((r) => r.slug === song.release)!;
   const last = lastRelease(own, day);
   const anniversary = anniversaries(releases, day, 0)[0];
-  const show = nextShow(shows, day);
   const tonight = shows.find((s) => s.date === day);
+  // tonight already has its own banner: the band names the show after it
+  const show = nextShow(tonight ? shows.filter((s) => s.date > day) : shows, day);
   return { day, song, release, listen: listenFor(releases, song), last, anniversary, show, tonight };
 });
 const hidden = (day: string) => day !== buildDay;
@@ -108,7 +109,7 @@ const hidden = (day: string) => day !== buildDay;
                 <p class="since-n">{last.days}</p>
                 <p>
                   <a href={localePath(`/music/${last.release.slug}/`, locale)}><b>{last.release.title}</b></a>
-                  {last.release.artistCredit !== 'Tiffany Day' && <> ({last.release.artistCredit})</>} · {formatDate(last.release.date, locale)}
+                  {last.release.artistCredit !== 'Tiffany Day' && <> ({last.release.artistCredit})</>} · <span class="nowrap">{formatDate(last.release.date, locale)}</span>
                 </p>
               </div>
             ) : (
@@ -137,7 +138,7 @@ const hidden = (day: string) => day !== buildDay;
               )}
               {show ? (
                 <p>
-                  <b>{t(locale, 'home.nextShow')}</b> · {show.city} · {formatDate(show.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}
+                  <b>{t(locale, 'home.nextShow')}</b> · {show.city} · <span class="nowrap">{formatDate(show.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                 </p>
               ) : (
                 !anniversary && <p>{t(locale, 'home.quiet')}</p>

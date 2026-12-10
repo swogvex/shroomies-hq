@@ -3,8 +3,8 @@
 // local-day script shows the visitor's own day. All numbers come from the discography, upcoming.md and the tour feed.
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { localePath, t, type Locale } from '../i18n';
-import { anniversaries, aroundDay, formatDate } from '../lib/dates';
+import { localePath, t, type Key, type Locale } from '../i18n';
+import { anniversaries, aroundDay, formatDate, type Anniversary } from '../lib/dates';
 import { countsAsRelease } from '../lib/discography';
 import { allShows, discography } from '../lib/music';
 import { lastRelease, nextShow } from '../lib/portal';
@@ -19,13 +19,26 @@ const days = aroundDay();
 const buildDay = days[1]!;
 const date = (d: string) => formatDate(d, locale);
 
+const longDate = (d: string) => formatDate(d, locale, { day: 'numeric', month: 'long' });
+// an anniversary sentence split around the release title, so the template can link it whatever the word order
+const sentence = (a: Anniversary<(typeof releases)[number]> | undefined, key: (a: Anniversary<(typeof releases)[number]>) => Key) => {
+  if (!a) return undefined;
+  const [before, after] = t(locale, key(a), { n: String(a.years), date: longDate(a.item.date), title: '\u0000' }).split('\u0000');
+  return { before, after, slug: a.item.slug, title: a.item.title };
+};
+
 const perDay = days.map((day) => ({
   day,
   last: lastRelease(own, day),
   gap: averageGap(own, day),
   silence: longestSilence(own, day),
   busiest: busiestYear(own, day),
-  anniversary: anniversaries(releases, day, 3)[0],
+  anniversary: sentence(anniversaries(releases, day, 3)[0], (a) => `tracker.${a.years === 1 ? 'yearAgo' : 'yearsAgo'}${a.offset === 0 ? 'Today' : 'On'}` as const),
+  // a quiet week still points at the next birthday, so the card is never just "nothing"
+  nextAnniversary: sentence(
+    anniversaries(releases, day, 366).filter((a) => a.offset > 3).sort((a, b) => a.offset - b.offset)[0],
+    (a) => (a.years === 1 ? 'tracker.nextAnniversaryOne' : 'tracker.nextAnniversary'),
+  ),
   countdown: nextUpcoming(upcoming, day),
   show: nextShow(shows, day),
   fridays: fridays(own, day),
@@ -73,7 +86,7 @@ const axis = [
             <div class="tile ink">
               <h2>{t(locale, 'tracker.since')}</h2>
               <p class="n">{last?.days ?? '—'}</p>
-              {last && <p><a href={localePath(`/music/${last.release.slug}/`, locale)} lang="en">{last.release.title}</a> · {date(last.release.date)}</p>}
+              {last && <p><a href={localePath(`/music/${last.release.slug}/`, locale)} lang="en">{last.release.title}</a> · <span class="nowrap">{date(last.release.date)}</span></p>}
             </div>
             <div class="tile">
               <h2>{t(locale, 'tracker.gap')}</h2>
@@ -83,7 +96,7 @@ const axis = [
             <div class="tile">
               <h2>{t(locale, 'tracker.silence')}</h2>
               <p class="n">{silence?.days ?? '—'}</p>
-              {silence && <p>{date(silence.from)} → {silence.to === day ? t(locale, 'tracker.today') : date(silence.to)}</p>}
+              {silence && <p><span class="nowrap">{date(silence.from)} →</span> <span class="nowrap">{silence.to === day ? t(locale, 'tracker.today') : date(silence.to)}</span></p>}
             </div>
             <div class="tile hot">
               <h2>{t(locale, 'tracker.busiest')}</h2>
@@ -143,22 +156,23 @@ const axis = [
 
     <div class="cards" data-days>
       {
-        perDay.map(({ day, anniversary, countdown, show, fridays, collabs }) => (
+        perDay.map(({ day, anniversary, nextAnniversary, countdown, show, fridays, collabs }) => (
           <div class="cards-day" data-day={day} hidden={day !== buildDay}>
             <section class="card day">
               <h2>{t(locale, 'tracker.onThisDay')}</h2>
               {anniversary ? (
                 <p>
-                  {t(locale, `tracker.${anniversary.years === 1 ? 'yearAgo' : 'yearsAgo'}${anniversary.offset === 0 ? 'Today' : 'On'}`, {
-                    n: String(anniversary.years),
-                    date: formatDate(anniversary.item.date, locale, { day: 'numeric', month: 'long' }),
-                    title: '\u0000', // placeholder: split there to put the release link in, whatever the word order
-                  })
-                    .split('\u0000')
-                    .flatMap((part, i) => (i ? [<a href={localePath(`/music/${anniversary.item.slug}/`, locale)} lang="en">{anniversary.item.title}</a>, part] : [part]))}
+                  {anniversary.before}<a href={localePath(`/music/${anniversary.slug}/`, locale)} lang="en">{anniversary.title}</a>{anniversary.after}
                 </p>
               ) : (
-                <p>{t(locale, 'tracker.noAnniversary')}</p>
+                <>
+                  <p>{t(locale, 'tracker.noAnniversary')}</p>
+                  {nextAnniversary && (
+                    <p class="next-anniversary">
+                      {nextAnniversary.before}<a href={localePath(`/music/${nextAnniversary.slug}/`, locale)} lang="en">{nextAnniversary.title}</a>{nextAnniversary.after}
+                    </p>
+                  )}
+                </>
               )}
             </section>
             <section class="card blue">
@@ -176,8 +190,8 @@ const axis = [
               <h2 class:list={{ sub: countdown }}>{t(locale, 'tracker.nextShow')}</h2>
               {show ? (
                 <p>
-                  <b>{show.city}</b> · {show.venue} · {formatDate(show.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}
-                  {show.startsAt && day === show.date && <> · <time datetime={show.startsAt} data-local-time>{show.startsAt.slice(11, 16)} UTC</time></>}
+                  <b>{show.city}</b> · {show.venue} · <span class="nowrap">{formatDate(show.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                  {show.startsAt && day === show.date && <> · <time class="nowrap" datetime={show.startsAt} data-local-time>{show.startsAt.slice(11, 16)} UTC</time></>}
                   {show.soldOut && <> · <span class="sold">{t(locale, 'tracker.soldOut')}</span></>}
                   <br /><a href={show.source} rel="noopener">{t(locale, 'home.source')} ↗</a>
                 </p>
@@ -260,10 +274,11 @@ const axis = [
   /* ---------- stat tiles ---------- */
   .tiles-day { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1rem; }
   @media (min-width: 48rem) { .tiles-day { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .tile { display: flex; flex-direction: column; gap: 0.5rem; padding: clamp(0.875rem, 0.5rem + 1.5vw, 1.25rem); background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: var(--shadow-sm); }
+  /* label, number and note share rows across a line of tiles: a two-line label never pushes one number lower */
+  .tile { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0.5rem; padding: clamp(0.875rem, 0.5rem + 1.5vw, 1.25rem); background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: var(--shadow-sm); }
   .tile h2 { font: 400 0.875rem var(--font-body); color: inherit; }
   .tile .n { font: 900 clamp(3.25rem, 2.5rem + 2.5vw, 4.5rem) / 0.85 var(--font-display); font-stretch: 55%; }
-  .tile p:last-child { margin-top: auto; font-size: var(--fs-small); }
+  .tile p:last-child { align-self: end; font-size: var(--fs-small); }
   .tile a { color: inherit; font-weight: 700; }
   /* a dark block never casts an ink shadow (it would vanish): it casts the blue one, like the remote and the waveform */
   .tile.ink { background: var(--inverse); color: var(--inverse-ink); box-shadow: 3px 3px 0 var(--c-strobe); }
@@ -326,12 +341,13 @@ const axis = [
   .card h2 { font-size: var(--fs-h3); }
   .card h2.sub { margin-top: 0.5rem; font-size: 1.125rem; }
   .card.day { background: var(--surface); color: var(--ink); }
+  .next-anniversary { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--line); }
   .card.blue { background: var(--band); color: var(--band-ink); }
   .card.blue a { color: inherit; }
   .card.note { background: var(--c-lemon); color: var(--c-ink); rotate: 0.6deg; font-family: var(--font-hand); }
   .card.note h2 { font-family: var(--font-display); }
   .count b { font: 900 2.5rem/1 var(--font-display); font-stretch: 55%; }
-  .sold { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sold { white-space: nowrap; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
   :global(html[data-calm]) .card.note { rotate: none; }
   @media (prefers-reduced-motion: reduce) {
     .card.note { rotate: none; }

@@ -85,6 +85,8 @@
 }
 
 @layer utilities {
+  /* a date or a short phrase that must never break across lines */
+  .nowrap { white-space: nowrap; }
   .visually-hidden {
     position: absolute !important;
     width: 1px; height: 1px;
