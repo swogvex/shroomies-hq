@@ -1,10 +1,18 @@
 // Applies db/migrations/*.sql in name order, each once, recorded in schema_migrations.
-// Usage: DATABASE_URL=… node scripts/db-migrate.ts   (run it against the dev/preview branch first)
+// Usage: npm run db:migrate:dev (local dev branch, from .env.local) · runs by itself in every Vercel build
 import { readdir, readFile } from 'node:fs/promises';
 import { neon } from '@neondatabase/serverless';
 
+// --optional (used by the build): skip quietly where no database is attached, e.g. GitHub CI.
+// On Vercel each deployment migrates its own database: Preview its Neon branch, Production main.
 const url = process.env.DATABASE_URL;
-if (!url) throw new Error('DATABASE_URL is not set');
+if (!url) {
+  if (process.argv.includes('--optional')) {
+    console.log('db:migrate skipped (no DATABASE_URL)');
+    process.exit(0);
+  }
+  throw new Error('DATABASE_URL is not set');
+}
 const sql = neon(url);
 const dir = new URL('../db/migrations/', import.meta.url);
 

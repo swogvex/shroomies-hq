@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/sync-discography.ts && node scripts/sync-tour.ts",
+    "prebuild": "node scripts/sync-discography.ts && node scripts/sync-tour.ts && node scripts/db-migrate.ts --optional",
     "build": "astro build",
     "check": "astro check",
     "test": "vitest run --passWithNoTests",
@@ -18,7 +18,8 @@
     "check:contrast": "node scripts/check-contrast.ts",
     "sync:discography": "node scripts/sync-discography.ts",
     "sync:tour": "node scripts/sync-tour.ts",
-    "db:migrate": "node scripts/db-migrate.ts"
+    "db:migrate:dev": "node --env-file=.env.local scripts/db-migrate.ts",
+    "env:check": "node --env-file=.env.local scripts/check-env.ts"
   },
   "dependencies": {
     "@astrojs/vercel": "11.0.22",
