@@ -1,5 +1,6 @@
 // GET approved notes (30 a page, note of the week first) · POST a new note (pending until the owner reads it).
 import type { APIRoute } from 'astro';
+import { monday } from '../../../lib/wall/admin';
 import { newCode, hashCode } from '../../../lib/wall/codes';
 import { COUNTRIES } from '../../../lib/wall/countries';
 import { judge } from '../../../lib/wall/filter';
@@ -8,13 +9,6 @@ import { capsuleDate, parseNote } from '../../../lib/wall/validate';
 
 export const prerender = false;
 const PAGE = 30;
-
-/** Monday of this week (UTC), the key of the note of the week. */
-function monday(now = new Date()): string {
-  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
 
 type Row = { id: string; created_at: Date; message: string; nickname: string | null; country: string | null; style: string; open_on: string | null; counts: Record<string, number> };
 const today = () => new Date().toISOString().slice(0, 10);

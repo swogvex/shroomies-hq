@@ -19,7 +19,8 @@
     "sync:discography": "node scripts/sync-discography.ts",
     "sync:tour": "node scripts/sync-tour.ts",
     "db:migrate:dev": "node --env-file=.env.local scripts/db-migrate.ts",
-    "env:check": "node --env-file=.env.local scripts/check-env.ts"
+    "env:check": "node --env-file=.env.local scripts/check-env.ts",
+    "admin:hash": "node scripts/admin-hash.ts"
   },
   "dependencies": {
     "@astrojs/vercel": "11.0.22",

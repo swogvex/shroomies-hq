@@ -1,6 +1,7 @@
 // Server plumbing for the wall API: env, database, request guards, rate limits. Never imported by the browser.
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
 import { hmac, safeEqual } from '../crypto';
+import { readCookie, validSession } from './admin';
 
 /** A server secret read at run time (Vercel env), never inlined at build. */
 export function env(name: string): string {
@@ -74,3 +75,6 @@ export function fromCron(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
   return !!secret && secret.length >= 32 && safeEqual(request.headers.get('authorization') ?? '', `Bearer ${secret}`);
 }
+
+/** True only for a request carrying the owner's valid session cookie. */
+export const isAdmin = (request: Request) => validSession(readCookie(request.headers.get('cookie')), env('SESSION_SECRET'));

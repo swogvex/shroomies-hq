@@ -1,0 +1,141 @@
+---
+// /admin/: the owner's moderation desk (16-moderation). A static shell; everything in it comes from /admin/api/ after
+// login. Spanish only on purpose: one reader, the owner. Not indexed, never cached (vercel.json).
+import Base from '../layouts/Base.astro';
+import '../styles/wall-notes.css';
+---
+
+<Base title="Moderación · Shroomies HQ" description="Panel de moderación del muro." noindex>
+  <div class="admin" lang="es" data-admin>
+    <header class="head">
+      <div>
+        <p class="kicker">Solo para ti</p>
+        <h1 class="page-title">Moderación</h1>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" data-logout hidden>Cerrar sesión</button>
+    </header>
+
+    <p class="checking" data-checking>Comprobando la sesión…</p>
+
+    <!-- login -->
+    <section class="sheet login" data-login hidden>
+      <span class="tape" aria-hidden="true"></span>
+      <h2>Entrar</h2>
+      <form class="login-form" data-login-form novalidate>
+        <label for="a-pass">Contraseña</label>
+        <input id="a-pass" name="password" type="password" autocomplete="current-password" required aria-describedby="a-msg" />
+        <button type="submit" class="btn btn-primary">Entrar</button>
+        <p class="msg" id="a-msg" role="status" data-login-msg></p>
+      </form>
+    </section>
+
+    <!-- the desk -->
+    <section class="desk" data-desk hidden>
+      <div class="bar">
+        <div class="tabs" role="group" aria-label="Listas">
+          <button type="button" class="tab lift" data-view="queue" aria-pressed="true">Cola <span class="n" data-count="queue"></span></button>
+          <button type="button" class="tab lift" data-view="hidden" aria-pressed="false">Ocultas <span class="n" data-count="hidden"></span></button>
+          <button type="button" class="tab lift" data-view="approved" aria-pressed="false">Publicadas <span class="n" data-count="approved"></span></button>
+        </div>
+        <form class="search" data-search role="search" hidden>
+          <label class="visually-hidden" for="a-q">Buscar en las publicadas</label>
+          <input id="a-q" name="q" type="search" maxlength="80" placeholder="Buscar texto o apodo" />
+          <button type="submit" class="btn btn-secondary btn-sm">Buscar</button>
+        </form>
+      </div>
+
+      <p class="hint" data-hint>
+        Atajos en la nota marcada: <kbd>A</kbd> aprobar · <kbd>R</kbd> rechazar · <kbd>F</kbd> aprobar y destacar · <kbd>↑</kbd><kbd>↓</kbd> moverse.&ensp;<span data-flagged></span>
+      </p>
+
+      <p class="state" data-loading>Cargando notas…</p>
+      <p class="state empty" data-empty hidden></p>
+      <div class="state unplugged" data-error hidden>
+        <p>No se pudo cargar la lista.</p>
+        <button type="button" class="btn btn-secondary btn-sm" data-retry>Reintentar</button>
+      </div>
+      <ol class="rows" data-rows aria-live="off"></ol>
+    </section>
+
+    <div class="toast" data-toast role="status" hidden>
+      <span data-toast-text></span>
+      <button type="button" class="btn btn-sm btn-primary" data-undo hidden>Deshacer</button>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .admin { width: var(--column); margin-inline: auto; display: grid; gap: 1.5rem; padding-block: 0.5rem 1rem; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
+  .head .btn { white-space: nowrap; }
+  .checking, .state { color: var(--muted); }
+
+  /* ---- login: the same taped sheet as the delete page ---- */
+  .sheet { position: relative; justify-self: center; width: min(100%, 30rem); display: grid; gap: 1.25rem; padding: 2rem 1.5rem 1.5rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--accent); }
+  .sheet h2 { font: 900 2rem / 1 var(--font-display); font-stretch: 125%; }
+  .login-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; align-items: end; }
+  .login-form label { grid-column: 1 / -1; font-weight: 700; }
+  input { width: 100%; min-height: 48px; padding: 0 0.75rem; font: 400 1rem var(--font-body); color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); border-radius: 0; }
+  input::placeholder { color: var(--muted); }
+  input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+  .msg { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--c-aura-text); }
+  .msg:empty { display: none; }
+  :global([data-theme='dark']) .msg { color: var(--hot); }
+
+  /* ---- the desk ---- */
+  .desk { display: grid; gap: 1.25rem; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+  .tab { min-height: 44px; padding: 0 1rem; font: 700 1rem var(--font-body); color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); }
+  .tab[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+  .n { font: 400 1.0625rem var(--font-lcd); }
+  .n:empty { display: none; }
+  .search { display: flex; gap: 0.5rem; flex: 1 1 18rem; max-width: 26rem; }
+  .search input { min-height: 44px; }
+  .hint { font-size: var(--fs-small); color: var(--muted); }
+  .hint b { color: var(--c-aura-text); }
+  :global([data-theme='dark']) .hint b { color: var(--hot); }
+  kbd { display: inline-block; min-width: 1.5em; padding: 0 0.3em; font: 700 0.8125rem / 1.5 var(--font-body); text-align: center; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); box-shadow: 1px 2px 0 var(--shadow); }
+  .empty { padding: 1rem 1.125rem; justify-self: start; background: var(--c-lemon); color: var(--c-ink); font: 400 1.25rem / 1.3 var(--font-hand); rotate: -0.75deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
+  .unplugged { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 6px 6px 0 var(--c-strobe); }
+  html[data-calm] .empty { rotate: none; }
+
+  /* one row: the note as it looks on the wall, beside its details and the buttons */
+  .rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+  .rows :global(.row) { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 1.25rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: var(--shadow-sm); outline: none; scroll-margin-block: 6rem; }
+  .rows :global(.row:focus-visible), .rows :global(.row[data-current]) { box-shadow: 5px 6px 0 var(--accent); }
+  .rows :global(.row[data-flagged]) { border-color: var(--c-aura-text); }
+  .rows :global(.preview) { margin: 0; padding: 0.875rem; list-style: none; background: var(--cork); }
+  .rows :global(.info) { display: grid; gap: 0.75rem; min-width: 0; }
+  .rows :global(.facts) { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin: 0; font-size: 0.9375rem; }
+  .rows :global(.facts div) { display: flex; gap: 0.375rem; }
+  .rows :global(.facts dt) { color: var(--muted); }
+  .rows :global(.facts dd) { margin: 0; font-weight: 700; }
+  .rows :global(.reason) { padding: 0.5rem 0.75rem; border-inline-start: 4px solid var(--c-aura-text); background: color-mix(in srgb, var(--c-aura) 10%, var(--surface)); font-size: 0.9375rem; }
+  .rows :global(.full) { margin: 0; font-size: 0.9375rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .rows :global(.actions) { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .rows :global(.actions kbd) { margin-inline-start: 0.375rem; color: inherit; background: transparent; border-color: currentColor; box-shadow: none; }
+  .rows :global(.confirm) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 700; }
+
+  /* just above the floating remote, never under it */
+  .toast { position: fixed; z-index: 51; inset-inline: 0; bottom: calc(var(--remote-safe) + env(safe-area-inset-bottom, 0px)); width: fit-content; max-width: calc(100% - 2rem); margin-inline: auto; display: flex; align-items: center; gap: 1rem; padding: 0.625rem 0.75rem 0.625rem 1.125rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 5px 5px 0 var(--c-strobe); font-weight: 700; }
+
+  @media (max-width: 48rem) {
+    .rows :global(.row) { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+    .search { max-width: none; }
+    .hint, .rows :global(.actions kbd) { display: none; } /* no keyboard on a phone */
+  }
+  @media (max-width: 30rem) {
+    .login-form { grid-template-columns: minmax(0, 1fr); }
+    /* the three tabs share one row on a phone */
+    .tabs { flex-wrap: nowrap; gap: 0.375rem; width: 100%; }
+    .tab { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; min-height: 3.25rem; padding: 0.25rem; font-size: 0.9375rem; line-height: 1.15; } /* the count goes under the label */
+    .n { font-size: 0.875rem; }
+    .login-form .btn { width: 100%; }
+    .rows :global(.actions .btn) { flex: 1 1 auto; }
+  }
+</style>
+
+<script>
+  import '../scripts/admin';
+</script>
