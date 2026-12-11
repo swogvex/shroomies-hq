@@ -46,6 +46,9 @@ export const countryName = (code: string | null, lang: string) => {
 export const myReactions = () => readJSON<Record<string, Emoji>>('wall-reacted', {});
 export const saveReaction = (id: string, emoji: Emoji) => writeJSON('wall-reacted', { ...myReactions(), [id]: emoji });
 
+/** Counts on the keys stay short (1.2K) so four always fit in one row; the label keeps the exact number. */
+const short = (n: number) => (n < 1000 ? String(n) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n));
+
 const STYLES = new Set(['postit', 'ticket', 'cutout', 'cdr', 'tape', 'sticker']);
 
 /** One note on the cork. `interactive` adds the reaction buttons and the report menu (the wall, not the preview). */
@@ -86,7 +89,7 @@ function reactionBar(n: Note, s: Strings): HTMLDivElement {
     b.type = 'button';
     b.dataset.react = key;
     b.setAttribute('aria-pressed', String(mine === key));
-    b.append(el('span', 'glyph', glyph), el('span', 'count', String(n.counts?.[key] ?? 0)));
+    b.append(el('span', 'glyph', glyph), el('span', 'count', short(n.counts?.[key] ?? 0)));
     b.setAttribute('aria-label', fill(s.react!, { name: s[`r.${key}`]!, n: String(n.counts?.[key] ?? 0) }));
     bar.append(b);
   }
@@ -112,7 +115,7 @@ export function showCounts(note: HTMLElement, counts: Partial<Record<Emoji, numb
   for (const b of note.querySelectorAll<HTMLButtonElement>('[data-react]')) {
     const key = b.dataset.react as Emoji;
     const n = String(counts[key] ?? 0);
-    b.querySelector('.count')!.textContent = n;
+    b.querySelector('.count')!.textContent = short(counts[key] ?? 0);
     b.setAttribute('aria-pressed', String(mine === key));
     b.setAttribute('aria-label', fill(s.react!, { name: s[`r.${key}`]!, n }));
   }
