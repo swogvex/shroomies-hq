@@ -187,3 +187,15 @@ describe('delete codes and hashing', () => {
     expect(COUNTRIES.has('ES') && COUNTRIES.has('US') && !COUNTRIES.has('EU')).toBe(true);
   });
 });
+
+describe('scatter', async () => {
+  const { scatter } = await import('../../src/scripts/wall-notes');
+  it('gives each note the same spot on every visit and keeps every number in [0, 1)', () => {
+    const a = scatter('note-1');
+    const b = scatter('note-1');
+    const xs = Array.from({ length: 50 }, () => a());
+    expect(Array.from({ length: 50 }, () => b())).toEqual(xs);
+    expect(xs.every((x) => x >= 0 && x < 1)).toBe(true);
+    expect(scatter('note-2')()).not.toBe(scatter('note-1')());
+  });
+});
