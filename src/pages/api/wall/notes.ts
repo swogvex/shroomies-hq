@@ -4,7 +4,7 @@ import { monday } from '../../../lib/wall/admin';
 import { newCode, hashCode } from '../../../lib/wall/codes';
 import { COUNTRIES } from '../../../lib/wall/countries';
 import { judge } from '../../../lib/wall/filter';
-import { LIMITS, db, env, fail, ipHash, json, readBody, spend, used } from '../../../lib/wall/server';
+import { db, env, fail, ipHash, json, readBody, spend } from '../../../lib/wall/server';
 import { capsuleDate, parseNote } from '../../../lib/wall/validate';
 
 export const prerender = false;
@@ -69,13 +69,13 @@ export const POST: APIRoute = async ({ request, clientAddress, site }) => {
   if (verdict.block) return json({ reason: 'blocked' }, 422);
   try {
     const ip = await ipHash(clientAddress);
-    if ((await used(ip, 'note')) >= LIMITS.note) return json({ reason: 'limit' }, 429);
+    // counted before the insert, so notes sent at the same instant cannot all pass the check together
+    if (!(await spend(ip, 'note'))) return json({ reason: 'limit' }, 429);
     const { code, shown } = newCode();
     await db()`
       insert into notes (message, nickname, country, style, lang, open_on, delete_code_hash, flagged, filter_reason)
       values (${note.message}, ${note.nickname}, ${note.country}, ${note.style}, ${note.lang},
               ${note.capsule ? capsuleDate(note.capsule) : null}, ${await hashCode(code, env('DELETE_CODE_PEPPER'))}, ${verdict.flagged}, ${verdict.reason})`;
-    await spend(ip, 'note');
     return json({ status: 'pending', deleteCode: shown }, 201);
   } catch (e) {
     return fail('create', e);

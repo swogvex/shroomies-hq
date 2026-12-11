@@ -15,12 +15,13 @@ export const POST: APIRoute = async ({ request, clientAddress, site }) => {
   try {
     const ip = await ipHash(clientAddress);
     const sql = db();
-    const [row] = await sql`select count(*)::int as n from admin_attempts where ip_hash = ${ip} and at > now() - interval '15 minutes'`;
-    if ((row!.n as number) >= MAX_TRIES) return json({ reason: 'limit' }, 429);
-    if (!(await verifyPassword(b.password, env('ADMIN_PASSWORD_HASH')))) {
-      await sql`insert into admin_attempts (ip_hash) values (${ip})`;
-      return json({ reason: 'wrong' }, 401);
-    }
+    // the attempt is written before the count, so guesses sent at the same instant cannot all pass the check together
+    const [, [row]] = await sql.transaction([
+      sql`insert into admin_attempts (ip_hash) values (${ip})`,
+      sql`select count(*)::int as n from admin_attempts where ip_hash = ${ip} and at > now() - interval '15 minutes'`,
+    ]);
+    if ((row!.n as number) > MAX_TRIES) return json({ reason: 'limit' }, 429);
+    if (!(await verifyPassword(b.password, env('ADMIN_PASSWORD_HASH')))) return json({ reason: 'wrong' }, 401);
     await sql`delete from admin_attempts where ip_hash = ${ip}`;
     return json({ ok: true }, 200, { 'Set-Cookie': sessionCookie(await newSession(env('SESSION_SECRET'))) });
   } catch (e) {
