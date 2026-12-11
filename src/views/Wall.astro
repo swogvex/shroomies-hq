@@ -165,10 +165,14 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
 
   /* ---- the board: cork in a wooden frame; the notes are paper, the same colours in every theme ---- */
   .board {
+    /* wider than the page column (up to 10rem more) and tall, so a lot of notes fit at a glance */
+    --wide: min(100vw - 2rem, var(--column) + 10rem);
     position: relative;
     display: grid;
     gap: 1.5rem;
-    min-height: 24rem;
+    width: var(--wide);
+    margin-inline: calc((100% - var(--wide)) / 2);
+    min-height: clamp(26rem, 72vh, 42rem);
     padding: clamp(1rem, 3vw, 2rem);
     background:
       radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--c-ink) 12%, transparent) 0 1px, transparent 1.5px) 0 0 / 7px 7px,
@@ -176,7 +180,7 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
       var(--cork);
     border: 0.75rem solid color-mix(in srgb, var(--cork) 45%, var(--c-ink));
     outline: var(--border) solid var(--c-ink);
-    box-shadow: 10px 10px 0 var(--shadow);
+    box-shadow: inset 0 0.375rem 0.875rem color-mix(in srgb, var(--c-ink) 28%, transparent), 10px 10px 0 var(--shadow);
     align-content: start;
   }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
@@ -186,8 +190,12 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
 
   .notes, .featured, .skeleton { margin: 0; padding: 0; list-style: none; }
   /* columns, not a grid: notes of different lengths pack like paper on a board, with no holes under short ones */
-  .notes, .skeleton { columns: 15rem; column-gap: 1.5rem; } /* 15rem: the four reaction keys always fit in one row */
+  .notes, .skeleton { columns: 12rem; column-gap: 1.25rem; padding-top: 0.5rem; }
   .notes :global(.wall-note), .skeleton .blank { break-inside: avoid; margin-bottom: 1.75rem; }
+  /* scattered, not in rows: each note is a little narrower than its column and sits at its own offset (set from its
+     id, so it stays put between visits) */
+  .notes :global(.wall-note) { width: calc(100% - 0.75rem); margin: calc(var(--ry, 0) * 1.25rem) 0 1.5rem calc(var(--rx, 0) * 0.75rem); }
+  .featured { max-width: 28rem; padding-top: 0.5rem; }
 
   .blank { height: 9rem; background: var(--c-flash); box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
   .blank:nth-child(2n) { height: 11rem; rotate: 1.5deg; }

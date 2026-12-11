@@ -108,7 +108,7 @@ if (root) {
     }
   };
   const countsOf = (note: Element) =>
-    Object.fromEntries([...note.querySelectorAll<HTMLElement>('[data-react]')].map((b) => [b.dataset.react, Number(b.querySelector('.count')!.textContent)])) as Record<Emoji, number>;
+    Object.fromEntries([...note.querySelectorAll<HTMLElement>('[data-react]')].map((b) => [b.dataset.react, Number(b.dataset.n)])) as Record<Emoji, number>;
 
   board.addEventListener('click', async (e) => {
     const target = e.target as Element;

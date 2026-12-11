@@ -50,24 +50,54 @@ export const saveReaction = (id: string, emoji: Emoji) => writeJSON('wall-reacte
 const short = (n: number) => (n < 1000 ? String(n) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n));
 
 const STYLES = new Set(['postit', 'ticket', 'cutout', 'cdr', 'tape', 'sticker']);
+const PINS = ['aura', 'strobe', 'lemon', 'plush', 'lcd-1'];
+
+/** Numbers in [0, 1) that depend only on the note id, so a note lands in the same spot, tilt and pin on every visit. */
+export function scatter(id: string): () => number {
+  let h = 2166136261;
+  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+/** Where the note sits on the cork (CSSOM custom properties, allowed by the CSP; the CSS turns them into lengths). */
+function place(li: HTMLElement, id: string, featured: boolean) {
+  const r = scatter(id);
+  const tilt = featured ? -0.75 : (r() * 2 - 1) * 3.5;
+  li.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);
+  li.style.setProperty('--rx', r().toFixed(3));
+  li.style.setProperty('--ry', r().toFixed(3));
+  li.style.setProperty('--pin-x', `${(30 + r() * 40).toFixed(1)}%`);
+  li.style.setProperty('--pin', `var(--c-${featured ? 'lemon' : PINS[Math.floor(r() * PINS.length)]})`);
+  li.style.setProperty('--tape-tilt', `${((r() * 2 - 1) * 6).toFixed(1)}deg`);
+  li.dataset.serial = String(Math.floor(r() * 900000) + 100000);
+}
 
 /** One note on the cork. `interactive` adds the reaction buttons and the report menu (the wall, not the preview). */
 export function noteEl(n: Note, s: Strings, lang: string, opts: { featured?: boolean; interactive?: boolean } = {}): HTMLLIElement {
   const li = el('li', 'wall-note');
   li.dataset.style = opts.featured ? 'week' : STYLES.has(n.style) ? n.style : 'postit';
   li.dataset.id = n.id;
+  place(li, n.id, !!opts.featured);
   const where = countryName(n.country, lang);
 
   if (n.sealed) {
     li.dataset.sealed = '';
     const date = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${n.openOn}T00:00:00Z`));
-    li.append(el('span', 'seal', '✶'), el('p', 'sealed-title', fill(s.sealed!, { date })), el('p', 'meta', [s.sealedNote, where].filter(Boolean).join(' · ')));
+    li.append(el('span', 'pin'), el('span', 'seal', '✶'), el('p', 'sealed-title', fill(s.sealed!, { date })), el('p', 'meta', [s.sealedNote, where].filter(Boolean).join(' · ')));
     return li;
   }
 
   li.append(el('span', 'pin'));
   if (opts.featured) li.append(el('p', 'week-label', `★ ${s.week}`));
-  else if (n.style === 'ticket') li.append(el('p', 'admit', 'ADMIT ONE'));
+  else if (n.style === 'ticket') {
+    const stub = el('div', 'stub');
+    stub.setAttribute('aria-hidden', 'true'); // print on the ticket, not part of the message
+    stub.append(el('span', 'admit', 'ADMIT ONE'), el('span', 'serial', `Nº ${li.dataset.serial}`));
+    li.append(stub);
+  }
   li.append(el('p', 'msg', n.message ?? ''));
   const meta = el('div', 'meta');
   const who = el('p', 'who');
@@ -89,10 +119,10 @@ function reactionBar(n: Note, s: Strings): HTMLDivElement {
     b.type = 'button';
     b.dataset.react = key;
     b.setAttribute('aria-pressed', String(mine === key));
-    b.append(el('span', 'glyph', glyph), el('span', 'count', short(n.counts?.[key] ?? 0)));
-    b.setAttribute('aria-label', fill(s.react!, { name: s[`r.${key}`]!, n: String(n.counts?.[key] ?? 0) }));
+    b.append(el('span', 'glyph', glyph), el('span', 'count'));
     bar.append(b);
   }
+  showCounts(bar, n.counts ?? {}, mine, s);
   return bar;
 }
 
@@ -111,11 +141,12 @@ function moreMenu(s: Strings): [HTMLButtonElement, HTMLDivElement] {
 }
 
 /** Counts after a reaction, shown at once and corrected by the server's answer. */
-export function showCounts(note: HTMLElement, counts: Partial<Record<Emoji, number>>, mine: Emoji | undefined, s: Strings) {
+export function showCounts(note: Element, counts: Partial<Record<Emoji, number>>, mine: Emoji | undefined, s: Strings) {
   for (const b of note.querySelectorAll<HTMLButtonElement>('[data-react]')) {
     const key = b.dataset.react as Emoji;
     const n = String(counts[key] ?? 0);
     b.querySelector('.count')!.textContent = short(counts[key] ?? 0);
+    b.dataset.n = n; // the exact count: the shown one may be shortened (1.2K)
     b.setAttribute('aria-pressed', String(mine === key));
     b.setAttribute('aria-label', fill(s.react!, { name: s[`r.${key}`]!, n }));
   }
