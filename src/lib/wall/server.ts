@@ -1,6 +1,6 @@
 // Server plumbing for the wall API: env, database, request guards, rate limits. Never imported by the browser.
 import { neon, type NeonQueryFunction } from '@neondatabase/serverless';
-import { hmac } from '../crypto';
+import { hmac, safeEqual } from '../crypto';
 import { readCookie, validSession } from './admin';
 
 /** A server secret read at run time (Vercel env), never inlined at build. */
@@ -68,6 +68,12 @@ export function fail(where: string, e: unknown): Response {
   // the message is left out on purpose: Postgres errors can quote the values of the row
   console.error(`[wall] ${where}:`, e instanceof Error ? e.name : 'unknown', (e as { code?: string })?.code ?? '');
   return json({ error: 'unavailable' }, 503);
+}
+
+/** Scheduled jobs (GitHub Actions) prove themselves with `Authorization: Bearer <CRON_SECRET>`; nothing else can call them. */
+export function fromCron(request: Request): boolean {
+  const secret = process.env.CRON_SECRET;
+  return !!secret && secret.length >= 32 && safeEqual(request.headers.get('authorization') ?? '', `Bearer ${secret}`);
 }
 
 /** True only for a request carrying the owner's valid session cookie. */
