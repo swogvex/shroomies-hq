@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { fromCron } from '../../src/lib/wall/server';
-import { digest, POST as digestPOST } from '../../src/pages/api/cron/moderation-digest';
-import { POST as retentionPOST } from '../../src/pages/api/cron/retention';
+import { ALL as digestALL, digest, POST as digestPOST } from '../../src/pages/api/cron/moderation-digest';
+import { ALL as retentionALL, POST as retentionPOST } from '../../src/pages/api/cron/retention';
 
 const SECRET = 'c'.repeat(40);
 const call = (auth?: string) => new Request('https://shroomieshq.xyz/api/cron/retention/', { method: 'POST', headers: auth ? { authorization: auth } : {} });
@@ -23,6 +23,7 @@ describe('cron guard', () => {
       const res = await POST({ request: call('Bearer nope'), site: new URL('https://shroomieshq.xyz') } as never);
       expect(res.status).toBe(401);
     }
+    for (const ALL of [retentionALL, digestALL]) expect((await ALL({} as never)).status).toBe(405);
   });
 });
 

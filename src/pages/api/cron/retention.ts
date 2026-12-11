@@ -19,3 +19,6 @@ export const POST: APIRoute = async ({ request }) => {
     return fail('retention', e);
   }
 };
+
+/** Any other method: 405 (17-security). */
+export const ALL: APIRoute = () => json({ error: 'method' }, 405, { Allow: 'POST' });
