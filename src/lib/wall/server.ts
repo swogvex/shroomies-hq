@@ -48,12 +48,6 @@ export const deviceHash = (device: string) => hmac(env('DEVICE_HASH_SECRET'), de
 export const LIMITS = { note: 3, react: 60, report: 20, delete: 20 } as const;
 export type Bucket = keyof typeof LIMITS;
 
-/** Today's count for this key and bucket, without counting. */
-export async function used(key: string, bucket: Bucket): Promise<number> {
-  const rows = await db()`select count from rate_limits where key_hash = ${key} and bucket = ${bucket} and day = ${today()}`;
-  return (rows[0]?.count as number | undefined) ?? 0;
-}
-
 /** Counts one use and says whether it is still within today's limit. */
 export async function spend(key: string, bucket: Bucket): Promise<boolean> {
   const rows = await db()`
