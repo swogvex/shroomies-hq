@@ -184,7 +184,6 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
     align-content: start;
   }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
-  .wall-page:has([data-empty]:not([hidden])) .leave { display: none; } /* the empty state has its own button */
   /* a message alone on the cork sits in its middle, not at the top of an empty board */
   .board:has(> [data-error]:not([hidden]), > [data-empty]:not([hidden])) { align-content: center; }
 
@@ -272,7 +271,10 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
 
   @media (max-width: 52rem) {
     .form { grid-template-columns: minmax(0, 1fr); }
-    .board { min-height: 0; }
+    /* one column: two blanks while loading, and the board keeps that height for the empty state, so the form
+       below never jumps when the notes arrive (CLS) */
+    .board { min-height: 28rem; }
+    .skeleton .blank:nth-child(n + 3) { display: none; }
   }
   @media (max-width: 30rem) {
     .tools, .leave { flex: 1 1 100%; }
