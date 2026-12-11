@@ -45,8 +45,7 @@ import '../styles/wall-notes.css';
       </div>
 
       <p class="hint" data-hint>
-        Atajos en la nota marcada: <kbd>A</kbd> aprobar · <kbd>R</kbd> rechazar · <kbd>F</kbd> aprobar y destacar · <kbd>↑</kbd><kbd>↓</kbd> moverse.
-        <span data-flagged></span>
+        Atajos en la nota marcada: <kbd>A</kbd> aprobar · <kbd>R</kbd> rechazar · <kbd>F</kbd> aprobar y destacar · <kbd>↑</kbd><kbd>↓</kbd> moverse.&ensp;<span data-flagged></span>
       </p>
 
       <p class="state" data-loading>Cargando notas…</p>
@@ -67,7 +66,8 @@ import '../styles/wall-notes.css';
 
 <style>
   .admin { width: var(--column); margin-inline: auto; display: grid; gap: 1.5rem; padding-block: 0.5rem 1rem; }
-  .head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
+  .head .btn { white-space: nowrap; }
   .checking, .state { color: var(--muted); }
 
   /* ---- login: the same taped sheet as the delete page ---- */
@@ -105,8 +105,7 @@ import '../styles/wall-notes.css';
   .rows :global(.row) { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 1.25rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: var(--shadow-sm); outline: none; scroll-margin-block: 6rem; }
   .rows :global(.row:focus-visible), .rows :global(.row[data-current]) { box-shadow: 5px 6px 0 var(--accent); }
   .rows :global(.row[data-flagged]) { border-color: var(--c-aura-text); }
-  .rows :global(.preview) { margin: 0; padding: 0.75rem 0.5rem 0; list-style: none; background: var(--cork); }
-  .rows :global(.preview .wall-note) { margin-bottom: 0.75rem; }
+  .rows :global(.preview) { margin: 0; padding: 0.875rem; list-style: none; background: var(--cork); }
   .rows :global(.info) { display: grid; gap: 0.75rem; min-width: 0; }
   .rows :global(.facts) { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; margin: 0; font-size: 0.9375rem; }
   .rows :global(.facts div) { display: flex; gap: 0.375rem; }
@@ -124,10 +123,14 @@ import '../styles/wall-notes.css';
   @media (max-width: 48rem) {
     .rows :global(.row) { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
     .search { max-width: none; }
-    .hint { display: none; } /* no keyboard on a phone */
+    .hint, .rows :global(.actions kbd) { display: none; } /* no keyboard on a phone */
   }
   @media (max-width: 30rem) {
     .login-form { grid-template-columns: minmax(0, 1fr); }
+    /* the three tabs share one row on a phone */
+    .tabs { flex-wrap: nowrap; gap: 0.375rem; width: 100%; }
+    .tab { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; min-height: 3.25rem; padding: 0.25rem; font-size: 0.9375rem; line-height: 1.15; } /* the count goes under the label */
+    .n { font-size: 0.875rem; }
     .login-form .btn { width: 100%; }
     .rows :global(.actions .btn) { flex: 1 1 auto; }
   }
