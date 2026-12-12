@@ -3,7 +3,7 @@
 import { localDateKey } from '../lib/dates';
 import { readJSON, writeJSON } from '../lib/storage';
 import { MAX_MESSAGE, findContacts, length, mask, normalise, type ContactKind } from '../lib/wall/text';
-import { countryName, deviceId, fill, myReactions, noteEl, pack, saveReaction, showCounts, type Emoji, type Page, type Strings } from './wall-notes';
+import { countryName, deviceId, fill, myReactions, noteEl, pack, saveReaction, showCounts, type Emoji, type Note, type Page, type Strings } from './wall-notes';
 
 const API = '/api/wall/';
 const DAILY = 3; // notes a day per device; the server keeps its own count per IP
@@ -44,6 +44,12 @@ if (root) {
   let laidWidth = 0;
   const layout = () => {
     const items = [...cork.querySelectorAll<HTMLElement>('.wall-note')];
+    // "Read it all" only where the clamp hides words (it depends on the width and the font, so it is checked here)
+    for (const li of items) {
+      const msg = li.querySelector<HTMLElement>('.msg');
+      const btn = li.querySelector<HTMLButtonElement>('.read-all');
+      if (msg && btn) btn.hidden = msg.scrollHeight <= msg.clientHeight + 1;
+    }
     laidWidth = cork.clientWidth;
     const width = laidWidth - 2 * EDGE.side;
     const narrow = width < 480;
@@ -61,6 +67,30 @@ if (root) {
   };
   new ResizeObserver(() => Math.abs(cork.clientWidth - laidWidth) > 1 && layout()).observe(cork);
   document.fonts?.addEventListener('loadingdone', layout);
+
+  // the note at reading size in a dialog (no reactions there: they stay on the cork)
+  const viewer = q<HTMLDialogElement>('[data-viewer]');
+  const viewerNote = q<HTMLElement>('[data-viewer-note]');
+  let opener: HTMLElement | null = null;
+  function withReadAll(li: HTMLLIElement, n: Note, isFeatured = false) {
+    const msg = li.querySelector('.msg');
+    if (!msg) return li; // a sealed capsule has no words yet
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'read-all';
+    btn.textContent = `${s.readAll} →`;
+    btn.hidden = true;
+    btn.addEventListener('click', () => {
+      opener = btn;
+      viewerNote.replaceChildren(noteEl(n, s, lang, { featured: isFeatured }));
+      viewer.showModal();
+    });
+    msg.after(btn);
+    return li;
+  }
+  viewer.addEventListener('close', () => opener?.focus());
+  // a tap or drag that starts outside the paper closes it
+  viewer.addEventListener('pointerdown', (e) => e.target === viewer && viewer.close());
 
   const show = (state: 'loading' | 'ready' | 'empty' | 'error') => {
     empty.hidden = state !== 'empty';
@@ -89,10 +119,10 @@ if (root) {
       if (!res.ok) throw new Error(String(res.status));
       const page = (await res.json()) as Page;
       if (page.featured) {
-        featured.append(noteEl(page.featured, s, lang, { featured: true, interactive: true }));
+        featured.append(withReadAll(noteEl(page.featured, s, lang, { featured: true, interactive: true }), page.featured, true));
         featured.hidden = false;
       }
-      const fresh = page.notes.map((n) => noteEl(n, s, lang, { interactive: true }));
+      const fresh = page.notes.map((n) => withReadAll(noteEl(n, s, lang, { interactive: true }), n));
       fresh.forEach((li, i) => li.style.setProperty('--i', String(i)));
       notes.append(...fresh);
       layout();

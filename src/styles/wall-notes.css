@@ -1,15 +1,14 @@
 /* Fan wall notes: paper on the cork, the same colours in every theme. Used by the wall and the home preview
    (src/scripts/wall-notes.ts builds them and sets --tilt, --pin, --pin-x and --tape-tilt from the note id).
    Every length is a multiple of --u, so a page can shrink whole notes (the wall does on phones) with --note-u.
-   --w and --h are each paper's own shape in --u (a square post-it, a long ticket, a tall notebook page); the wall
-   uses them, the home preview lets its grid size the notes.
+   --w is each paper's own width in --u (a narrow post-it, a long ticket, a wide cut-out); the height follows the
+   words, so a short note is a small paper. The wall uses --w, the home preview lets its grid size the notes.
    The paper is drawn on ::before so its cut shape (notches, pinking, holes, peeled corner) also shapes the shadow:
    the note itself only carries the drop-shadow filter. */
 @layer components {
   .wall-note {
     --u: var(--note-u, 1rem);
     --w: 12;
-    --h: 0;
     --paper: var(--c-flash);
     --paper-ink: var(--c-ink);
     --ring: var(--c-aura); /* the marker that circles your reaction */
@@ -84,7 +83,6 @@
   /* ---- post-it: the sticky band a little deeper, the bottom corner starting to curl ---- */
   .wall-note[data-style='postit'] {
     --w: 11;
-    --h: 11; /* a pad sheet is square */
     --paper-bg:
       linear-gradient(color-mix(in srgb, var(--c-ink) 6%, transparent), transparent calc(1.75 * var(--u))),
       linear-gradient(135deg, transparent 72%, color-mix(in srgb, var(--c-ink) 9%, transparent)),
@@ -93,8 +91,8 @@
 
   /* ---- ticket: cream stock, a red stub with ADMIT ONE and its number, a perforated line, two punched notches ---- */
   .wall-note[data-style='ticket'] {
-    --w: 16.5; /* long and low, like a real stub; just tall enough for ADMIT ONE down the side */
-    --h: 8.75;
+    --w: 14.5; /* long and low, like a real stub */
+    min-height: calc(8.75 * var(--u)); /* ADMIT ONE needs this much down the stub */
     --stub: calc(1.5 * var(--u));
     --paper-bg:
       linear-gradient(90deg, var(--c-aura-text) 0 var(--stub), transparent 0),
@@ -114,6 +112,7 @@
     flex-wrap: wrap; /* a short ticket has no room for the number: it wraps to a second line, clipped away */
     justify-content: space-between;
     align-content: flex-start;
+    gap: calc(0.75 * var(--u)); /* ADMIT ONE and its number never touch */
     overflow: hidden;
     padding: calc(0.875 * var(--u)) 0;
     writing-mode: vertical-rl;
@@ -144,7 +143,6 @@
   /* ---- CD-R: the rainbow sheen and fine grooves of a burned disc, the hub at the corner with the pin through it ---- */
   .wall-note[data-style='cdr'] {
     --w: 12;
-    --h: 12; /* a square sleeve */
     --radius-paper: var(--u);
     --hub: calc(1.625 * var(--u)) calc(1.625 * var(--u));
     --paper-bg:
@@ -169,7 +167,6 @@
   /* ---- tape: a page torn from a spiral notebook, its holes down the side, ruled lines under the writing ---- */
   .wall-note[data-style='tape'] {
     --w: 11.5;
-    --h: 14.5; /* a tall notebook page */
     --paper-bg:
       linear-gradient(90deg, transparent calc(1.5 * var(--u)), color-mix(in srgb, var(--c-aura) 55%, transparent) calc(1.5 * var(--u)) calc(calc(1.5 * var(--u)) + 1.5px), transparent 0),
       var(--c-flash);
@@ -184,7 +181,6 @@
   /* ---- sticker: die-cut with a white edge, glossy pink, one corner peeling up ---- */
   .wall-note[data-style='sticker'] {
     --w: 11.5;
-    --h: 9.5;
     --radius-paper: calc(1.125 * var(--u));
     --ring: var(--c-ink);
     --paper-bg:
@@ -223,7 +219,6 @@
   /* ---- a time capsule: a kraft envelope, its flap, a wax seal; no text until its day ---- */
   .wall-note[data-sealed] {
     --w: 13; /* an envelope lies on its long side */
-    --h: 8.5;
     min-height: calc(8.5 * var(--u));
     place-content: center;
     padding-block: calc(1.5 * var(--u)) var(--u);

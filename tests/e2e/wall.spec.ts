@@ -210,3 +210,19 @@ for (const size of [{ width: 375, height: 800 }, { width: 1340, height: 900 }]) 
     expect(problems).toEqual([]);
   });
 }
+
+test('a long note shows its first lines and opens whole in a dialog that closes with Escape', async ({ page }) => {
+  const long = 'I drove six hours with my best friend for this. '.repeat(5).trim();
+  await mock(page, { list: () => ({ featured: null, notes: [{ ...PAGE.notes[0]!, message: long }, PAGE.notes[1]!], next: null }) });
+  await page.goto('/wall/');
+  const notes = page.locator('[data-notes] .wall-note');
+  await expect(notes.nth(1).locator('.read-all')).toBeHidden(); // a short note has nothing hidden
+  await notes.first().getByRole('button', { name: 'Read it all' }).click();
+  const viewer = page.getByRole('dialog', { name: 'Read it all' });
+  await expect(viewer.locator('.msg')).toHaveText(long);
+  const { violations } = await new AxeBuilder({ page }).include('[data-viewer]').analyze();
+  expect(violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(notes.first().getByRole('button', { name: 'Read it all' })).toBeFocused();
+});
