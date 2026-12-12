@@ -333,6 +333,8 @@
   "wall.report": "Reportar esta nota",
   "wall.reported": "Gracias, se revisará.",
   "wall.loadMore": "Cargar más notas",
+  "wall.readAll": "Leerla entera",
+  "wall.close": "Cerrar",
   "wall.empty": "Aún no hay notas",
   "wall.emptyFrom": "Aún no hay notas desde {country}",
   "wall.beFirst": "Deja la primera",

@@ -1,9 +1,14 @@
 /* Fan wall notes: paper on the cork, the same colours in every theme. Used by the wall and the home preview
-   (src/scripts/wall-notes.ts builds them and sets --tilt, --rx, --ry, --pin, --pin-x and --tape-tilt from the note id).
+   (src/scripts/wall-notes.ts builds them and sets --tilt, --pin, --pin-x and --tape-tilt from the note id).
+   Every length is a multiple of --u, so a page can shrink whole notes (the wall does on phones) with --note-u.
+   --w is each paper's own width in --u (a narrow post-it, a long ticket, a wide cut-out); the height follows the
+   words, so a short note is a small paper. The wall uses --w, the home preview lets its grid size the notes.
    The paper is drawn on ::before so its cut shape (notches, pinking, holes, peeled corner) also shapes the shadow:
    the note itself only carries the drop-shadow filter. */
 @layer components {
   .wall-note {
+    --u: var(--note-u, 1rem);
+    --w: 12;
     --paper: var(--c-flash);
     --paper-ink: var(--c-ink);
     --ring: var(--c-aura); /* the marker that circles your reaction */
@@ -12,9 +17,10 @@
     --cut: none;
     position: relative;
     isolation: isolate;
-    display: grid;
-    gap: 0.5rem;
-    padding: 1.25rem 0.875rem 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.5 * var(--u));
+    padding: calc(1.25 * var(--u)) calc(0.875 * var(--u)) calc(0.5 * var(--u));
     color: var(--paper-ink);
     rotate: var(--tilt, 0deg);
     filter:
@@ -33,8 +39,9 @@
   /* an open ⋯ menu stays above the notes that come after it */
   .wall-note:has(.menu:not([hidden])) { z-index: 3; }
 
-  .wall-note .msg { font: 400 1.0625rem / 1.35 var(--font-hand); overflow-wrap: break-word; white-space: pre-line; }
-  .wall-note .meta { position: relative; display: flex; align-items: center; gap: 0.25rem; min-height: 1.75rem; font-size: 0.75rem; line-height: 1.3; }
+  .wall-note .msg { font: 400 calc(1.0625 * var(--u)) / 1.35 var(--font-hand); overflow-wrap: break-word; white-space: pre-line; }
+  /* on a paper taller than its words, the name and reactions sit at the bottom edge */
+  .wall-note .meta { margin-top: auto; position: relative; display: flex; align-items: center; gap: calc(0.25 * var(--u)); min-height: calc(1.75 * var(--u)); font-size: calc(0.75 * var(--u)); line-height: 1.3; }
   .wall-note .who { min-width: 0; opacity: 0.85; }
   .wall-note .nick { font-weight: 700; }
 
@@ -42,10 +49,10 @@
   /* a push pin: a glossy head in one of five colours, its own shadow falling on the paper */
   .wall-note .pin {
     z-index: 2;
-    top: -0.3125rem;
+    top: calc(-0.3125 * var(--u));
     left: var(--pin-x, 50%);
-    width: 1rem;
-    height: 1rem;
+    width: var(--u);
+    height: var(--u);
     border: 0;
     background:
       radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--c-flash) 85%, transparent) 0 12%, transparent 30%),
@@ -56,10 +63,10 @@
   }
   /* a strip of tape: matte, see-through, torn at both ends */
   .wall-note:is([data-style='cutout'], [data-style='tape'], [data-sealed]) .pin {
-    top: -0.625rem;
+    top: calc(-0.625 * var(--u));
     left: 50%;
-    width: 4.5rem;
-    height: 1.375rem;
+    width: calc(4.5 * var(--u));
+    height: calc(1.375 * var(--u));
     border-radius: 0;
     rotate: var(--tape-tilt, -3deg);
     background:
@@ -67,32 +74,35 @@
       color-mix(in srgb, var(--c-lemon) 18%, color-mix(in srgb, var(--c-flash) 55%, transparent));
     box-shadow: none;
     mask:
-      conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) left / 51% 0.3125rem repeat-y,
-      conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) right / 51% 0.3125rem repeat-y;
+      conic-gradient(from 45deg at left, #0000, #000 1deg 89deg, #0000 90deg) left / 51% calc(0.3125 * var(--u)) repeat-y,
+      conic-gradient(from -135deg at right, #0000, #000 1deg 89deg, #0000 90deg) right / 51% calc(0.3125 * var(--u)) repeat-y;
   }
-  .wall-note[data-style='cutout'] .pin { left: 0.75rem; rotate: calc(var(--tape-tilt, 0deg) - 38deg); width: 3.5rem; }
+  .wall-note[data-style='cutout'] .pin { left: calc(0.75 * var(--u)); rotate: calc(var(--tape-tilt, 0deg) - 38deg); width: calc(3.5 * var(--u)); }
   .wall-note:is([data-style='sticker']) .pin { display: none; } /* stickers stick */
 
   /* ---- post-it: the sticky band a little deeper, the bottom corner starting to curl ---- */
   .wall-note[data-style='postit'] {
+    --w: 11;
     --paper-bg:
-      linear-gradient(color-mix(in srgb, var(--c-ink) 6%, transparent), transparent 1.75rem),
+      linear-gradient(color-mix(in srgb, var(--c-ink) 6%, transparent), transparent calc(1.75 * var(--u))),
       linear-gradient(135deg, transparent 72%, color-mix(in srgb, var(--c-ink) 9%, transparent)),
       var(--c-lemon);
   }
 
   /* ---- ticket: cream stock, a red stub with ADMIT ONE and its number, a perforated line, two punched notches ---- */
   .wall-note[data-style='ticket'] {
-    --stub: 1.5rem;
+    --w: 14.5; /* long and low, like a real stub */
+    min-height: calc(8.75 * var(--u)); /* ADMIT ONE needs this much down the stub */
+    --stub: calc(1.5 * var(--u));
     --paper-bg:
       linear-gradient(90deg, var(--c-aura-text) 0 var(--stub), transparent 0),
-      repeating-linear-gradient(transparent 0 0.25rem, color-mix(in srgb, var(--c-ink) 40%, transparent) 0.25rem 0.5rem) calc(var(--stub) + 0.25rem) 0 / 1.5px 100% no-repeat,
+      repeating-linear-gradient(transparent 0 calc(0.25 * var(--u)), color-mix(in srgb, var(--c-ink) 40%, transparent) calc(0.25 * var(--u)) calc(0.5 * var(--u))) calc(var(--stub) + calc(0.25 * var(--u))) 0 / 1.5px 100% no-repeat,
       repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in srgb, var(--c-aura) 7%, transparent) 5px 6px),
       color-mix(in srgb, var(--c-lemon) 14%, var(--c-flash));
     --cut:
-      radial-gradient(circle at calc(var(--stub) + 0.25rem) 0, #0000 0.4375rem, #000 calc(0.4375rem + 0.5px)) top / 100% 51% no-repeat,
-      radial-gradient(circle at calc(var(--stub) + 0.25rem) 100%, #0000 0.4375rem, #000 calc(0.4375rem + 0.5px)) bottom / 100% 51% no-repeat;
-    padding-inline: calc(var(--stub) + 0.75rem) 0.625rem;
+      radial-gradient(circle at calc(var(--stub) + calc(0.25 * var(--u))) 0, #0000 calc(0.4375 * var(--u)), #000 calc(calc(0.4375 * var(--u)) + 0.5px)) top / 100% 51% no-repeat,
+      radial-gradient(circle at calc(var(--stub) + calc(0.25 * var(--u))) 100%, #0000 calc(0.4375 * var(--u)), #000 calc(calc(0.4375 * var(--u)) + 0.5px)) bottom / 100% 51% no-repeat;
+    padding-inline: calc(var(--stub) + calc(0.75 * var(--u))) calc(0.625 * var(--u));
   }
   .wall-note .stub {
     position: absolute;
@@ -102,50 +112,53 @@
     flex-wrap: wrap; /* a short ticket has no room for the number: it wraps to a second line, clipped away */
     justify-content: space-between;
     align-content: flex-start;
+    gap: calc(0.75 * var(--u)); /* ADMIT ONE and its number never touch */
     overflow: hidden;
-    padding: 0.875rem 0;
+    padding: calc(0.875 * var(--u)) 0;
     writing-mode: vertical-rl;
     rotate: 180deg;
     color: var(--c-flash);
     white-space: nowrap;
   }
   .wall-note .stub > * { display: grid; place-items: center; block-size: var(--stub); }
-  .wall-note .admit { font: 800 0.625rem / 1 var(--font-display); font-stretch: 125%; letter-spacing: 0.16em; }
-  .wall-note .serial { font: 400 0.6875rem / 1 var(--font-lcd); letter-spacing: 0.06em; opacity: 0.8; }
+  .wall-note .admit { font: 800 calc(0.625 * var(--u)) / 1 var(--font-display); font-stretch: 125%; letter-spacing: 0.16em; }
+  .wall-note .serial { font: 400 calc(0.6875 * var(--u)) / 1 var(--font-lcd); letter-spacing: 0.06em; opacity: 0.8; }
 
   /* ---- cut-out: a block from a magazine, pinking-shear edges, halftone print, bold type on the blue ---- */
   .wall-note[data-style='cutout'] {
+    --w: 13.5; /* a column snipped from a page: wide and short */
     --paper-ink: var(--c-flash);
     --ring: var(--c-lemon);
     --paper-bg:
-      radial-gradient(circle, color-mix(in srgb, var(--c-flash) 14%, transparent) 0 0.09rem, transparent 0.11rem) 0 0 / 0.3125rem 0.3125rem,
+      radial-gradient(circle, color-mix(in srgb, var(--c-flash) 14%, transparent) 0 calc(0.09 * var(--u)), transparent calc(0.11 * var(--u))) 0 0 / calc(0.3125 * var(--u)) calc(0.3125 * var(--u)),
       linear-gradient(160deg, color-mix(in srgb, var(--c-flash) 10%, transparent), transparent 55%),
       var(--c-strobe);
     --cut:
-      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 0.625rem 51% repeat-x,
-      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 0.625rem 51% repeat-x;
-    padding-block: 1.375rem 0.75rem;
+      conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(0.625 * var(--u)) 51% repeat-x,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(0.625 * var(--u)) 51% repeat-x;
+    padding-block: calc(1.375 * var(--u)) calc(0.75 * var(--u));
   }
-  .wall-note[data-style='cutout'] .msg { font: 900 1rem / 1.2 var(--font-display); font-stretch: 115%; text-transform: uppercase; letter-spacing: 0.01em; }
+  .wall-note[data-style='cutout'] .msg { font: 900 var(--u) / 1.2 var(--font-display); font-stretch: 115%; text-transform: uppercase; letter-spacing: 0.01em; }
 
   /* ---- CD-R: the rainbow sheen and fine grooves of a burned disc, the hub at the corner with the pin through it ---- */
   .wall-note[data-style='cdr'] {
-    --radius-paper: 1rem;
-    --hub: 1.625rem 1.625rem;
+    --w: 12;
+    --radius-paper: var(--u);
+    --hub: calc(1.625 * var(--u)) calc(1.625 * var(--u));
     --paper-bg:
-      radial-gradient(circle at var(--hub), var(--cork) 0 0.3rem, color-mix(in srgb, var(--c-ink) 40%, transparent) 0.3rem 0.36rem, color-mix(in srgb, var(--c-flash) 75%, transparent) 0.36rem 0.8rem, color-mix(in srgb, var(--c-ink) 22%, transparent) 0.8rem 0.86rem, transparent 0.88rem),
+      radial-gradient(circle at var(--hub), var(--cork) 0 calc(0.3 * var(--u)), color-mix(in srgb, var(--c-ink) 40%, transparent) calc(0.3 * var(--u)) calc(0.36 * var(--u)), color-mix(in srgb, var(--c-flash) 75%, transparent) calc(0.36 * var(--u)) calc(0.8 * var(--u)), color-mix(in srgb, var(--c-ink) 22%, transparent) calc(0.8 * var(--u)) calc(0.86 * var(--u)), transparent calc(0.88 * var(--u))),
       repeating-radial-gradient(circle at var(--hub), transparent 0 3px, color-mix(in srgb, var(--c-flash) 22%, transparent) 3px 4px),
       conic-gradient(from 200deg at var(--hub), color-mix(in srgb, var(--c-plush) 50%, var(--c-flash)), color-mix(in srgb, var(--c-lemon) 60%, var(--c-flash)), color-mix(in srgb, var(--c-lcd-1) 50%, var(--c-flash)), color-mix(in srgb, var(--c-strobe) 28%, var(--c-flash)), color-mix(in srgb, var(--c-plush) 50%, var(--c-flash)));
-    padding-top: 2.875rem;
+    padding-top: calc(2.875 * var(--u));
   }
-  .wall-note[data-style='cdr'] .pin { top: calc(1.625rem - 0.5rem); left: 1.625rem; }
+  .wall-note[data-style='cdr'] .pin { top: calc(calc(1.625 * var(--u)) - calc(0.5 * var(--u))); left: calc(1.625 * var(--u)); }
   .wall-note[data-style='cdr']::after {
     content: 'CD-R · 80 MIN' / '';
     white-space: nowrap;
     position: absolute;
-    top: 1.375rem;
-    left: 2.875rem;
-    font: 800 0.5625rem / 1 var(--font-display);
+    top: calc(1.375 * var(--u));
+    left: calc(2.875 * var(--u));
+    font: 800 calc(0.5625 * var(--u)) / 1 var(--font-display);
     font-stretch: 125%;
     letter-spacing: 0.12em;
     opacity: 0.55;
@@ -153,36 +166,38 @@
 
   /* ---- tape: a page torn from a spiral notebook, its holes down the side, ruled lines under the writing ---- */
   .wall-note[data-style='tape'] {
+    --w: 11.5;
     --paper-bg:
-      linear-gradient(90deg, transparent 1.5rem, color-mix(in srgb, var(--c-aura) 55%, transparent) 1.5rem calc(1.5rem + 1.5px), transparent 0),
+      linear-gradient(90deg, transparent calc(1.5 * var(--u)), color-mix(in srgb, var(--c-aura) 55%, transparent) calc(1.5 * var(--u)) calc(calc(1.5 * var(--u)) + 1.5px), transparent 0),
       var(--c-flash);
-    --cut: radial-gradient(circle at 0.625rem 50%, #0000 0.1875rem, #000 calc(0.1875rem + 0.5px)) 0 0.25rem / 100% 0.875rem;
-    padding-left: 2rem;
+    --cut: radial-gradient(circle at calc(0.625 * var(--u)) 50%, #0000 calc(0.1875 * var(--u)), #000 calc(calc(0.1875 * var(--u)) + 0.5px)) 0 calc(0.25 * var(--u)) / 100% calc(0.875 * var(--u));
+    padding-left: calc(2 * var(--u));
   }
   .wall-note[data-style='tape'] .msg {
-    line-height: 1.5rem;
-    background: repeating-linear-gradient(transparent 0 calc(1.5rem - 1px), color-mix(in srgb, var(--c-strobe) 32%, transparent) calc(1.5rem - 1px) 1.5rem);
+    line-height: calc(1.5 * var(--u));
+    background: repeating-linear-gradient(transparent 0 calc(calc(1.5 * var(--u)) - 1px), color-mix(in srgb, var(--c-strobe) 32%, transparent) calc(calc(1.5 * var(--u)) - 1px) calc(1.5 * var(--u)));
   }
 
   /* ---- sticker: die-cut with a white edge, glossy pink, one corner peeling up ---- */
   .wall-note[data-style='sticker'] {
-    --radius-paper: 1.125rem;
+    --w: 11.5;
+    --radius-paper: calc(1.125 * var(--u));
     --ring: var(--c-ink);
     --paper-bg:
       linear-gradient(115deg, color-mix(in srgb, var(--c-flash) 45%, transparent) 0 14%, transparent 34%, transparent 70%, color-mix(in srgb, var(--c-flash) 18%, transparent) 78%, transparent 86%),
       var(--c-plush);
-    --cut: linear-gradient(-45deg, #0000 1rem, #000 calc(1rem + 0.5px));
-    padding: 1.125rem 1.125rem 0.625rem;
+    --cut: linear-gradient(-45deg, #0000 var(--u), #000 calc(var(--u) + 0.5px));
+    padding: calc(1.125 * var(--u)) calc(1.125 * var(--u)) calc(1.25 * var(--u)); /* the reactions clear the peeled corner */
   }
-  .wall-note[data-style='sticker']::before { border: 0.3125rem solid var(--c-flash); }
+  .wall-note[data-style='sticker']::before { border: calc(0.3125 * var(--u)) solid var(--c-flash); }
   /* the peeled corner: the white backing of the sticker folded over */
   .wall-note[data-style='sticker']::after {
     content: '';
     position: absolute;
     right: 0;
     bottom: 0;
-    width: 1.4142rem;
-    height: 1.4142rem;
+    width: calc(1.4142 * var(--u));
+    height: calc(1.4142 * var(--u));
     background: linear-gradient(135deg, var(--c-flash) 40%, color-mix(in srgb, var(--c-ink) 18%, var(--c-flash)));
     clip-path: polygon(0 0, 100% 0, 0 100%);
     filter: drop-shadow(-1px -1px 1px color-mix(in srgb, var(--c-ink) 25%, transparent));
@@ -193,18 +208,20 @@
     --paper-ink: var(--c-flash);
     --ring: var(--c-lemon);
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .07 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    --paper-bg: linear-gradient(90deg, var(--c-lemon) 0 0.3125rem, transparent 0), var(--c-ink);
-    padding: 1.5rem 1.25rem 0.625rem 1.5rem;
+    --w: 19;
+    --paper-bg: var(--c-ink);
+    padding: calc(1.5 * var(--u)) calc(1.25 * var(--u)) calc(0.625 * var(--u));
     filter: drop-shadow(5px 6px 0 var(--c-strobe));
   }
-  .wall-note[data-style='week'] .msg { font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.5rem); }
-  .wall-note .week-label { font: 800 0.6875rem / 1 var(--font-display); font-stretch: 125%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-lemon); }
+  .wall-note[data-style='week'] .msg { font-size: clamp(calc(1.1875 * var(--u)), var(--u) + 0.6vw, calc(1.5 * var(--u))); }
+  .wall-note .week-label { font: 800 calc(0.6875 * var(--u)) / 1 var(--font-display); font-stretch: 125%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-lemon); }
 
   /* ---- a time capsule: a kraft envelope, its flap, a wax seal; no text until its day ---- */
   .wall-note[data-sealed] {
-    min-height: 8.5rem;
+    --w: 13; /* an envelope lies on its long side */
+    min-height: calc(8.5 * var(--u));
     place-content: center;
-    padding-block: 1.5rem 1rem;
+    padding-block: calc(1.5 * var(--u)) var(--u);
     text-align: center;
     color: var(--c-ink);
     --paper-bg:
@@ -213,28 +230,30 @@
       linear-gradient(color-mix(in srgb, var(--c-ink) 5%, transparent), transparent 55%),
       color-mix(in srgb, var(--c-aura-text) 20%, color-mix(in srgb, var(--c-lemon) 42%, var(--c-flash))); /* kraft */
   }
+  .wall-note[data-sealed] .meta { margin-top: 0; justify-content: center; }
   .wall-note .seal {
-    justify-self: center;
+    align-self: center;
     display: grid;
     place-items: center;
-    width: 2.375rem;
-    height: 2.375rem;
+    width: calc(2.375 * var(--u));
+    height: calc(2.375 * var(--u));
     border-radius: 47% 53% 50% 50% / 54% 46% 55% 45%;
     background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--c-aura) 80%, var(--c-flash)) 0 10%, var(--c-aura-text) 45%, color-mix(in srgb, var(--c-aura-text) 70%, var(--c-ink)) 100%);
     color: color-mix(in srgb, var(--c-aura-text) 55%, var(--c-ink));
     text-shadow: 0 1px 0 color-mix(in srgb, var(--c-flash) 35%, transparent);
-    font-size: 1rem;
-    box-shadow: inset 0 0 0 0.25rem color-mix(in srgb, var(--c-ink) 12%, transparent), 1px 2px 2px color-mix(in srgb, var(--c-ink) 35%, transparent);
+    font-size: var(--u);
+    box-shadow: inset 0 0 0 calc(0.25 * var(--u)) color-mix(in srgb, var(--c-ink) 12%, transparent), 1px 2px 2px color-mix(in srgb, var(--c-ink) 35%, transparent);
   }
-  .wall-note .sealed-title { font: 400 1.125rem / 1.2 var(--font-hand); }
+  .wall-note .sealed-title { font: 400 calc(1.125 * var(--u)) / 1.2 var(--font-hand); }
 
   /* ---- reactions: printed on the paper, no buttons drawn; yours gets circled in marker ---- */
   .wall-note .reacts {
     display: flex;
-    justify-content: space-between; /* each key as wide as its count, so 1.2K never runs into the next one */
-    flex-wrap: wrap; /* huge counts on a narrow note: a second row, never past the paper's edge */
-    margin-top: 0.125rem;
-    padding-top: 0.25rem;
+    justify-content: space-between; /* each key as wide as its count, so 12K never runs into the next one */
+    flex-wrap: nowrap; /* always one row: the narrowest paper (9 --u inside) still holds four short counts */
+    gap: calc(0.125 * var(--u));
+    margin-top: calc(0.125 * var(--u));
+    padding-top: calc(0.25 * var(--u));
     border-top: 1.5px dashed color-mix(in srgb, currentColor 28%, transparent);
   }
   .wall-note .react {
@@ -242,25 +261,25 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.125rem;
-    min-width: 1.75rem;
-    min-height: 2.125rem;
-    padding: 0 0.125rem;
+    gap: calc(0.125 * var(--u));
+    min-width: calc(1.75 * var(--u));
+    min-height: calc(2.125 * var(--u));
+    padding: 0;
     border: 0;
     border-radius: 50%;
     background: none;
     color: inherit;
-    font: 400 0.75rem / 1 var(--font-hand);
+    font: 400 calc(0.75 * var(--u)) / 1 var(--font-hand);
     cursor: pointer;
   }
-  .wall-note .react .glyph { font-size: 0.9375rem; transition: scale 160ms, rotate 160ms; }
+  .wall-note .react .glyph { font-size: calc(0.9375 * var(--u)); transition: scale 160ms, rotate 160ms; }
   .wall-note .react .count { font-variant-numeric: tabular-nums; }
   .wall-note .react[data-n='0']:not([aria-pressed='true']) .count { opacity: 0.45; }
   .wall-note .react:hover .glyph { scale: 1.2; rotate: -10deg; }
   .wall-note .react[aria-pressed='true']::before {
     content: '';
     position: absolute;
-    inset: 0.0625rem -0.0625rem;
+    inset: calc(0.0625 * var(--u)) -0.0625rem;
     background: var(--ring);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M60 6C33 1 6 12 5 31s26 25 50 24 41-10 40-28S70 2 36 9' fill='none' stroke='%23000' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
     rotate: -6deg;
@@ -274,12 +293,12 @@
   .wall-note :is(.react, .more, .report):focus-visible { outline: 2px solid var(--c-strobe); outline-offset: 1px; }
   .wall-note:is([data-style='cutout'], [data-style='week']) :is(.react, .more):focus-visible { outline-color: var(--c-lemon); }
 
-  .wall-note .more { flex: none; margin-inline-start: auto; min-width: 1.75rem; min-height: 1.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 700 1.125rem / 1 var(--font-body); cursor: pointer; }
+  .wall-note .more { flex: none; margin-inline-start: auto; min-width: calc(1.75 * var(--u)); min-height: calc(1.75 * var(--u)); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 700 calc(1.125 * var(--u)) / 1 var(--font-body); cursor: pointer; }
   .wall-note .more:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-  .wall-note .menu { position: absolute; right: 0; top: calc(100% + 0.25rem); z-index: 2; padding: 0.25rem; background: var(--c-flash); border: var(--border) solid var(--c-ink); box-shadow: 3px 3px 0 var(--c-ink); }
-  .wall-note .report { min-height: 2.5rem; padding: 0 0.75rem; border: 0; background: none; color: var(--c-ink); font: 700 0.875rem var(--font-body); white-space: nowrap; cursor: pointer; }
+  .wall-note .menu { position: absolute; right: 0; top: calc(100% + calc(0.25 * var(--u))); z-index: 2; padding: calc(0.25 * var(--u)); background: var(--c-flash); border: var(--border) solid var(--c-ink); box-shadow: 3px 3px 0 var(--c-ink); }
+  .wall-note .report { min-height: calc(2.5 * var(--u)); padding: 0 calc(0.75 * var(--u)); border: 0; background: none; color: var(--c-ink); font: 700 calc(0.875 * var(--u)) var(--font-body); white-space: nowrap; cursor: pointer; }
   .wall-note .report:hover { background: var(--c-lemon); }
-  .wall-note .thanks { font-size: 0.75rem; font-weight: 700; }
+  .wall-note .thanks { font-size: calc(0.75 * var(--u)); font-weight: 700; }
 
   html[data-calm] .wall-note { rotate: none; }
   @media (prefers-reduced-motion: reduce) { .wall-note .react:hover .glyph { scale: none; rotate: none; } }
