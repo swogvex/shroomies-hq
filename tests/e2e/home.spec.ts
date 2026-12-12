@@ -36,3 +36,21 @@ test('the today key on the remote opens the song card', async ({ page }) => {
   await expect(page).toHaveURL(/\/#today$/);
   await expect(page.locator('#today')).toBeInViewport();
 });
+
+test('the echo well takes one coin a day, answers with a song and loads nothing from Apple before play', async ({ page, baseURL }) => {
+  const { foreign } = watch(page, new URL(baseURL!).origin);
+  await page.goto('/');
+  const well = page.locator('[data-well]');
+  await expect(well.locator('[data-well-song]')).toBeHidden();
+  await well.getByRole('button', { name: 'Throw a coin' }).click();
+  const from = well.locator('[data-well-from]');
+  await expect(from).toBeVisible();
+  await expect(from).toHaveAttribute('href', /^\/music\/[^/]+\/#t\d+$/);
+  await expect(well.getByRole('button', { name: 'Throw a coin' })).toBeHidden();
+  await expect(well.locator('[data-well-count]')).toHaveText(/^\d\d:\d\d$/); // hours and minutes to the next coin
+  const href = await from.getAttribute('href');
+  await page.reload();
+  await expect(from).toHaveAttribute('href', href!);
+  await expect(well.getByRole('button', { name: 'Throw a coin' })).toBeHidden();
+  expect(foreign).toEqual([]);
+});

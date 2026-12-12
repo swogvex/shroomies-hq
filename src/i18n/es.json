@@ -432,5 +432,14 @@
   "stickers.restored": "Hecho: tienes {n} de {total}.",
   "stickers.badCode": "Ese código no parece correcto. Comprueba que lo has copiado entero.",
   "stickers.nojs": "Tu álbum vive en tu navegador: activa JavaScript para abrirlo.",
-  "stickers.storage": "Tu navegador no deja que esta web guarde nada, así que los stickers no pueden quedarse aquí."
+  "stickers.storage": "Tu navegador no deja que esta web guarde nada, así que los stickers no pueden quedarse aquí.",
+  "well.title": "El pozo del eco",
+  "well.line": "Pide un deseo y tira una moneda. El agua se la lleva al fondo y el eco te devuelve una de sus canciones.",
+  "well.throw": "Tirar una moneda",
+  "well.back": "El pozo ya ha respondido hoy.",
+  "well.echo": "El eco te canta",
+  "well.from": "De {release}",
+  "well.say": "El eco responde: {title}.",
+  "well.kicker": "Ritual diario",
+  "well.next": "Próxima moneda en"
 }
