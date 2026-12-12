@@ -2,8 +2,11 @@
 // Wrong references in mixtapes or song-of-day.md fail the build with the file and the reference to fix.
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import sharp from 'sharp';
 import raw from '../data/discography.json';
+import previewData from '../data/previews.json';
+import type { Preview, Previews } from './previews.ts';
 import { applyCorrections, ownTracks, songKey, type EraId, type Release } from './discography.ts';
 import type { Links, RawRelease, Track } from './musicbrainz.ts';
 import { matches, songOfDay } from './song-of-day.ts';
@@ -29,7 +32,8 @@ async function spineFor(file: string | null): Promise<Spine> {
   return (Object.keys(spines) as Spine[]).reduce((a, b) => (dist(spines[b]) < dist(spines[a]) ? b : a));
 }
 
-export type ShelfRelease = Release & {
+export type ShelfRelease = Omit<Release, 'tracks'> & {
+  tracks: (Track & { preview?: Preview })[];
   image?: ImageMetadata;
   spine: Spine;
   listen: Links;
@@ -55,6 +59,7 @@ export function discography(): Promise<ShelfRelease[]> {
         const ms = r.tracks.map((t) => t.durationMs);
         return {
           ...r,
+          tracks: r.tracks.map((t) => ({ ...t, preview: (previewData as Previews)[r.mbid]?.[t.n] })),
           image: coverImage(cover),
           spine: await spineFor(cover),
           listen: { ...r.links, ...note?.data.listen },
@@ -112,7 +117,7 @@ async function loadAura() {
   // a new song without feelings stays out of the reading; the build never fails for it (25-spec)
   if (missing.length) console.warn(`[aura] src/content/aura.md: no feelings yet, left out of the reading: ${missing.join(' · ')}`);
   if (unknown.length) console.warn(`[aura] src/content/aura.md: these titles match none of her songs: ${unknown.join(' · ')}`);
-  return { ...aura, deck: deck.map((s) => ({ ...s, spotify: listenFor(releases, s).spotify ?? null })) };
+  return { ...aura, deck: await Promise.all(deck.map(async (s) => ({ ...s, spotify: listenFor(releases, s).spotify ?? null, track: await songTrack(releases, s) }))) };
 }
 /** The aura reading: aura.md plus the deck of songs that can come out, each with where it plays. */
 export const auraReading = () => (auraCache ??= loadAura());
@@ -134,6 +139,27 @@ export function listenFor(releases: readonly ShelfRelease[], song: { title: stri
   const title = songKey(song.title);
   const single = releases.find((r) => r.type === 'single' && r.listen.spotify && r.tracks.length === 1 && songKey(r.tracks[0]!.title) === title);
   return (single ?? releases.find((r) => r.slug === song.release))?.listen ?? {};
+}
+
+/** One song in the site's own player: Apple's 30-second preview, its Apple Music page, a small cover. */
+export type PlayerTrack = { n: number; title: string; audio: string; apple: string; cover?: string };
+
+const thumb = async (image?: ImageMetadata) => image && (await getImage({ src: image, width: 128, height: 128, format: 'webp', quality: 70 })).src;
+
+/** Every track of a release that has a preview, for the release page's player. */
+export async function releaseTracks(r: ShelfRelease): Promise<PlayerTrack[]> {
+  const cover = await thumb(r.image);
+  return r.tracks.flatMap((t) => (t.preview ? [{ n: t.n, title: t.title, ...t.preview, cover }] : []));
+}
+
+/** A song for the player: its own track's preview, or the same song on another release (its single), else null. */
+export async function songTrack(releases: readonly ShelfRelease[], song: { title: string; release: string; n?: number }): Promise<PlayerTrack | null> {
+  const title = songKey(song.title);
+  const own = releases.find((r) => r.slug === song.release);
+  const mine = own?.tracks.find((t) => t.preview && (song.n ? t.n === song.n : songKey(t.title) === title));
+  const other = mine ? undefined : releases.find((r) => r.type !== 'remix' && r.tracks.some((t) => t.preview && songKey(t.title) === title));
+  const t = mine ?? other?.tracks.find((t) => t.preview && songKey(t.title) === title);
+  return t ? { n: t.n, title: song.title, ...t.preview!, cover: await thumb((mine ? own : other)!.image) } : null;
 }
 
 /** Size step (0 = biggest … 3) for a huge display title, so its longest word never breaks and long titles stay short. */

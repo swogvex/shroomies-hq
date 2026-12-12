@@ -4,8 +4,9 @@ import { read, type AuraEra, type DeckSong } from '../lib/aura';
 import { readJSON, writeJSON } from '../lib/storage';
 import { lcdText } from '../lib/lcd';
 import { drawCard, type CardFormat } from './aura-card';
+import type { PlayerTrack } from '../lib/music';
 
-type Song = DeckSong & { fit: number; spotify: string | null; embed: string | null; href: string; sticker: string };
+type Song = DeckSong & { fit: number; spotify: string | null; embed: string | null; href: string; sticker: string; track: PlayerTrack | null };
 type Era = { id: AuraEra; name: string; years: string; tag: string; line: string; fit: number };
 type Data = {
   feelings: { id: string; why: string }[];
@@ -119,7 +120,12 @@ if (root) {
     $('[data-explicit]').hidden = !song.explicit;
     $('[data-song-from]').textContent = solo ? fill('soloFrom', { year: song.year }) : fill('from', { release: song.releaseTitle, year: song.year });
     $('[data-why]').textContent = fill('because', { a: why[r.why[0]]!, b: why[r.why[1]]! });
-    $<HTMLAnchorElement>('[data-open-release]').href = song.href;
+    for (const a of res.querySelectorAll<HTMLAnchorElement>('[data-open-release]')) a.href = song.href;
+    // our own player when Apple has a preview of the song, the Spotify gate otherwise
+    const own = res.querySelector<HTMLElement>('[data-aura-player]');
+    if (own) own.hidden = !song.track;
+    $('[data-aura-gate]', res).hidden = !!song.track && !!own;
+    if (own && song.track) $('[data-player]', own).dispatchEvent(new CustomEvent('player:set', { detail: [song.track] }));
     // the player gate of the result: re-armed for this song (nothing loads before the click)
     const gate = $('[data-gate]', res);
     for (const el of gate.querySelectorAll<HTMLElement>('[data-gate-load], .gate-small')) el.hidden = !song.embed; // no Spotify link: the release page only

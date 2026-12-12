@@ -25,7 +25,7 @@ export default defineConfig({
         "font-src 'self'",
         "connect-src 'self'",
         'frame-src https://open.spotify.com https://www.youtube-nocookie.com',
-        "media-src 'none'",
+        'media-src https://audio-ssl.itunes.apple.com', // Apple's 30-second previews, requested only when play is pressed
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",

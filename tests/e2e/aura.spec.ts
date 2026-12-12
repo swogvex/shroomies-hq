@@ -231,3 +231,20 @@ test('phones: the reveal never makes the page wider than the screen (no zoom-out
   );
   expect(widest).toBeLessThanOrEqual(375);
 });
+
+test('the result plays its song in our player when Apple has a preview', async ({ page }) => {
+  await page.goto('/aura/');
+  const d = (await pageData(page)) as PageData & { deck: (DeckSong & { track: { title: string } | null })[] };
+  const order = d.feelings.map((f) => f.id);
+  let answers: number[] = [];
+  for (let k = 0; k < 4 ** 8 && !answers.length; k += 7) {
+    const a = Array.from({ length: 8 }, (_, i) => Math.floor(k / 4 ** i) % 4);
+    if ((read(a, d.questions, d.deck, order).song as (typeof d.deck)[number]).track) answers = a;
+  }
+  const song = read(answers, d.questions, d.deck, order).song;
+  await page.locator('[data-start]').click();
+  await answerAll(page, answers);
+  await expect(page.locator('[data-aura-player]')).toBeVisible();
+  await expect(page.locator('[data-aura-player] [data-pl-title]')).toHaveText(song.title);
+  await expect(page.locator('[data-aura-gate]')).toBeHidden();
+});

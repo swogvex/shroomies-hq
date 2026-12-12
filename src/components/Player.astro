@@ -1,0 +1,216 @@
+---
+// The site's own player (08-spec-music): Apple's official 30-second previews in our UI, with the full song one tap away.
+// Nothing is requested from Apple until the visitor presses play (preload none, no src before the click).
+// Without JS the play button stays hidden and the "full song" links do the job.
+import { t, type Locale } from '../i18n';
+import type { PlayerTrack } from '../lib/music';
+import type { Links } from '../lib/musicbrainz';
+
+interface Props {
+  locale: Locale;
+  /** One song, or a release's tracks (the release page: prev/next and the tracklist's own play buttons). */
+  tracks: PlayerTrack[];
+  links: Links;
+  /** Inside a card (home song of the day, aura reading): the slot "beside" sits next to the player. */
+  inline?: boolean;
+}
+
+const { locale, tracks, links, inline = false } = Astro.props;
+const first = tracks[0]!;
+const album = tracks.length > 1;
+const others = ([['spotify', 'Spotify'], ['youtube', 'YouTube'], ['bandcamp', 'Bandcamp']] as const).filter(([key]) => links[key]);
+const strings = { play: t(locale, 'player.play', { title: '{title}' }), pause: t(locale, 'player.pause', { title: '{title}' }) };
+---
+
+<div class:list={['player', { inline, album }]} data-player data-tracks={JSON.stringify(tracks)} data-strings={JSON.stringify(strings)}>
+  <div class="pl-deck">
+    <img class="pl-cover" src={first.cover} alt="" width="64" height="64" hidden={!first.cover} data-pl-cover />
+    <div class="pl-body">
+      <p class="pl-title" lang="en" data-pl-title>{first.title}</p>
+      <input class="pl-seek" type="range" min="0" max="30" step="0.1" value="0" disabled aria-label={t(locale, 'player.seek')} data-pl-seek />
+      <p class="pl-time">
+        <span class="lcd" aria-hidden="true"><span data-pl-now>0:00</span> / <span data-pl-len>0:30</span></span>
+        <span class="pl-kind">{t(locale, 'player.preview')}</span>
+      </p>
+    </div>
+    <div class="pl-controls" hidden data-pl-js>
+      {album && <button type="button" class="pl-skip lift" aria-label={t(locale, 'player.prev')} data-pl-prev><span class="pl-step back" aria-hidden="true"></span></button>}
+      <button type="button" class="pl-play lift" aria-label={t(locale, 'player.play', { title: first.title })} data-pl-play><span class="pl-icon" aria-hidden="true"></span></button>
+      {album && <button type="button" class="pl-skip lift" aria-label={t(locale, 'player.next')} data-pl-next><span class="pl-step" aria-hidden="true"></span></button>}
+    </div>
+  </div>
+  <p class="pl-links">
+    <span class="pl-failed" hidden data-pl-failed>{t(locale, 'player.previewFailed')} </span>
+    {t(locale, 'player.full')}{' '}
+    <a href={first.apple} rel="noopener" data-pl-apple>Apple Music ↗</a>
+    {others.map(([key, name]) => (
+      <>
+        {' · '}
+        <a href={links[key]} rel="noopener">{name} ↗</a>
+      </>
+    ))}
+  </p>
+  <p class="pl-note">{t(locale, 'player.previewNote')}</p>
+  {inline && <div class="pl-beside"><slot name="beside" /></div>}
+</div>
+
+<script>
+  import type { PlayerTrack } from '../lib/music';
+
+  const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-player]')) {
+    const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const strings = JSON.parse(root.dataset.strings!) as { play: string; pause: string };
+    const play = $<HTMLButtonElement>('[data-pl-play]')!;
+    const seek = $<HTMLInputElement>('[data-pl-seek]')!;
+    const now = $('[data-pl-now]')!;
+    const len = $('[data-pl-len]')!;
+    const failed = $('[data-pl-failed]')!;
+    const rows = root.classList.contains('album') ? [...document.querySelectorAll<HTMLButtonElement>('[data-play-n]')] : [];
+    let tracks = JSON.parse(root.dataset.tracks!) as PlayerTrack[];
+    let i = 0;
+    const audio = new Audio();
+    audio.preload = 'none'; // and no src until play: Apple hears nothing before the click
+
+    const label = () => (audio.paused ? strings.play : strings.pause).replace('{title}', tracks[i]!.title);
+    const progress = () => {
+      const d = Number.isFinite(audio.duration) ? audio.duration : 30;
+      seek.max = String(d);
+      seek.value = String(audio.currentTime);
+      seek.setAttribute('aria-valuetext', `${time(audio.currentTime)} / ${time(d)}`);
+      root.style.setProperty('--p', `${(audio.currentTime / d) * 100}%`); // CSSOM, allowed by the CSP
+      now.textContent = time(audio.currentTime);
+      len.textContent = time(d);
+    };
+    const show = () => {
+      const tr = tracks[i]!;
+      $('[data-pl-title]')!.textContent = tr.title;
+      const cover = $<HTMLImageElement>('[data-pl-cover]')!;
+      cover.hidden = !tr.cover;
+      if (tr.cover) cover.src = tr.cover;
+      $<HTMLAnchorElement>('[data-pl-apple]')!.href = tr.apple;
+      play.setAttribute('aria-label', label());
+      for (const b of rows) b.closest('li')!.toggleAttribute('data-playing', Number(b.dataset.playN) === tr.n && !audio.paused);
+      progress();
+    };
+    const go = (k: number, start: boolean) => {
+      i = (k + tracks.length) % tracks.length;
+      failed.hidden = true;
+      audio.src = tracks[i]!.audio;
+      seek.disabled = true;
+      show();
+      if (start) audio.play().catch(() => {});
+    };
+
+    $('[data-pl-js]')!.hidden = false;
+    for (const b of rows) b.hidden = false;
+    play.addEventListener('click', () => {
+      if (!audio.src) return go(i, true);
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    });
+    $('[data-pl-prev]')?.addEventListener('click', () => go(i - 1, !audio.paused || audio.currentTime > 0));
+    $('[data-pl-next]')?.addEventListener('click', () => go(i + 1, !audio.paused || audio.currentTime > 0));
+    for (const b of rows) {
+      b.addEventListener('click', () => {
+        const k = tracks.findIndex((tr) => tr.n === Number(b.dataset.playN));
+        if (k === i && audio.src) play.click();
+        else go(k, true);
+      });
+    }
+    seek.addEventListener('input', () => (audio.currentTime = Number(seek.value)));
+    audio.addEventListener('loadedmetadata', () => ((seek.disabled = false), progress()));
+    audio.addEventListener('timeupdate', progress);
+    audio.addEventListener('play', () => {
+      root.dataset.playing = '';
+      document.dispatchEvent(new CustomEvent('player:solo', { detail: audio })); // one song at a time on the page
+      show();
+    });
+    audio.addEventListener('pause', () => (delete root.dataset.playing, show()));
+    audio.addEventListener('ended', () => (i < tracks.length - 1 ? go(i + 1, true) : ((audio.currentTime = 0), show())));
+    audio.addEventListener('error', () => {
+      if (!audio.getAttribute('src')) return;
+      failed.hidden = false;
+      delete root.dataset.playing;
+    });
+    document.addEventListener('player:solo', (e) => {
+      if ((e as CustomEvent).detail !== audio) audio.pause();
+    });
+    // a page that changes the song in place (the aura reading) hands the player its new track list
+    root.addEventListener('player:set', (e) => {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      tracks = (e as CustomEvent<PlayerTrack[]>).detail;
+      i = 0;
+      failed.hidden = true;
+      seek.disabled = true;
+      show();
+    });
+  }
+</script>
+
+<style>
+  .player { display: grid; gap: 0.625rem; min-width: 0; }
+  .pl-deck {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.75rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: var(--border) solid var(--line);
+    box-shadow: 6px 6px 0 var(--shadow);
+  }
+  .pl-cover { display: block; width: 4rem; height: 4rem; object-fit: cover; border: var(--border) solid var(--line); }
+  .pl-cover[hidden] { display: none; }
+  .pl-body { display: grid; gap: 0.375rem; min-width: 0; }
+  .pl-title { font: 800 1.0625rem / 1.15 var(--font-display); font-stretch: 115%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-time { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-size: 0.8125rem; color: var(--muted); }
+  .pl-time .lcd { font-size: 1rem; padding-inline: 0.375rem; }
+  .pl-controls { display: flex; align-items: center; gap: 0.5rem; }
+  .pl-controls[hidden] { display: none; }
+  .pl-play {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border: var(--border) solid var(--line);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c-aura) 70%, var(--c-flash)), var(--c-aura) 45%, var(--c-aura-text));
+    color: var(--c-flash);
+  }
+  /* ▶ drawn, so it sits optically centred in every font; ❚❚ while playing */
+  .pl-icon { width: 1rem; height: 1.125rem; margin-inline-start: 0.1875rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .player[data-playing] .pl-icon { margin: 0; width: 0.875rem; clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
+  .pl-skip { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: var(--border) solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.875rem; }
+
+  .pl-step { width: 0.875rem; height: 0.875rem; background: currentColor; clip-path: polygon(0 0, 75% 50%, 75% 0, 100% 0, 100% 100%, 75% 100%, 75% 50%, 0 100%); }
+  .pl-step.back { scale: -1 1; }
+
+  /* the progress bar: a groove in ink, filled in aura red up to where the song is */
+  .pl-seek { --track: 0.5rem; width: 100%; height: 1.25rem; margin: 0; background: none; appearance: none; cursor: pointer; }
+  .pl-seek:disabled { cursor: default; }
+  .pl-seek::-webkit-slider-runnable-track { height: var(--track); border: var(--border) solid var(--line); border-radius: 99px; background: linear-gradient(90deg, var(--c-aura) var(--p, 0%), var(--bg) 0); }
+  .pl-seek::-moz-range-track { height: var(--track); border: var(--border) solid var(--line); border-radius: 99px; background: linear-gradient(90deg, var(--c-aura) var(--p, 0%), var(--bg) 0); }
+  .pl-seek::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1rem; margin-top: calc((var(--track) - 1rem) / 2 - var(--border)); border: var(--border) solid var(--line); border-radius: 50%; background: var(--surface); }
+  .pl-seek::-moz-range-thumb { width: 1rem; height: 1rem; box-sizing: border-box; border: var(--border) solid var(--line); border-radius: 50%; background: var(--surface); }
+  .pl-seek:disabled::-webkit-slider-thumb { visibility: hidden; }
+  .pl-seek:disabled::-moz-range-thumb { visibility: hidden; }
+  .pl-seek:focus-visible { outline: none; }
+  .pl-seek:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent); }
+  .pl-seek:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--accent); }
+
+  /* under the player the text takes the colour of wherever it sits (a white page, the dark aura card) */
+  .pl-links { font-size: 0.875rem; }
+  .pl-links a { color: inherit; }
+  .pl-note { margin-top: -0.375rem; font-size: var(--fs-small); opacity: 0.8; }
+  .pl-beside { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+  .pl-beside:empty { display: none; }
+  @media (max-width: 22rem) {
+    .pl-deck { grid-template-columns: minmax(0, 1fr) auto; }
+    .pl-cover { display: none; }
+  }
+</style>

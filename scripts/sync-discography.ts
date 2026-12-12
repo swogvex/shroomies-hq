@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 
 import sharp from 'sharp';
 import { coverNames, sameArtwork } from '../src/lib/covers.ts';
 import { assignSlugs, byDate, normalizeRelease, pickRelease, type MbRelease, type RawRelease } from '../src/lib/musicbrainz.ts';
+import { appleAlbumId, matchPreviews, type AppleSong, type Previews } from '../src/lib/previews.ts';
 
 const ARTIST = 'c9e3089c-a7bc-4df5-80f9-9161eaa74a02'; // Tiffany Day, verified with the owner 2026-11-26
 const API = 'https://musicbrainz.org/ws/2/';
@@ -102,5 +103,38 @@ async function covers() {
   if (missing.length) console.log(`[discography] No cover found for: ${missing.join(', ')}`);
 }
 
+/**
+ * Apple's 30-second previews for every release with an Apple Music link (src/data/previews.json), so the player
+ * can start a song without the visitor's browser asking anyone anything before they press play.
+ */
+async function previews() {
+  const releases = JSON.parse(readFileSync(OUT, 'utf8')) as RawRelease[];
+  const albums = releases.flatMap((r) => {
+    const id = r.links?.apple && appleAlbumId(r.links?.apple);
+    return id ? [{ r, id, country: r.links?.apple!.match(/music\.apple\.com\/([a-z]{2})\//)?.[1] ?? 'us' }] : [];
+  });
+  const songs: AppleSong[] = [];
+  const lookup = async (ids: string[], country: string) => {
+    await wait(3100); // the iTunes lookup allows about 20 requests a minute
+    const res = await fetch(`https://itunes.apple.com/lookup?id=${ids.join(',')}&entity=song&limit=200&country=${country}`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) throw new Error(`iTunes lookup ${res.status}`);
+    songs.push(...((await res.json()) as { results: (AppleSong & { wrapperType: string })[] }).results.filter((x) => x.wrapperType === 'track'));
+  };
+  for (let i = 0; i < albums.length; i += 15) await lookup(albums.slice(i, i + 15).map((a) => a.id), 'us');
+  // an album missing from the US store: ask the store its link points to
+  for (const a of albums) if (a.country !== 'us' && !songs.some((s) => String(s.collectionId) === a.id)) await lookup([a.id], a.country);
+  const out: Previews = {};
+  const none: string[] = [];
+  for (const { r, id } of albums) {
+    const found = matchPreviews(r.tracks, songs.filter((s) => String(s.collectionId) === id));
+    if (Object.keys(found).length) out[r.mbid] = found;
+    if (Object.keys(found).length < r.tracks.length) none.push(r.slug);
+  }
+  writeFileSync(new URL('../src/data/previews.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');
+  console.log(`[discography] Apple previews for ${Object.values(out).reduce((n, p) => n + Object.keys(p).length, 0)} tracks.`);
+  if (none.length) console.log(`[discography] Some tracks have no Apple preview (they keep the Spotify player): ${none.join(', ')}`);
+}
+
 await sync().catch((e) => console.warn(`[discography] MusicBrainz unavailable, keeping the committed snapshot: ${e.message}`));
 await covers().catch((e) => console.warn(`[discography] Covers skipped: ${e.message}`));
+await previews().catch((e) => console.warn(`[discography] Apple previews unavailable, keeping the committed snapshot: ${e.message}`));

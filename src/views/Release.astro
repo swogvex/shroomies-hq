@@ -4,9 +4,10 @@ import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Cover from '../components/Cover.astro';
 import PlayerGate from '../components/PlayerGate.astro';
+import Player from '../components/Player.astro';
 import { localePath, t, type Locale } from '../i18n';
 import { formatDate } from '../lib/dates';
-import { discography, duration, songsOfDays, titleFit } from '../lib/music';
+import { discography, duration, releaseTracks, songsOfDays, titleFit } from '../lib/music';
 
 const { slug } = Astro.props as { slug: string };
 const locale = (Astro.currentLocale ?? 'en') as Locale;
@@ -18,6 +19,7 @@ const next = releases[i + 1];
 const site = (await getEntry('site', 'site'))!.data;
 const Note = r.note?.body?.trim() ? (await render(r.note)).Content : undefined; // a file may only carry links, with no fan note yet
 const year = r.date.slice(0, 4);
+const playable = await releaseTracks(r);
 const fit = (['fit-s', 'fit-m', 'fit-l', 'fit-xl'] as const)[titleFit(r.title)]; // its longest word never breaks
 
 // song of the day on this release for yesterday, today and tomorrow (UTC); the script picks the visitor's local date
@@ -66,7 +68,7 @@ const jsonLd = {
           <Cover image={r.image} title={r.title} alt={t(locale, 'release.coverAlt', { title: r.title })} widths={[360, 720]} sizes="(min-width: 52rem) 360px, min(19rem, 80vw)" eager />
           {r.note?.data.coverCredit ? <figcaption>{r.note.data.coverCredit}</figcaption> : r.image && <figcaption>{t(locale, 'release.coverSource')}</figcaption>}
         </figure>
-        <PlayerGate locale={locale} title={r.title} links={r.listen} artistSpotify={site.official.spotify.url} />
+        {playable.length ? <Player locale={locale} tracks={playable} links={r.listen} /> : <PlayerGate locale={locale} title={r.title} links={r.listen} artistSpotify={site.official.spotify.url} />}
       </div>
 
       <div class="main">
@@ -96,6 +98,11 @@ const jsonLd = {
             r.tracks.map((tr) => (
               <li id={`t${tr.n}`} class:list={{ today: today[buildDay] === tr.n }}>
                 <b class="n">{String(tr.n).padStart(2, '0')}</b>
+                {tr.preview && playable.length > 1 && (
+                  <button type="button" class="tr-play" hidden data-play-n={tr.n} aria-label={t(locale, 'player.play', { title: tr.title })}>
+                    <span aria-hidden="true"></span>
+                  </button>
+                )}
                 <span class="title" lang="en">{tr.title}</span>
                 <span class="lcd today-chip" title={t(locale, 'release.todayLabel')}>{t(locale, 'release.today')}</span>
                 {r.lyrics[tr.n] && <a class="lyrics" href={r.lyrics[tr.n]} rel="noopener">{t(locale, 'release.lyrics')} ↗</a>}
@@ -232,6 +239,15 @@ const jsonLd = {
   .tracks li:target { outline: 3px solid var(--c-aura); outline-offset: -3px; background: #1f2a8f; }
   .n { flex: none; width: 1.75rem; font: 400 1.375rem var(--font-lcd); color: var(--c-lcd-1); }
   .title { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+  /* each track plays in the player above; the row that is playing lights up */
+  .tr-play { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: var(--border) solid var(--c-lcd-1); border-radius: 50%; background: none; color: var(--c-lcd-1); cursor: pointer; transition: background 120ms, color 120ms, translate 80ms; }
+  .tr-play[hidden] { display: none; }
+  .tr-play > span { width: 0.625rem; height: 0.75rem; margin-inline-start: 0.125rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .tr-play:is(:hover, :focus-visible) { translate: -1px -2px; background: var(--c-lcd-1); color: var(--c-ink); outline: none; }
+  .tr-play:active { translate: 1px 1px; }
+  .tracks li[data-playing] { background: color-mix(in srgb, var(--c-aura) 22%, var(--c-ink)); }
+  .tracks li[data-playing] .tr-play { background: var(--c-aura); border-color: var(--c-aura); color: var(--c-flash); }
+  .tracks li[data-playing] .tr-play > span { margin: 0; width: 0.625rem; clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0); }
   .today-chip { display: none; flex: none; font-size: 0.9375rem; padding-block: 0; }
   .today .today-chip { display: inline-block; }
   .lyrics { flex: none; font-size: var(--fs-small); color: var(--c-flash); }
