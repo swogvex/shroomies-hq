@@ -2,7 +2,7 @@
 title: Aviso legal
 description: Quién está detrás de Shroomies HQ, cómo contactar y las condiciones de uso de esta web fan no oficial de Tiffany Day.
 summary: Una web fan sin ánimo de lucro, hecha por una persona en España. No es oficial. Para cualquier cosa, escribe a git.swogvex@gmail.com.
-updated: 2026-11-26
+updated: 2026-12-12
 draft: false
 ---
 
@@ -20,7 +20,7 @@ Shroomies HQ está hecha por fans. **No es oficial** y no tiene relación con Ti
 
 - El diseño, el código, los textos, las ilustraciones, la mascota (el champiñón con halo) y las pegatinas de la web: © swogvex, todos los derechos reservados.
 - La música, el arte, las fotos y las marcas de Tiffany Day pertenecen a sus titulares. Las portadas y las fotos de la artista aparecen con permiso por escrito y con su crédito (mira los [Créditos](/es/credits/)).
-- Nunca alojamos audio ni letras. Los reproductores son los oficiales de Spotify y YouTube, y solo se cargan cuando le das al play.
+- Nunca alojamos audio ni letras. Los avances son los oficiales de Apple Music y los sirve Apple; los reproductores de Spotify y YouTube son los oficiales. Todo se carga solo cuando le das al play.
 - Los datos de la discografía vienen de MusicBrainz (CC0).
 
 Si algo de lo que se muestra aquí es tuyo y quieres que lo cambiemos o lo quitemos, escríbenos y lo haremos enseguida.
