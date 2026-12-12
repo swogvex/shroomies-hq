@@ -3,8 +3,10 @@
 // the echo answers with one of her songs, played in the site's own player. Saved as shq:coin-day.
 // A little night diorama, all seen from one eye slightly above the well: the coin leaves your hand (big, close), arcs
 // away and shrinks into the well, splashes; the water lights up, a shooting star crosses and notes rise out of the
-// well (the echo singing back); then the song shows, with an LCD counting down to the next coin.
+// well and drift off left, right or straight up (the echo singing back); then the song shows, with an LCD
+// counting down to the next coin.
 // Calm mode and reduced motion: nothing flies, the answer simply appears.
+import Coin from './Coin.astro';
 import Player from './Player.astro';
 import { localePath, t, type Locale } from '../i18n';
 import type { PlayerTrack } from '../lib/music';
@@ -52,20 +54,13 @@ const slopeX = (y: number, side: 'l' | 'r') => {
   const k = (y - ridge.y) / (eave.y - ridge.y);
   return side === 'l' ? r(ridge.l + (eave.l - ridge.l) * k) : r(ridge.r + (eave.r - ridge.r) * k);
 };
-// shingles: three seams across the slope, and staggered joints in each band between them
-const bands = [ridge.y, 58, 72, 86, eave.y];
-const shingles = bands
-  .slice(1, -1)
-  .map((y) => `M${slopeX(y, 'l')} ${y}H${slopeX(y, 'r')}`)
-  .concat(
-    bands.slice(1).flatMap((y2, i) => {
-      const y1 = bands[i]! + 1, out: string[] = [];
-      for (let x = slopeX(y2, 'l') + (i % 2 ? 22 : 11); x < slopeX(y2, 'r') - 6; x += 22) {
-        if (x > slopeX(y1, 'l') + 4 && x < slopeX(y1, 'r') - 4) out.push(`M${r(x)} ${y1}V${y2}`);
-      }
-      return out;
-    }),
-  )
+// shingles: rows of round-bottomed tiles, each row offset by half a tile (clipped to the slope in the markup)
+const shingles = [58, 72, 86, 100]
+  .map((y, i) => {
+    let d = '';
+    for (let x = 60 + (i % 2 ? 10 : 0); x < 340; x += 20) d += `M${x} ${y - 5}a10 5 0 0 0 20 0`;
+    return d;
+  })
   .join('');
 
 const star = 'M0 -6 Q1.2 -1.2 6 0 Q1.2 1.2 0 6 Q-1.2 1.2 -6 0 Q-1.2 -1.2 0 -6Z';
@@ -84,6 +79,28 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
       <div class="well-scene" aria-hidden="true">
         <svg viewBox="0 -120 400 440" preserveAspectRatio="xMidYMax slice">
           <defs>
+            <!-- the coin's gold, shared by both coins (Coin.astro) so the ids exist once -->
+            <radialGradient id="coin-gold" cx="0.38" cy="0.32" r="0.75">
+              <stop offset="0" stop-color="#ffe27a" />
+              <stop offset="0.35" stop-color="#f6c23a" />
+              <stop offset="0.75" stop-color="#e3a015" />
+              <stop offset="1" stop-color="#b97c08" />
+            </radialGradient>
+            <linearGradient id="coin-rim" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff0a0" />
+              <stop offset="0.45" stop-color="#f2b425" />
+              <stop offset="1" stop-color="#9c6406" />
+            </linearGradient>
+            <linearGradient id="coin-rim-in" x1="1" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#fff0a0" />
+              <stop offset="0.5" stop-color="#e8a81c" />
+              <stop offset="1" stop-color="#8a5a06" />
+            </linearGradient>
+            <linearGradient id="coin-relief" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff7c8" />
+              <stop offset="0.5" stop-color="#ffd34d" />
+              <stop offset="1" stop-color="#d99618" />
+            </linearGradient>
             <linearGradient id="well-sky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#0f1033" />
               <stop offset="0.7" stop-color="#2a2870" />
@@ -99,6 +116,7 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
               <stop offset="1" stop-color="#fff" />
             </linearGradient>
             <filter id="well-soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="9" /></filter>
+            <clipPath id="well-roof"><path d={`M${ridge.l} ${ridge.y}H${ridge.r}L${eave.r} ${eave.y}H${eave.l}Z`} /></clipPath>
             <clipPath id="well-mouth"><ellipse cx={C} cy={TOP + 2} rx="76" ry="15" /></clipPath>
             <clipPath id="well-barrel"><path d={`M${C - RX} ${TOP}V${TOP + H}A${RX} ${RY} 0 0 0 ${C + RX} ${TOP + H}V${TOP}Z`} /></clipPath>
           </defs>
@@ -147,22 +165,19 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
           <rect class="drum" x="172" y="118" width="56" height="20" rx="4" />
           <path class="wrap" d="M182 118v20M192 118v20M202 118v20M212 118v20M222 118v20" />
           <path class="axle" d="M288 128h14v18h9" />
-          <path class="rope" d="M200 138V150" />
-          <path class="bucket" d="M187 150H213L209 170H191Z" />
-          <path class="hoop" d="M188 157H212" />
+          <g class="bucket-g">
+            <path class="rope" d="M200 138V150" />
+            <path class="bucket" d="M187 150H213L209 170H191Z" />
+            <path class="hoop" d="M188 157H212" />
+          </g>
 
           <!-- the hip roof -->
           <path class="roof-hip" d={`M${ridge.l} ${ridge.y}L${eave.l} ${eave.y}L84 84ZM${ridge.r} ${ridge.y}L${eave.r} ${eave.y}L316 84Z`} />
           <path class="roof" d={`M${ridge.l} ${ridge.y}H${ridge.r}L${eave.r} ${eave.y}H${eave.l}Z`} />
-          <path class="shingles" d={shingles} />
+          <path class="shingles" d={shingles} clip-path="url(#well-roof)" />
           <path class="fascia" d={`M${eave.l} ${eave.y}H${eave.r}L${eave.r - 4} ${eave.y + 10}H${eave.l + 4}Z`} />
           <path class="ridge-cap" d={`M${ridge.l - 4} ${ridge.y}H${ridge.r + 4}`} />
 
-          <!-- the coin: x and y animate apart for the arc, z shrinks it as it flies away, spin turns it over -->
-          <g class="coin-x"><g class="coin-y"><g class="coin-z"><g class="coin-spin">
-            <circle cx="186" cy="207" r="9" />
-            <path d="M180.5 207a5.5 4.6 0 0 1 11 0ZM184 207h4l-.6 3.8h-2.8Z" />
-          </g></g></g></g>
 
           <!-- the splash -->
           {drops.map(([x, y], i) => <circle class={`drop d${i}`} cx="186" cy="206" r="2.6" data-x={x} data-y={y} />)}
@@ -171,7 +186,11 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
           <g class="note n0"><ellipse cx="180" cy="206" rx="8" ry="6" /><path d="M187 205V176l14 5" /></g>
           <g class="note n1"><ellipse cx="218" cy="206" rx="8" ry="6" /><path d="M225 205V176l14 5" /></g>
           <g class="note n2"><path d="M196 205V180l20 -6v25" /><ellipse cx="190" cy="206" rx="7" ry="5.2" /><ellipse cx="210" cy="200" rx="7" ry="5.2" /></g>
+          <g class="note n3"><ellipse cx="196" cy="206" rx="8" ry="6" /><path d="M203 205V176l14 5" /></g>
+          <g class="note n4"><path d="M196 205V180l20 -6v25" /><ellipse cx="190" cy="206" rx="7" ry="5.2" /><ellipse cx="210" cy="200" rx="7" ry="5.2" /></g>
         </svg>
+        <!-- the thrown coin: the coin, flown over the drawing by the script, along an arc into the water -->
+        <span class="fly"><Coin /></span>
       </div>
 
       <div class="well-copy">
@@ -180,7 +199,7 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
         <p class="well-line">{t(locale, 'well.line')}</p>
         <div class="well-act js-only">
           <button type="button" class="btn coin-btn" hidden data-well-throw>
-            <svg class="coin-ico" viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10.5" /><path d="M-7 0a7 6 0 0 1 14 0ZM-2.5 0h5l-.7 5h-3.6Z" /></svg>
+            <span class="coin-ico"><Coin /></span>
             {t(locale, 'well.throw')}
           </button>
           <div class="well-song" hidden data-well-song>
@@ -250,12 +269,57 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
     if (saved?.day === today && Number.isInteger(saved.i) && saved.i >= 0) answer(saved.i);
     else throwBtn.hidden = false;
 
+    // each note heads left, right or straight up, chosen again every time it comes out of the water
+    const aim = (note: SVGElement) => {
+      const way = [-1, 0, 1][Math.floor(Math.random() * 3)]!;
+      const nx = way ? way * (95 + Math.random() * 45) : (Math.random() - 0.5) * 50;
+      note.style.setProperty('--nx', `${Math.round(nx)}px`);
+      note.style.setProperty('--ny', `${-Math.round(170 + Math.random() * 80)}px`);
+      note.style.setProperty('--tilt', `${way ? way * 12 : (Math.random() - 0.5) * 16}deg`);
+    };
+    for (const note of well.querySelectorAll<SVGElement>('.note')) {
+      aim(note);
+      note.addEventListener('animationiteration', () => aim(note));
+    }
+
+    // the throw: from the bottom-left corner (the visitor's hand, so big and close) along a projectile arc to the
+    // splash point in the water, shrinking as it goes away, spinning as it goes
+    const fly = () => {
+      const scene = $('.well-scene');
+      const svg = scene.querySelector('svg')!;
+      const coin = $('.fly');
+      const box = scene.getBoundingClientRect();
+      const m = svg.getScreenCTM();
+      if (!m) return;
+      const land = new DOMPoint(186, 207).matrixTransform(m);
+      const tx = land.x - box.left, ty = land.y - box.top;
+      const sx = box.width * 0.06, sy = box.height * 1.02;
+      const apex = box.height * 0.14; // the top of the arc
+      const cx = (sx + tx) / 2, cy = (apex - 0.25 * (sy + ty)) / 0.5;
+      const s0 = 1.15, s1 = (24 * m.a) / 64; // ends the size of the splash point
+      const frames = Array.from({ length: 21 }, (_, k) => {
+        const t = k / 20, u = 1 - t;
+        const x = u * u * sx + 2 * u * t * cx + t * t * tx;
+        const y = u * u * sy + 2 * u * t * cy + t * t * ty;
+        const s = s0 + (s1 - s0) * (1 - u * u);
+        return { offset: t * 0.96, opacity: 1, transform: `translate(${x - 32}px, ${y - 32}px) scale(${s})` };
+      });
+      // it stays in sight until it touches the water, then sinks out of view
+      frames.push({ offset: 1, opacity: 0, transform: `translate(${tx - 32}px, ${ty - 30}px) scale(${s1 * 0.5})` });
+      coin.animate(frames, { duration: 1000, fill: 'forwards' });
+      coin.firstElementChild!.animate(
+        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(720deg)' }],
+        { duration: 1000, easing: 'cubic-bezier(0.3, 0.5, 0.6, 1)', fill: 'forwards' },
+      );
+    };
+
     throwBtn.addEventListener('click', () => {
       throwBtn.disabled = true;
       const i = Math.floor(Math.random() * pool.length);
       writeJSON('coin-day', { day: today, i });
       well.dataset.state = 'throwing'; // the coin flies, splashes, the water lights up
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches || 'calm' in document.documentElement.dataset;
+      if (!still) fly();
       setTimeout(() => {
         const song = answer(i);
         $('[data-well-say]').textContent = say.replace('{title}', song.title);
@@ -280,22 +344,21 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
     /* the sky is drawn taller than it shows: when the card grows with the song, more sky appears instead of a zoom */
     .well-scene { aspect-ratio: auto; min-height: 21rem; border-bottom: 0; border-right: var(--border-strong) solid var(--c-ink); }
   }
+  .well-scene { position: relative; }
   .well-scene svg { display: block; width: 100%; height: 100%; }
+  .fly { position: absolute; top: 0; left: 0; width: 64px; height: 64px; pointer-events: none; display: none; }
+  .well[data-state='throwing'] .fly { display: block; }
   .well-copy { display: grid; align-content: center; gap: 0.5rem; padding: 1.5rem 1.5rem 1.75rem; min-width: 0; }
   @media (min-width: 48rem) { .well-copy { padding: 2rem 2.25rem; } }
   .well h2 { font-size: var(--fs-h2); font-stretch: 125%; line-height: 1; }
   .well-line { max-width: 34ch; color: var(--muted); }
   .well-act { display: grid; justify-items: start; margin-top: 0.75rem; }
 
-  /* the coin button: gold, with a coin that turns over on hover */
+  /* the coin button: gold, with a coin that rolls a full turn on hover */
   .coin-btn { gap: 0.625rem; padding-inline: 1rem 1.25rem; background: var(--c-lemon); color: #121216; }
-  .coin-ico { width: 1.75rem; height: 1.75rem; flex: none; }
-  .coin-ico circle, .coin-spin circle { fill: #ffc83d; stroke: #121216; stroke-width: 2.25; }
-  .coin-spin circle { stroke-width: 1.8; }
-  .coin-ico path, .coin-spin path { fill: #e09a12; stroke: #121216; stroke-width: 1.4; stroke-linejoin: round; }
-  .coin-spin path { stroke-width: 1; }
-  .coin-btn:is(:hover, :focus-visible) .coin-ico { animation: flip 0.6s ease-in-out; }
-  @keyframes flip { 50% { scale: 0.12 1; } }
+  .coin-ico { width: 2.25rem; height: 2.25rem; flex: none; }
+  .coin-btn:is(:hover, :focus-visible) .coin-ico { animation: turn 0.8s cubic-bezier(0.4, 0, 0.3, 1); }
+  @keyframes turn { to { transform: rotate(360deg); } }
 
   .well-song { display: grid; gap: 0.5rem; justify-self: stretch; }
   .well-echo { font: 800 0.8125rem var(--font-display); font-stretch: 125%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--era-accent-text); }
@@ -341,41 +404,34 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
   .hoop { stroke: #121216; stroke-width: 2; }
   .roof { fill: var(--c-aura); }
   .roof-hip { fill: var(--c-aura-text); }
-  .shingles { fill: none; stroke: #121216; stroke-width: 2; stroke-linecap: round; opacity: 0.4; }
+  .shingles { fill: none; stroke: #121216; stroke-width: 2; stroke-linecap: round; opacity: 0.45; }
   .fascia { fill: #8a5434; }
   .ridge-cap { stroke: #121216; stroke-width: 7; stroke-linecap: round; }
   .drop { fill: #bfe3ff; stroke: #121216; stroke-width: 1.2; opacity: 0; }
   .note ellipse, .note path { stroke: #121216; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-  .note path { fill: none; }
+  .note path { fill: none; stroke-width: 3; }
   .n0 ellipse { fill: #fff36b; }
   .n1 ellipse { fill: var(--c-plush); }
-  .n2 ellipse { fill: #fff; }
+  .n2 ellipse, .n4 ellipse { fill: #fff; }
+  .n3 ellipse { fill: #9fd0ff; }
   .note ellipse { stroke-width: 2.25; }
-  .note, .coin-x { opacity: 0; }
-  /* the echo comes out through the open sides under the roof: each note slips out past a post, then rises beside it */
-  .n0 { --nx: -122px; --ny: -170px; }
-  .n1 { --nx: 128px; --ny: -190px; }
-  .n2 { --nx: -140px; --ny: -230px; }
-  :is(.ripple, .note, .coin-z, .coin-spin, .star, .drop, .mote) { transform-box: fill-box; transform-origin: center; }
+  .note { opacity: 0; }
+  /* where each note drifts once it is out of the water: the script picks left, right or straight up again every time it loops */
+  .note { --nx: 0px; --ny: -200px; --tilt: 10deg; }
+  :is(.ripple, .note, .star, .drop, .mote) { transform-box: fill-box; transform-origin: center; }
 
   /* ---------- motion ---------- */
   .star { animation: twinkle 4s ease-in-out infinite; }
   .s1 { animation-delay: -1.3s; } .s2 { animation-delay: -2.6s; } .s3 { animation-delay: -0.7s; }
   .s4 { animation-delay: -3.1s; } .s5 { animation-delay: -1.9s; } .s6 { animation-delay: -0.2s; } .s7 { animation-delay: -2.2s; }
   @keyframes twinkle { 50% { opacity: 0.35; scale: 0.7; } }
+  /* a quiet night: the bucket sways on its rope, light moves on the water */
+  .bucket-g { transform-box: view-box; transform-origin: 200px 138px; animation: sway 4.5s ease-in-out infinite alternate; }
+  .shine { animation: shimmer 3.5s ease-in-out infinite alternate; }
+  @keyframes sway { from { rotate: -3deg; } to { rotate: 3deg; } }
+  @keyframes shimmer { from { translate: -5px 0; opacity: 0.45; } to { translate: 5px 0; opacity: 0.85; } }
 
-  /* the throw, from the visitor's hand (bottom left, close and big) up in an arc and away into the water */
-  .well[data-state='throwing'] .coin-x { animation: coin-x 1s linear both; }
-  .well[data-state='throwing'] .coin-y { animation: coin-y 1s both; }
-  .well[data-state='throwing'] .coin-z { animation: coin-z 1s cubic-bezier(0.2, 0.7, 0.4, 1) both; }
-  .well[data-state='throwing'] .coin-spin { animation: flip 0.25s linear 4; }
-  @keyframes coin-x { 0% { opacity: 1; transform: translateX(-190px); } 94% { opacity: 1; } 100% { opacity: 0; transform: translateX(0); } }
-  @keyframes coin-y {
-    0% { transform: translateY(110px); animation-timing-function: cubic-bezier(0.25, 0.6, 0.55, 1); }
-    42% { transform: translateY(-120px); animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.45); }
-    100% { transform: translateY(0); }
-  }
-  @keyframes coin-z { from { scale: 2.6; } to { scale: 1; } }
+  /* the throw itself is drawn by the script (the coin on an arc); the splash below is timed to its landing at 1s */
 
   /* the splash: drops jump and fall back, rings spread on the water (clipped inside the well) */
   .well[data-state='throwing'] .drop { animation: drop 0.6s cubic-bezier(0.3, 0.6, 0.6, 1) 0.98s both; }
@@ -383,11 +439,13 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
   .well[data-state='throwing'] .r1 { animation-delay: 1.14s; }
   .well[data-state='throwing'] .r2 { animation-delay: 1.3s; }
   @keyframes drop {
-    0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    8% { opacity: 1; }
     50% { transform: translate(calc(var(--dx) * 0.6), var(--dy)) scale(1); }
     100% { opacity: 0; transform: translate(var(--dx), 4px) scale(0.8); }
   }
-  @keyframes ripple { from { opacity: 1; scale: 0.15; } to { opacity: 0; scale: 2.2; } }
+  /* both start invisible: while they wait for the splash, the first frame must not show on the water */
+  @keyframes ripple { 0% { opacity: 0; scale: 0.15; } 8% { opacity: 1; } 100% { opacity: 0; scale: 2.2; } }
 
   /* the echo answers: the water glows and its light spills over the rim, a shooting star, notes float up and drift */
   .well[data-state='throwing'] .glow { animation: on 0.8s ease-out 1.1s both; }
@@ -399,32 +457,36 @@ const drops = [[-22, -26], [-9, -38], [4, -44], [16, -32], [27, -20]] as const;
   .well[data-state] .m4 { animation-delay: 3.4s; }
   .well[data-state='throwing'] .shoot { animation: shoot 0.9s ease-in 1.35s both; }
   .well[data-state='throwing'] .note, .well[data-state='answered'] .note { animation: rise 3.6s ease-out 1.3s infinite; }
-  .well[data-state] .n1 { animation-delay: 2.5s; }
-  .well[data-state] .n2 { animation-delay: 3.7s; }
+  .well[data-state] .n1 { animation-delay: 2s; }
+  .well[data-state] .n2 { animation-delay: 2.7s; }
+  .well[data-state] .n3 { animation-delay: 3.4s; }
+  .well[data-state] .n4 { animation-delay: 4.1s; }
   .well[data-state='answered'] .glow { opacity: 1; }
   .well[data-state='answered'] .halo-light { opacity: 0.55; }
   @keyframes on { from { opacity: 0; } to { opacity: 1; } }
   @keyframes halo { from { opacity: 0; } 40% { opacity: 0.9; } to { opacity: 0.55; } }
   @keyframes mote { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 6px -110px; } }
   @keyframes shoot { 0% { opacity: 0; transform: translate(60px, -22px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-90px, 34px); } }
+  /* first straight up out of the water and over the rim, then off on its own way */
   @keyframes rise {
-    0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-    15% { opacity: 1; }
-    40% { transform: translate(var(--nx), calc(var(--ny) * 0.2)) rotate(-10deg) scale(1.1); }
-    80% { opacity: 1; }
-    100% { opacity: 0; transform: translate(calc(var(--nx) * 1.2), var(--ny)) rotate(10deg) scale(1); }
+    0% { opacity: 0; transform: translate(0, 4px) scale(0.4); }
+    12% { opacity: 1; }
+    30% { transform: translate(0, -46px) rotate(0deg) scale(1); }
+    65% { transform: translate(calc(var(--nx) * 0.6), calc(var(--ny) * 0.6)) rotate(calc(var(--tilt) * -1)) scale(1.12); }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--nx), var(--ny)) rotate(var(--tilt)) scale(1); }
   }
 
   /* reduced motion and calm mode: nothing flies or drifts; once answered the notes simply hang above the well */
   @media (prefers-reduced-motion: reduce) {
-    .well :is(.star, .note, .coin-x, .coin-y, .coin-z, .coin-spin, .ripple, .drop, .glow, .halo-light, .mote, .shoot, .coin-ico, .well-song) { animation: none !important; }
-    .well[data-state='answered'] .note { opacity: 1; }
+    .well :is(.star, .bucket-g, .shine, .note, .ripple, .drop, .glow, .halo-light, .mote, .shoot, .coin-ico, .well-song) { animation: none !important; }
+    .well[data-state='answered'] :is(.n0, .n1, .n2) { opacity: 1; }
     .well[data-state='answered'] .n0 { transform: translate(-112px, -60px); }
     .well[data-state='answered'] .n1 { transform: translate(112px, -76px); }
     .well[data-state='answered'] .n2 { transform: translate(-150px, -150px); }
   }
-  :global(html[data-calm]) .well :is(.star, .note, .coin-x, .coin-y, .coin-z, .coin-spin, .ripple, .drop, .glow, .halo-light, .mote, .shoot, .coin-ico, .well-song) { animation: none !important; }
-  :global(html[data-calm]) .well[data-state='answered'] .note { opacity: 1; }
+  :global(html[data-calm]) .well :is(.star, .bucket-g, .shine, .note, .ripple, .drop, .glow, .halo-light, .mote, .shoot, .coin-ico, .well-song) { animation: none !important; }
+  :global(html[data-calm]) .well[data-state='answered'] :is(.n0, .n1, .n2) { opacity: 1; }
   :global(html[data-calm]) .well[data-state='answered'] .n0 { transform: translate(-112px, -60px); }
   :global(html[data-calm]) .well[data-state='answered'] .n1 { transform: translate(112px, -76px); }
   :global(html[data-calm]) .well[data-state='answered'] .n2 { transform: translate(-150px, -150px); }
