@@ -2,7 +2,7 @@
 title: Privacidad
 description: Cómo trata Shroomies HQ tus datos. Sin cookies, sin cuentas, sin rastreo.
 summary: Sin cookies, sin cuentas, sin rastreo. Tus ajustes se quedan en tu navegador. El muro de fans, cuando abra, guardará solo lo que tú decidas escribir, y podrás borrarlo.
-updated: 2026-11-26
+updated: 2026-12-12
 draft: false
 ---
 
@@ -24,9 +24,9 @@ Puedes borrarlas cuando quieras limpiando los datos de esta web en tu navegador.
 
 La web está alojada en Vercel. Como cualquier servidor web, trata tu dirección IP y datos básicos del navegador para servir las páginas y proteger la web de abusos. No lo usamos para identificarte, y no usamos analítica, publicidad ni perfiles.
 
-## Reproductores de Spotify y YouTube
+## Reproductores
 
-Los reproductores nunca se cargan solos. Solo cuando pulsas el botón de play se carga el reproductor oficial de Spotify o YouTube; a partir de ese momento esos servicios pueden poner sus propias cookies y recoger datos según sus propias políticas de privacidad.
+El reproductor de la web usa los avances oficiales de 30 segundos de Apple Music. No se carga nada hasta que pulsas play; entonces tu navegador pide el audio directamente a Apple, que recibe tu dirección IP como en cualquier visita a una web. Si una canción no tiene avance, se usa el reproductor oficial de Spotify (o YouTube en algún vídeo), que también se carga solo al pulsar; a partir de ese momento esos servicios pueden poner sus propias cookies y recoger datos según sus propias políticas de privacidad.
 
 ## El muro de fans (abre pronto)
 

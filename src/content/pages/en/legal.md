@@ -2,7 +2,7 @@
 title: Legal notice
 description: Who runs Shroomies HQ, how to get in touch and the terms for using this unofficial Tiffany Day fan site.
 summary: A non-commercial fan site run by one person in Spain. Not official. For anything at all, write to git.swogvex@gmail.com.
-updated: 2026-11-26
+updated: 2026-12-12
 draft: false
 ---
 
@@ -20,7 +20,7 @@ Shroomies HQ is made by fans. It is **not official** and is not affiliated with,
 
 - The site's own design, code, texts, illustrations, mascot (the halo shroom) and stickers: © swogvex, all rights reserved.
 - Tiffany Day's music, artwork, photos and trademarks belong to their owners. Covers and photos of the artist appear with written permission and are credited (see [Credits](/credits/)).
-- We never host audio or lyrics. Players are the official Spotify and YouTube embeds, and they only load when you press play.
+- We never host audio or lyrics. Previews are Apple Music's official ones, served by Apple; the Spotify and YouTube players are the official embeds. Everything loads only when you press play.
 - Discography data comes from MusicBrainz (CC0).
 
 If you own something shown here and want it changed or taken down, write to us and we will act quickly.
