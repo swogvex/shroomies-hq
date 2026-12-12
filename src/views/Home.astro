@@ -93,13 +93,13 @@ const hidden = (day: string) => day !== buildDay;
                 </a>
               </p>
               {track ? (
-                <Player locale={locale} tracks={[track]} links={listen} inline>
+                <Player locale={locale} tracks={[{ ...track, unlock: [...(track.unlock ?? []), 'song-of-day-listened'] }]} links={listen} inline>
                   <button slot="beside" type="button" class="btn btn-secondary" hidden data-surprise data-pool={JSON.stringify(pool)} data-base={localePath('/music/', locale)}>
                     <span aria-hidden="true">⚄</span> {t(locale, 'music.surprise')}
                   </button>
                 </Player>
               ) : (
-                <PlayerGate locale={locale} title={song.title} links={listen} artistSpotify={site.official.spotify.url} inline>
+                <PlayerGate locale={locale} title={song.title} links={listen} artistSpotify={site.official.spotify.url} unlock="song-of-day-listened" inline>
                   <button slot="beside" type="button" class="btn btn-secondary" hidden data-surprise data-pool={JSON.stringify(pool)} data-base={localePath('/music/', locale)}>
                     <span aria-hidden="true">⚄</span> {t(locale, 'music.surprise')}
                   </button>

@@ -153,7 +153,10 @@ const sparks = [['s1', fracture.s1[0]!.tip], ['s2', fracture.s2[1]!.tip]] as con
       say.textContent = secretSay!;
       const wait = still() ? 0 : 460;
       timers = [
-        window.setTimeout(() => lost.toggleAttribute('data-broken', true), wait), // M7: award the hidden series-02 sticker here
+        window.setTimeout(() => {
+          lost.toggleAttribute('data-broken', true);
+          document.dispatchEvent(new CustomEvent('shq:unlock', { detail: '404-shatter' })); // the secret slot: Gym rave
+        }, wait),
         window.setTimeout(() => {
           reload.hidden = false;
           if (document.activeElement === disc) reload.focus();

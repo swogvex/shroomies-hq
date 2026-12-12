@@ -163,8 +163,9 @@ export const collections = {
   stickers: defineCollection({
     loader: many('stickers'),
     schema: z.object({
+      n: z.number().int().min(1), // album position: 01–12 series 01, 13–24 series 02
       name: z.string(),
-      subtitle: z.string(),
+      subtitle: bilingual, // the moment it stands for, under the name in the album
       rarity: z.enum(['common', 'rare', 'secret']),
       series: z.string().regex(/^\d{2}$/),
       svg: z.string(),

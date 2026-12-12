@@ -1,0 +1,43 @@
+---
+// The sticker engine on every page (14-spec-return-loop): the album's rules inlined as data, the find moment and its
+// announcement. Pages fire a rule with data-unlock on any element (data-unlock-slot limits it to a time of day) or
+// with document.dispatchEvent(new CustomEvent('shq:unlock', { detail: '<rule>' })).
+import { getCollection } from 'astro:content';
+import { t, type Locale } from '../i18n';
+import { published } from '../lib/music';
+
+const { locale } = Astro.props as { locale: Locale };
+const album = (await getCollection('stickers', published))
+  .sort((a, b) => a.data.n - b.data.n)
+  .map((s) => ({ id: s.id, name: s.data.name, svg: s.data.svg, unlock: s.data.unlock }));
+const data = JSON.stringify({ album, lcd: t(locale, 'stickers.lcd'), say: t(locale, 'stickers.say') }).replace(/</g, '\\u003c');
+---
+
+<script type="application/json" data-sticker-data set:html={data} />
+<div class="sticker-pop" hidden aria-hidden="true" data-sticker-pop>
+  <img src="" alt="" width="168" height="168" data-sticker-img />
+  <span class="lcd" data-sticker-lcd></span>
+</div>
+<p class="visually-hidden" role="status" data-sticker-say></p>
+
+<script>
+  import '../scripts/stickers';
+</script>
+
+<style>
+  /* the find moment: the sticker peels onto the screen above the remote, then flies into the backpack key */
+  .sticker-pop {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    bottom: 8.5rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+  .sticker-pop[hidden] { display: none; }
+  .sticker-pop img { width: 10.5rem; height: 10.5rem; filter: drop-shadow(4px 8px 10px rgb(0 0 0 / 0.35)); }
+  .sticker-pop .lcd { white-space: nowrap; }
+</style>

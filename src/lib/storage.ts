@@ -2,7 +2,7 @@
 // Storage can be blocked (private mode, settings): reads then give the fallback and writes report false.
 
 export type StorageKey =
-  | 'theme' | 'calm' | 'era' | 'lang-hint' | 'stickers' | 'streak' | 'visits' | 'opened-songs'
+  | 'theme' | 'calm' | 'era' | 'lang-hint' | 'stickers' | 'stickers-seen' | 'streak' | 'visits' | 'opened-songs'
   | 'coin-day' | 'guess' | 'device' | 'wall-sent' | 'wall-reacted' | 'aura';
 
 const store = (): Storage | null => {
