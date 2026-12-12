@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe, watch } from './helpers';
 
 test('tracker renders in EN and ES with no axe violations, third-party requests or console errors', async ({ page, baseURL }) => {
   const { foreign, errors } = watch(page, new URL(baseURL!).origin);
@@ -8,7 +7,7 @@ test('tracker renders in EN and ES with no axe violations, third-party requests 
     await page.goto(path!, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!);
     await expect(page.locator('.tiles-day:visible .n')).toHaveCount(4);
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const { violations } = await axe(page).analyze();
     expect(violations, path).toEqual([]);
   }
   expect(foreign).toEqual([]);

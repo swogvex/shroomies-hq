@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe, watch } from './helpers';
 
 const owned = (page: import('@playwright/test').Page) => page.evaluate(() => JSON.parse(localStorage.getItem('shq:stickers') ?? '{}') as Record<string, string>);
 
@@ -23,7 +22,7 @@ test('the first visit finds Flash: it pops, is announced, lights the backpack do
   await expect(page.locator('[data-slot-id="wub"] img')).toHaveAttribute('src', '/stickers/locked/wub.svg');
   await expect(page.locator('[data-score]')).toHaveText('1 / 24 · STREAK 1 / 30');
   await expect(page.locator('[data-stickers-new]')).toBeHidden();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await axe(page).analyze()).violations).toEqual([]);
   expect(foreign).toEqual([]);
   expect(errors).toEqual([]);
 });

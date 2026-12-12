@@ -1,8 +1,7 @@
 // The moderation desk against a mocked /admin/api/: login states, the three lists, shortcuts, undo and delete.
 // The API's queries run against the preview database by hand (see the PR).
 import { test, expect, type Page, type Route } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe, watch } from './helpers';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const row = (n: number, extra: object = {}) => ({
@@ -51,7 +50,7 @@ test('login: wrong password, too many tries, then in; nothing leaves the site; n
   await pass.fill('nope');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByText('Contraseña incorrecta.')).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await axe(page).analyze()).violations).toEqual([]);
 
   await page.unrouteAll();
   await mock(page, { admin: false, login: 429 });
@@ -75,7 +74,7 @@ test('queue: flagged first, text escaped, A approves with undo, R rejects, delet
   await expect(page.locator('[data-rows] img')).toHaveCount(0);
   await expect(page.getByText('1 nota dudosa va primero.')).toBeVisible();
   await expect(page.locator('[data-count="queue"]')).toHaveText('(3)');
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect((await axe(page).analyze()).violations).toEqual([]);
 
   await rows.first().focus();
   await page.keyboard.press('a');

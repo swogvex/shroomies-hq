@@ -7,6 +7,7 @@ import PlayerGate from '../components/PlayerGate.astro';
 import Player from '../components/Player.astro';
 import Cassette from '../components/Cassette.astro';
 import AuraTeaser from '../components/AuraTeaser.astro';
+import EchoWell from '../components/EchoWell.astro';
 import { localePath, t, type Locale } from '../i18n';
 import { lcdText } from '../lib/lcd';
 import { anniversaries, formatDate } from '../lib/dates';
@@ -24,6 +25,18 @@ const buildDay = days[1]!;
 const site = (await getEntry('site', 'site'))!.data;
 const shows = await allShows();
 const pool = await surprisePool();
+// the echo well answers with one of her songs that has a preview
+const wellPool = (
+  await Promise.all(
+    pool.map(async (ref) => {
+      const [slug, n] = ref.split('#') as [string, string];
+      const r = releases.find((x) => x.slug === slug)!;
+      const tr = r.tracks.find((x) => x.n === Number(n))!;
+      const track = await songTrack(releases, { title: tr.title, release: slug, n: tr.n });
+      return track && { ...track, release: slug, releaseTitle: r.title };
+    }),
+  )
+).filter((x) => x !== null);
 const entries = await journal(locale);
 const tapes = await mixtapes();
 const featured = seededShuffle(tapes, buildDay)[0];
@@ -221,6 +234,8 @@ const hidden = (day: string) => day !== buildDay;
       )
     }
     </div>
+
+    <EchoWell locale={locale} pool={wellPool} />
   </div>
 </Base>
 

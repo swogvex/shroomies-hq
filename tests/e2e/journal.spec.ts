@@ -1,13 +1,12 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe, watch } from './helpers';
 
 test('journal pages render in EN and ES with no axe violations, third-party requests or console errors', async ({ page, baseURL }) => {
   const { foreign, errors } = watch(page, new URL(baseURL!).origin);
   for (const path of ['/journal/', '/es/journal/', '/journal/type/tour/', '/journal/meant-to-be/', '/es/journal/spring-2027-tour/']) {
     await page.goto(path, { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const { violations } = await axe(page).analyze();
     expect(violations, path).toEqual([]);
   }
   expect(foreign).toEqual([]);

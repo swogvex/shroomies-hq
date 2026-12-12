@@ -1,6 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe, watch } from './helpers';
 
 const box = (page: Page) => page.getByRole('combobox', { name: /search|buscar/i });
 const hits = (page: Page) => page.getByRole('listbox').getByRole('option');
@@ -88,7 +87,7 @@ test.describe('search dialog', () => {
       await page.keyboard.press('/');
       await box(page).fill('tour');
       await expect(hits(page).first()).toBeVisible();
-      const { violations } = await new AxeBuilder({ page }).include('#search').analyze();
+      const { violations } = await axe(page).include('#search').analyze();
       expect(violations).toEqual([]);
     });
   }

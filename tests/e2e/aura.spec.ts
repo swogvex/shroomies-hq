@@ -1,11 +1,10 @@
 import { test, expect, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe as scan, watch } from './helpers';
 import { read, type AuraQuestion, type DeckSong } from '../../src/lib/aura';
 
 type PageData = { feelings: { id: string }[]; questions: AuraQuestion[]; deck: DeckSong[] };
 const pageData = (page: Page) => page.locator('[data-aura-data]').evaluate((el) => JSON.parse(el.textContent!)) as Promise<PageData>;
-const axe = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+const axe = async (page: Page) => expect((await scan(page).analyze()).violations).toEqual([]);
 
 /** Answers (0–3 each) whose reading is, or is not, a standalone single. */
 function answersFor(d: PageData, standalone: boolean) {

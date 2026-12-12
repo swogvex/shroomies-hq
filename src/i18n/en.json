@@ -432,5 +432,14 @@
   "stickers.restored": "Done: you have {n} of {total}.",
   "stickers.badCode": "That code doesn't look right. Check it was copied whole.",
   "stickers.nojs": "Your album lives in your browser: turn on JavaScript to open it.",
-  "stickers.storage": "Your browser isn't letting this site keep anything, so stickers can't stay here."
+  "stickers.storage": "Your browser isn't letting this site keep anything, so stickers can't stay here.",
+  "well.title": "The echo well",
+  "well.line": "Make a wish and drop a coin. The water carries it down, and the echo sings one of her songs back up.",
+  "well.throw": "Throw a coin",
+  "well.back": "The well has answered for today.",
+  "well.echo": "The echo sings back",
+  "well.from": "From {release}",
+  "well.say": "The echo answers: {title}.",
+  "well.kicker": "Daily ritual",
+  "well.next": "Next coin in"
 }
