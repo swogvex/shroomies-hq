@@ -48,7 +48,7 @@ test('board: note of the week first, every note escaped, a capsule sealed, load 
     await expect(page.locator('[data-notes] .wall-note').nth(3).locator('.msg')).toHaveText('<img src=x onerror=alert(1)>');
     await expect(page.locator('[data-notes] img')).toHaveCount(0);
     await expect(page.locator('[data-sealed] .msg')).toHaveCount(0);
-    await expect(page.locator('[data-skeleton]')).toBeHidden();
+    await expect(page.locator('[data-board]')).toHaveAttribute('aria-busy', 'false');
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations, path).toEqual([]);
   }
@@ -178,3 +178,35 @@ test('home: the preview shows the newest notes, note of the week first', async (
   await expect(notes.first()).toHaveAttribute('data-style', 'week');
   await expect(page.locator('[data-preview-notes] [data-react]')).toHaveCount(0);
 });
+
+for (const size of [{ width: 375, height: 800 }, { width: 1340, height: 900 }]) {
+  test(`board at ${size.width} px: every note, pin and tape stays on the cork, none overlap, reactions in one row`, async ({ page }) => {
+    await page.setViewportSize(size);
+    const many = Array.from({ length: 18 }, (_, i) => ({ ...PAGE.notes[i % 4]!, id: id(10 + i) }));
+    await mock(page, { list: () => ({ ...PAGE, notes: many, next: null }) });
+    await page.goto('/wall/');
+    await expect(page.locator('[data-notes] .wall-note')).toHaveCount(18);
+    const problems = await page.locator('[data-board]').evaluate((board) => {
+      const cs = getComputedStyle(board);
+      const r = board.getBoundingClientRect();
+      const inner = { l: r.left + parseFloat(cs.borderLeftWidth), r: r.right - parseFloat(cs.borderRightWidth), t: r.top + parseFloat(cs.borderTopWidth), b: r.bottom - parseFloat(cs.borderBottomWidth) };
+      const out: string[] = [];
+      const parts = [...board.querySelectorAll<HTMLElement>('.wall-note, .wall-note .pin')].filter((e) => e.offsetWidth);
+      for (const e of parts) {
+        const x = e.getBoundingClientRect();
+        if (x.left < inner.l || x.right > inner.r || x.top < inner.t || x.bottom > inner.b) out.push(`outside: ${e.className}`);
+      }
+      // layout boxes (before the tilt) never overlap
+      const notes = [...board.querySelectorAll<HTMLElement>('.wall-note')].map((n) => ({ x: n.offsetLeft, y: n.offsetTop, w: n.offsetWidth, h: n.offsetHeight }));
+      notes.forEach((a, i) => notes.slice(0, i).forEach((b, j) => {
+        if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) out.push(`overlap ${i} ${j}`);
+      }));
+      for (const bar of board.querySelectorAll<HTMLElement>('.reacts')) {
+        const tops = new Set([...bar.children].map((c) => (c as HTMLElement).offsetTop));
+        if (tops.size > 1 || bar.scrollWidth > bar.clientWidth + 1) out.push('reactions wrap');
+      }
+      return out;
+    });
+    expect(problems).toEqual([]);
+  });
+}

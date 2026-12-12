@@ -199,3 +199,38 @@ describe('scatter', async () => {
     expect(scatter('note-2')()).not.toBe(scatter('note-1')());
   });
 });
+
+describe('pack', async () => {
+  const { pack } = await import('../../src/scripts/wall-notes');
+  const gap = { x: 20, y: 28, jitter: 80, wander: 6 };
+  const boxes = Array.from({ length: 40 }, (_, i) => ({ id: `note-${i}`, w: [176, 264, 216, 184, 232][i % 5]!, h: [176, 120, 150, 232, 140][i % 3]! }));
+  const width = 1100;
+  const { spots, height } = pack(boxes, width, gap);
+
+  it('keeps every note inside the cork and never lets two touch', () => {
+    spots.forEach((s, i) => {
+      expect(s.x).toBeGreaterThanOrEqual(0);
+      expect(s.x + boxes[i]!.w).toBeLessThanOrEqual(width + 0.01);
+      expect(s.y + boxes[i]!.h).toBeLessThanOrEqual(height + 0.01);
+      for (let j = 0; j < i; j++) {
+        const a = { ...s, ...boxes[i]! };
+        const b = { ...spots[j]!, ...boxes[j]! };
+        const apart = a.x + a.w + gap.x <= b.x + 0.02 || b.x + b.w + gap.x <= a.x + 0.02 || a.y + a.h <= b.y + 0.02 || b.y + b.h <= a.y + 0.02;
+        expect(apart, `${i} and ${j}`).toBe(true);
+      }
+    });
+  });
+
+  it('fills the first row in no order, stays short, and never moves placed notes when more arrive', () => {
+    const top = spots.slice(0, 4).map((s) => s.x);
+    expect(top).not.toEqual([...top].sort((a, b) => a - b));
+    // about 5 notes a row on 1100 px: 40 notes fit in well under 10 rows of the tallest paper
+    expect(height).toBeLessThan(10 * 260);
+    expect(pack(boxes.slice(0, 25), width, gap).spots).toEqual(spots.slice(0, 25));
+  });
+
+  it('shrinks a note wider than a phone cork to fit', () => {
+    const { spots: one } = pack([{ id: 'x', w: 500, h: 100 }], 320, gap);
+    expect(one[0]!.x).toBe(0);
+  });
+});

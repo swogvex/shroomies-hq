@@ -45,13 +45,11 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
         <h2 id="board-title" class="visually-hidden">{t(locale, 'wall.title')}</h2>
         <p class="visually-hidden" role="status" data-status>{t(locale, 'wall.loading')}</p>
 
-        <!-- loading: blank papers already in the real shapes -->
-        <ul class="skeleton" aria-hidden="true" data-skeleton>
-          {[0, 1, 2, 3].map(() => <li class="blank" />)}
-        </ul>
-
-        <ol class="featured" data-featured hidden></ol>
-        <ol class="notes" data-notes></ol>
+        <!-- while loading the cork is simply bare; the notes are pinned in place at once (src/scripts/wall.ts) -->
+        <div class="cork" data-cork>
+          <ol class="featured" data-featured hidden></ol>
+          <ol class="notes" data-notes></ol>
+        </div>
 
         <div class="empty" data-empty hidden>
           <p class="empty-label" data-empty-label></p>
@@ -187,24 +185,18 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
   /* a message alone on the cork sits in its middle, not at the top of an empty board */
   .board:has(> [data-error]:not([hidden]), > [data-empty]:not([hidden])) { align-content: center; }
 
-  .notes, .featured, .skeleton { margin: 0; padding: 0; list-style: none; }
-  /* columns, not a grid: notes of different lengths pack like paper on a board, with no holes under short ones */
-  .notes, .skeleton { columns: 12rem; column-gap: 1.25rem; padding-top: 0.5rem; }
-  .notes :global(.wall-note), .skeleton .blank { break-inside: avoid; margin-bottom: 1.75rem; }
-  /* scattered, not in rows: each note is a little narrower than its column and sits at its own offset (set from its
-     id, so it stays put between visits) */
-  .notes :global(.wall-note) { width: calc(100% - 0.75rem); margin: calc(var(--ry, 0) * 1.25rem) 0 1.5rem calc(var(--rx, 0) * 0.75rem); }
-  .featured { max-width: 28rem; padding-top: 0.5rem; }
-
-  .blank { height: 9rem; background: var(--c-flash); box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
-  .blank:nth-child(2n) { height: 11rem; rotate: 1.5deg; }
-  .blank:nth-child(3n) { rotate: -1.5deg; }
+  /* the notes lie anywhere on the cork, each in its own paper's shape: wall.ts measures them and sets left/top
+     (pack in wall-notes.ts) inside a margin that keeps tilted corners, pins and tape on the cork; the lists take no
+     room. On a narrow cork (a phone) the papers shrink just enough that two sit side by side, never under 11px a unit. */
+  .cork { position: relative; container-type: inline-size; --note-u: clamp(11px, (100cqi - 34px) / 25, 1rem); }
+  .notes, .featured { margin: 0; padding: 0; list-style: none; }
+  .cork :global(.wall-note) { position: absolute; width: min(calc(var(--w) * var(--u)), 100% - 24px); /* 24px: the side EDGE in wall.ts */ min-height: calc(var(--h) * var(--u)); }
+  /* pinned one after another as they arrive, not all at once */
   @media (prefers-reduced-motion: no-preference) {
-    .blank { background: linear-gradient(100deg, var(--c-flash) 40%, color-mix(in srgb, var(--cork) 25%, var(--c-flash)) 50%, var(--c-flash) 60%) 0 0 / 300% 100%; animation: shimmer 1.6s linear infinite; }
-    @keyframes shimmer { to { background-position: -150% 0; } }
+    .cork :global(.wall-note) { animation: pinned 360ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards; animation-delay: calc(min(var(--i, 0), 14) * 35ms); }
+    @keyframes pinned { from { opacity: 0; scale: 1.06; translate: 0 -0.5rem; } }
   }
-
-  html[data-calm] .blank { rotate: none; }
+  html[data-calm] .cork :global(.wall-note) { animation: none; }
 
   /* ---- empty and error ---- */
   .empty { display: grid; justify-items: center; gap: 1.25rem; padding-block: 4rem; text-align: center; }
@@ -242,7 +234,11 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
   .style-card:has(:focus-visible) { box-shadow: 4px 4px 0 var(--accent); }
   .swatch { width: 100%; height: 2.5rem; border: 1.5px solid var(--c-ink); box-shadow: 2px 3px 0 color-mix(in srgb, var(--c-ink) 25%, transparent); }
   .swatch[data-style='postit'] { background: var(--c-lemon); }
-  .swatch[data-style='ticket'] { background: linear-gradient(90deg, var(--c-aura) 0 0.375rem, var(--c-flash) 0.375rem); }
+  /* cream stock, the perforated line and its two punched notches, like the note itself */
+  .swatch[data-style='ticket'] {
+    background: repeating-linear-gradient(transparent 0 3px, color-mix(in srgb, var(--c-ink) 45%, transparent) 3px 6px) 0.875rem 0 / 1.5px 100% no-repeat, color-mix(in srgb, var(--c-lemon) 14%, var(--c-flash));
+    mask: radial-gradient(circle at 0.9rem 0, #0000 0.3rem, #000 calc(0.3rem + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at 0.9rem 100%, #0000 0.3rem, #000 calc(0.3rem + 0.5px)) bottom / 100% 51% no-repeat;
+  }
   .swatch[data-style='cutout'] { background: var(--c-strobe); }
   .swatch[data-style='cdr'] { border-radius: 0.75rem; background: conic-gradient(from 200deg at 70% 30%, color-mix(in srgb, var(--c-plush) 45%, var(--c-flash)), color-mix(in srgb, var(--c-lemon) 55%, var(--c-flash)), color-mix(in srgb, var(--c-lcd-1) 45%, var(--c-flash)), color-mix(in srgb, var(--c-strobe) 25%, var(--c-flash)), color-mix(in srgb, var(--c-plush) 45%, var(--c-flash))); }
   .swatch[data-style='tape'] { background: var(--c-flash); border-style: dashed; }
@@ -271,10 +267,8 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
 
   @media (max-width: 52rem) {
     .form { grid-template-columns: minmax(0, 1fr); }
-    /* one column: two blanks while loading, and the board keeps that height for the empty state, so the form
-       below never jumps when the notes arrive (CLS) */
+    /* the board keeps this height while loading and for the empty state, so the form below never jumps (CLS) */
     .board { min-height: 28rem; }
-    .skeleton .blank:nth-child(n + 3) { display: none; }
   }
   @media (max-width: 30rem) {
     .tools, .leave { flex: 1 1 100%; }

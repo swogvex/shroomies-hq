@@ -3,7 +3,7 @@
 import { localDateKey } from '../lib/dates';
 import { readJSON, writeJSON } from '../lib/storage';
 import { MAX_MESSAGE, findContacts, length, mask, normalise, type ContactKind } from '../lib/wall/text';
-import { countryName, deviceId, fill, myReactions, noteEl, saveReaction, showCounts, type Emoji, type Page, type Strings } from './wall-notes';
+import { countryName, deviceId, fill, myReactions, noteEl, pack, saveReaction, showCounts, type Emoji, type Page, type Strings } from './wall-notes';
 
 const API = '/api/wall/';
 const DAILY = 3; // notes a day per device; the server keeps its own count per IP
@@ -20,7 +20,7 @@ if (root) {
 
   // ---------- the board ----------
   const board = q<HTMLElement>('[data-board]');
-  const skeleton = q<HTMLElement>('[data-skeleton]');
+  const cork = q<HTMLElement>('[data-cork]');
   const featured = q<HTMLOListElement>('[data-featured]');
   const notes = q<HTMLOListElement>('[data-notes]');
   const empty = q<HTMLElement>('[data-empty]');
@@ -36,8 +36,33 @@ if (root) {
   let next: string | null = null;
   let busy = false;
 
+  // every note is placed by hand (absolute spots from pack), the note of the week first; again when the width changes
+  // or the handwriting font arrives (it changes the heights)
+  // EDGE keeps every note on the cork: a 3.5° tilt pushes a corner out by up to 3% of the paper's height, the pins and
+  // tape stick up above the top edge, and the shadow falls below
+  const EDGE = { side: 12, top: 14, bottom: 16 };
+  let laidWidth = 0;
+  const layout = () => {
+    const items = [...cork.querySelectorAll<HTMLElement>('.wall-note')];
+    laidWidth = cork.clientWidth;
+    const width = laidWidth - 2 * EDGE.side;
+    const narrow = width < 480;
+    const roomy = width >= 900; // five papers across: random spots still leave room for whole notes between them
+    const { spots, height } = pack(
+      items.map((li) => ({ id: li.dataset.id!, w: li.offsetWidth, h: li.offsetHeight })),
+      width,
+      { x: narrow ? 10 : 20, y: narrow ? 18 : 28, jitter: roomy ? 80 : 48, wander: roomy ? 6 : 0 },
+    );
+    items.forEach((li, i) => {
+      li.style.left = `${EDGE.side + spots[i]!.x}px`;
+      li.style.top = `${EDGE.top + spots[i]!.y}px`;
+    });
+    cork.style.height = items.length ? `${Math.ceil(EDGE.top + height + EDGE.bottom)}px` : '';
+  };
+  new ResizeObserver(() => Math.abs(cork.clientWidth - laidWidth) > 1 && layout()).observe(cork);
+  document.fonts?.addEventListener('loadingdone', layout);
+
   const show = (state: 'loading' | 'ready' | 'empty' | 'error') => {
-    skeleton.hidden = state !== 'loading';
     empty.hidden = state !== 'empty';
     error.hidden = state !== 'error';
     board.setAttribute('aria-busy', String(state === 'loading'));
@@ -51,6 +76,7 @@ if (root) {
       featured.replaceChildren();
       featured.hidden = true;
       notes.replaceChildren();
+      cork.style.height = '';
       next = null;
       more.hidden = true;
       show('loading');
@@ -66,7 +92,10 @@ if (root) {
         featured.append(noteEl(page.featured, s, lang, { featured: true, interactive: true }));
         featured.hidden = false;
       }
-      notes.append(...page.notes.map((n) => noteEl(n, s, lang, { interactive: true })));
+      const fresh = page.notes.map((n) => noteEl(n, s, lang, { interactive: true }));
+      fresh.forEach((li, i) => li.style.setProperty('--i', String(i)));
+      notes.append(...fresh);
+      layout();
       next = page.next;
       more.hidden = !next;
       if (featured.children.length + notes.children.length) show('ready');

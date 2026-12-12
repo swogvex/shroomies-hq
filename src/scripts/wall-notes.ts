@@ -46,8 +46,8 @@ export const countryName = (code: string | null, lang: string) => {
 export const myReactions = () => readJSON<Record<string, Emoji>>('wall-reacted', {});
 export const saveReaction = (id: string, emoji: Emoji) => writeJSON('wall-reacted', { ...myReactions(), [id]: emoji });
 
-/** Counts on the keys stay short (1.2K) so four always fit in one row; the label keeps the exact number. */
-const short = (n: number) => (n < 1000 ? String(n) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n));
+/** Counts on the keys stay at three characters (999, 1K, 12K) so four always fit in one row; the label keeps the exact number. */
+const short = (n: number) => (n < 1000 ? String(n) : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 0 }).format(n));
 
 const STYLES = new Set(['postit', 'ticket', 'cutout', 'cdr', 'tape', 'sticker']);
 const PINS = ['aura', 'strobe', 'lemon', 'plush', 'lcd-1'];
@@ -67,12 +67,49 @@ function place(li: HTMLElement, id: string, featured: boolean) {
   const r = scatter(id);
   const tilt = featured ? -0.75 : (r() * 2 - 1) * 3.5;
   li.style.setProperty('--tilt', `${tilt.toFixed(2)}deg`);
-  li.style.setProperty('--rx', r().toFixed(3));
-  li.style.setProperty('--ry', r().toFixed(3));
   li.style.setProperty('--pin-x', `${(30 + r() * 40).toFixed(1)}%`);
   li.style.setProperty('--pin', `var(--c-${featured ? 'lemon' : PINS[Math.floor(r() * PINS.length)]})`);
   li.style.setProperty('--tape-tilt', `${((r() * 2 - 1) * 6).toFixed(1)}deg`);
   li.dataset.serial = String(Math.floor(r() * 900000) + 100000);
+}
+
+export type Box = { id: string; w: number; h: number };
+export type Spot = { x: number; y: number };
+
+/**
+ * Spots on the cork for boxes in order (px, top-left corners), never overlapping and always inside `width`. Each box
+ * takes the highest free spot it can find, but among spots about as high (within `jitter`) it picks one at random,
+ * leaning away from the note placed just before, so the first row fills left, right and middle in no order, gaps
+ * under short notes get filled, and the board stays short. Seeded by the ids: the same notes land in the same spots on every visit, and adding notes at the end never
+ * moves the ones already placed.
+ */
+export function pack(boxes: Box[], width: number, gap: { x: number; y: number; jitter: number; wander: number }): { spots: Spot[]; height: number } {
+  const taken: (Spot & { w: number; h: number })[] = [];
+  const free = (x: number, y: number, w: number, h: number) =>
+    taken.every((t) => x + w + gap.x <= t.x + 0.01 || t.x + t.w + gap.x <= x + 0.01 || y + h + gap.y <= t.y + 0.01 || t.y + t.h + gap.y <= y + 0.01);
+  const spots = boxes.map(({ id, w: wide, h: tall }) => {
+    const r = scatter(`${id}:spot`);
+    const w = Math.min(wide, width);
+    const h = tall + r() * gap.y * 0.6; // a little drop of its own, so neighbours never line up like a grid
+    const room = width - w;
+    // the edges, beside each note and (`wander`) a few random spots: a narrow cork takes none, they would leave gaps
+    // too thin for another note
+    const xs = [0, room, ...Array.from({ length: gap.wander }, () => r() * room)];
+    for (const t of taken) xs.push(t.x + t.w + gap.x, t.x - gap.x - w);
+    const ys = [0, ...taken.map((t) => t.y + t.h + gap.y)].sort((a, b) => a - b);
+    const last = taken.at(-1);
+    let best = { x: 0, y: 0, score: Infinity };
+    for (const x of xs) {
+      if (x < -0.01 || x > room + 0.01) continue;
+      const y = ys.find((y) => free(x, y, w, h))!; // the lowest one is always free
+      const away = last ? Math.abs(x + w / 2 - (last.x + last.w / 2)) / width : 0;
+      const score = y + gap.jitter * (r() - away);
+      if (score < best.score) best = { x: Math.min(Math.max(x, 0), room), y, score };
+    }
+    taken.push({ x: best.x, y: best.y, w, h });
+    return { x: best.x, y: best.y + h - tall };
+  });
+  return { spots, height: Math.max(0, ...spots.map((s, i) => s.y + boxes[i]!.h)) };
 }
 
 /** One note on the cork. `interactive` adds the reaction buttons and the report menu (the wall, not the preview). */
@@ -146,7 +183,7 @@ export function showCounts(note: Element, counts: Partial<Record<Emoji, number>>
     const key = b.dataset.react as Emoji;
     const n = String(counts[key] ?? 0);
     b.querySelector('.count')!.textContent = short(counts[key] ?? 0);
-    b.dataset.n = n; // the exact count: the shown one may be shortened (1.2K)
+    b.dataset.n = n; // the exact count: the shown one may be shortened (1K)
     b.setAttribute('aria-pressed', String(mine === key));
     b.setAttribute('aria-label', fill(s.react!, { name: s[`r.${key}`]!, n }));
   }
