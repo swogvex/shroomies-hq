@@ -121,6 +121,7 @@ if (root) {
       if (page.featured) {
         featured.append(withReadAll(noteEl(page.featured, s, lang, { featured: true, interactive: true }), page.featured, true));
         featured.hidden = false;
+        document.dispatchEvent(new CustomEvent('shq:unlock', { detail: 'wall-week-note' })); // Nail salon rave
       }
       const fresh = page.notes.map((n) => withReadAll(noteEl(n, s, lang, { interactive: true }), n));
       fresh.forEach((li, i) => li.style.setProperty('--i', String(i)));
@@ -313,6 +314,7 @@ if (root) {
       const body = (await res.json().catch(() => ({}))) as { deleteCode?: string; reason?: string; kinds?: ContactKind[] };
       if (res.status === 201 && body.deleteCode) {
         writeJSON('wall-sent', { day: localDateKey(), n: sentToday() + 1 });
+        document.dispatchEvent(new CustomEvent('shq:unlock', { detail: 'first-wall-note' })); // Gratitude
         try {
           sessionStorage.removeItem(DRAFT);
         } catch {}

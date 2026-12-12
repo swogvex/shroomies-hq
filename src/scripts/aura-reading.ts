@@ -145,6 +145,7 @@ if (root) {
     $('[data-copy-status]').textContent = '';
     $('[data-announce]').textContent = solo ? fill('announceSolo', { song: song.title }) : fill('announce', { era: era.name, song: song.title });
     lcd(`B1 · ${lcdText(song.title) || 'YOUR AURA'}`);
+    if (readJSON<Saved | null>('aura', null)) document.dispatchEvent(new CustomEvent('shq:unlock', { detail: 'aura-twice' })); // a second reading: the Renewal sticker
     writeJSON('aura', { era: last.era, song: song.title, date: new Date().toISOString().slice(0, 10) } satisfies Saved);
     // the song's own sticker goes on the print; the reveal waits until it is decoded, so the old one never flashes
     const sticker = $<HTMLImageElement>('[data-song-sticker]');
