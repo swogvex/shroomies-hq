@@ -83,6 +83,7 @@
   /* ---- post-it: the sticky band a little deeper, the bottom corner starting to curl ---- */
   .wall-note[data-style='postit'] {
     --w: 11;
+    min-height: calc(10 * var(--u)); /* a post-it is square */
     --paper-bg:
       linear-gradient(color-mix(in srgb, var(--c-ink) 6%, transparent), transparent calc(1.75 * var(--u))),
       linear-gradient(135deg, transparent 72%, color-mix(in srgb, var(--c-ink) 9%, transparent)),
@@ -91,8 +92,8 @@
 
   /* ---- ticket: cream stock, a red stub with ADMIT ONE and its number, a perforated line, two punched notches ---- */
   .wall-note[data-style='ticket'] {
-    --w: 14.5; /* long and low, like a real stub */
-    min-height: calc(8.75 * var(--u)); /* ADMIT ONE needs this much down the stub */
+    --w: 16.5; /* long and low, like a real stub */
+    min-height: calc(6.5 * var(--u)); /* ADMIT ONE needs this much down the stub */
     --stub: calc(1.5 * var(--u));
     --paper-bg:
       linear-gradient(90deg, var(--c-aura-text) 0 var(--stub), transparent 0),
@@ -110,18 +111,18 @@
     width: var(--stub);
     display: flex;
     flex-wrap: wrap; /* a short ticket has no room for the number: it wraps to a second line, clipped away */
-    justify-content: space-between;
+    justify-content: center; /* ADMIT ONE sits in the middle of the red band */
     align-content: flex-start;
     gap: calc(0.75 * var(--u)); /* ADMIT ONE and its number never touch */
     overflow: hidden;
-    padding: calc(0.875 * var(--u)) 0;
+    padding: calc(0.625 * var(--u)) 0;
     writing-mode: vertical-rl;
     rotate: 180deg;
     color: var(--c-flash);
     white-space: nowrap;
   }
   .wall-note .stub > * { display: grid; place-items: center; block-size: var(--stub); }
-  .wall-note .admit { font: 800 calc(0.625 * var(--u)) / 1 var(--font-display); font-stretch: 125%; letter-spacing: 0.16em; }
+  .wall-note .admit { font: 800 calc(0.5625 * var(--u)) / 1 var(--font-display); font-stretch: 125%; letter-spacing: 0.14em; padding-inline-start: 0.14em; /* balances the trailing letter-space */ }
   .wall-note .serial { font: 400 calc(0.6875 * var(--u)) / 1 var(--font-lcd); letter-spacing: 0.06em; opacity: 0.8; }
 
   /* ---- cut-out: a block from a magazine, pinking-shear edges, halftone print, bold type on the blue ---- */
@@ -143,6 +144,7 @@
   /* ---- CD-R: the rainbow sheen and fine grooves of a burned disc, the hub at the corner with the pin through it ---- */
   .wall-note[data-style='cdr'] {
     --w: 12;
+    min-height: calc(11 * var(--u)); /* near-square, like the disc it is */
     --radius-paper: var(--u);
     --hub: calc(1.625 * var(--u)) calc(1.625 * var(--u));
     --paper-bg:
@@ -155,6 +157,8 @@
   .wall-note[data-style='cdr']::after {
     content: 'CD-R · 80 MIN' / '';
     white-space: nowrap;
+    right: calc(0.75 * var(--u)); /* a narrow paper clips the label instead of letting it run off the edge */
+    overflow: hidden;
     position: absolute;
     top: calc(1.375 * var(--u));
     left: calc(2.875 * var(--u));
