@@ -112,7 +112,7 @@ const lcd = lcdText; // the LCD font is an ASCII subset
                                 <span class="front">
                                   <Cover image={r.image} title={r.title} alt="" widths={[112, 384]} sizes="(min-width: 64rem) 192px, 56px" class="cd-cover" />
                                   <span class="info">
-                                    <b>{r.title}</b>
+                                    <b class:list={{ long: r.title.length > 16, longer: r.title.length > 26 }}>{r.title}</b>
                                     <span class="meta">{meta(r)}</span>
                                   </span>
                                 </span>
@@ -459,6 +459,13 @@ const lcd = lcdText; // the LCD font is an ASCII subset
   .info { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .info b { font: 900 1rem / 1 var(--font-display); font-stretch: 125%; overflow-wrap: anywhere; }
   .meta { font-size: var(--fs-small); line-height: 1.25; }
+  /* the case keeps its size and its full cover: a long title steps down and stops at two lines, the date line stays on one */
+  @media (min-width: 64rem) {
+    .info b.long { font-size: 0.8125rem; }
+    .info b.longer { font-size: 0.6875rem; }
+    .cd a:is(:hover, :focus-visible) .info b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .cd a:is(:hover, :focus-visible) .meta { font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
 
   /* pulled out: the case slides up and turns, the cover swings round, the disc peeks out of the side */
   .cd a:is(:hover, :focus-visible) { z-index: 2; width: 12.5rem; translate: 0 -1.25rem; rotate: -2deg; }
