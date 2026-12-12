@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { watch } from './helpers';
-import AxeBuilder from '@axe-core/playwright';
+import { axe, watch } from './helpers';
 import releases from '../../src/data/discography.json' with { type: 'json' };
 import previews from '../../src/data/previews.json' with { type: 'json' };
 
@@ -19,7 +18,7 @@ for (const theme of ['original', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('shq:theme', t), theme);
     for (const path of ['/music/', '/es/music/halo/', '/music/mixtapes/the-college-years/']) {
       await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await axe(page).analyze();
       expect(violations, path).toEqual([]);
     }
   });
@@ -100,7 +99,7 @@ test('our player asks Apple for nothing until play, then plays the 30-second pre
   await expect.poll(() => apple.length).toBeGreaterThan(0);
   expect(apple[0]).toBe((previews as Record<string, Record<string, { audio: string }>>)[album.mbid]![second.n]!.audio);
   await expect(page.locator('[data-pl-failed]')).toBeVisible(); // the stubbed 404 says so, with the Apple link right there
-  expect((await new AxeBuilder({ page }).include('[data-player]').analyze()).violations).toEqual([]);
+  expect((await axe(page).include('[data-player]').analyze()).violations).toEqual([]);
 });
 
 test('the player gate loads Spotify only after the click and moves focus to it', async ({ page }) => {
@@ -141,7 +140,7 @@ test.describe('phone', () => {
     await page.getByRole('tab', { name: /Projects/ }).tap();
     await expect(page.locator('#era-projects')).toBeVisible();
     await expect.poll(() => page.locator('.cabinet-wrap').evaluate((e) => Math.abs(Math.round(e.getBoundingClientRect().top)))).toBe(0);
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const { violations } = await axe(page).analyze();
     expect(violations).toEqual([]);
   });
 

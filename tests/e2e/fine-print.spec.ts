@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { axe } from './helpers';
 import { finePrint } from '../../src/lib/sections';
 
 test.use({ viewport: { width: 1280, height: 800 } });
@@ -34,7 +34,7 @@ for (const theme of ['original', 'light', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('shq:theme', t), theme);
     for (const path of ['/legal/', '/es/privacy/', '/credits/']) {
       await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await axe(page).analyze();
       expect(violations, path).toEqual([]);
     }
   });

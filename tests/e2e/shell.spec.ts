@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { axe } from './helpers';
 
 for (const theme of ['original', 'light', 'dark'] as const) {
   test(`no axe violations in the ${theme} theme, EN and ES`, async ({ page }) => {
@@ -7,7 +7,7 @@ for (const theme of ['original', 'light', 'dark'] as const) {
     for (const path of ['/', '/es/']) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await axe(page).analyze();
       expect(violations, path).toEqual([]);
     }
   });
@@ -69,7 +69,7 @@ test('the kit page is not indexed, has no axe violations and no CSP errors', asy
   await page.goto('/dev/kit/', { waitUntil: 'networkidle' });
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page).analyze();
   expect(violations).toEqual([]);
   expect(errors).toEqual([]);
 });

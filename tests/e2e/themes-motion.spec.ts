@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { axe } from './helpers';
 
 const pages = ['/', '/es/', '/music/', '/es/music/halo/', '/music/mixtapes/when-the-drop-hits/', '/tracker/', '/es/tracker/', '/journal/', '/es/journal/meant-to-be/'];
 
@@ -8,7 +8,7 @@ for (const theme of ['light', 'dark']) {
     await page.addInitScript((t) => localStorage.setItem('shq:theme', t), theme);
     for (const path of pages) {
       await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await axe(page).analyze();
       expect(violations, path).toEqual([]);
     }
   });

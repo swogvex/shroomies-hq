@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe, watch } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -86,7 +85,7 @@ for (const theme of ['original', 'light', 'dark'] as const) {
     await page.addInitScript((t) => localStorage.setItem('shq:theme', t), theme);
     for (const path of ['/404.html', '/es/404/']) {
       await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await axe(page).analyze();
       expect(violations, path).toEqual([]);
     }
   });

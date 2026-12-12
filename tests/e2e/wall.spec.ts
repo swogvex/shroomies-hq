@@ -1,8 +1,7 @@
 // The wall's front end against a mocked API: every state of B2-States is reached here. The API itself is covered by
 // the unit tests and was exercised against the preview database (see the PR).
 import { test, expect, type Page, type Route } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
-import { watch } from './helpers';
+import { axe, watch } from './helpers';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const PAGE = {
@@ -49,7 +48,7 @@ test('board: note of the week first, every note escaped, a capsule sealed, load 
     await expect(page.locator('[data-notes] img')).toHaveCount(0);
     await expect(page.locator('[data-sealed] .msg')).toHaveCount(0);
     await expect(page.locator('[data-board]')).toHaveAttribute('aria-busy', 'false');
-    const { violations } = await new AxeBuilder({ page }).analyze();
+    const { violations } = await axe(page).analyze();
     expect(violations, path).toEqual([]);
   }
   await page.getByRole('button', { name: 'Cargar más notas' }).click();
@@ -165,7 +164,7 @@ test('delete page: a code that cannot exist is caught; a valid one gets the same
   await page.getByRole('button', { name: 'Delete the note' }).click();
   await expect(page.getByText('If the code was right, the note is gone for good.')).toBeVisible();
   expect(sent.delete![0]).toEqual({ code: 'shrm-7q4km-2pxab' });
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await axe(page).analyze();
   expect(violations).toEqual([]);
 });
 
@@ -220,7 +219,7 @@ test('a long note shows its first lines and opens whole in a dialog that closes 
   await notes.first().getByRole('button', { name: 'Read it all' }).click();
   const viewer = page.getByRole('dialog', { name: 'Read it all' });
   await expect(viewer.locator('.msg')).toHaveText(long);
-  const { violations } = await new AxeBuilder({ page }).include('[data-viewer]').analyze();
+  const { violations } = await axe(page).include('[data-viewer]').analyze();
   expect(violations).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
