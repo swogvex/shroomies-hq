@@ -118,7 +118,7 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
                 STYLES.map((s, i) => (
                   <label class="style-card">
                     <input type="radio" name="style" value={s} checked={i === 0} />
-                    <span class="swatch" data-style={s} aria-hidden="true" />
+                    <span class="wall-note swatch" data-style={s} aria-hidden="true" />
                     <span>{t(locale, `wall.s.${s}` as Key)}</span>
                   </label>
                 ))
@@ -253,17 +253,18 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
   .style-card input { position: absolute; opacity: 0; pointer-events: none; }
   .style-card:has(:checked) { border-color: var(--line); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-weight: 700; }
   .style-card:has(:focus-visible) { box-shadow: 4px 4px 0 var(--accent); }
-  .swatch { width: 100%; height: 2.5rem; border: 1.5px solid var(--c-ink); box-shadow: 2px 3px 0 color-mix(in srgb, var(--c-ink) 25%, transparent); }
-  .swatch[data-style='postit'] { background: var(--c-lemon); }
-  /* cream stock, the perforated line and its two punched notches, like the note itself */
-  .swatch[data-style='ticket'] {
-    background: repeating-linear-gradient(transparent 0 3px, color-mix(in srgb, var(--c-ink) 45%, transparent) 3px 6px) 0.875rem 0 / 1.5px 100% no-repeat, color-mix(in srgb, var(--c-lemon) 14%, var(--c-flash));
-    mask: radial-gradient(circle at 0.9rem 0, #0000 0.3rem, #000 calc(0.3rem + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at 0.9rem 100%, #0000 0.3rem, #000 calc(0.3rem + 0.5px)) bottom / 100% 51% no-repeat;
+  /* each swatch is the note's own paper, small (wall-notes.css draws it: stub, notches, pinking, holes, peeled corner);
+     the ink outline is four hard drop shadows, so it follows every cut and curve of the paper */
+  .swatch {
+    --note-u: 0.6rem;
+    width: 100%;
+    height: 2.5rem;
+    min-height: 0;
+    padding: 0;
+    rotate: none;
+    filter: drop-shadow(1.5px 0 0 var(--c-ink)) drop-shadow(-1.5px 0 0 var(--c-ink)) drop-shadow(0 1.5px 0 var(--c-ink)) drop-shadow(0 -1.5px 0 var(--c-ink)) drop-shadow(2px 3px 0 color-mix(in srgb, var(--c-ink) 25%, transparent));
   }
-  .swatch[data-style='cutout'] { background: var(--c-strobe); }
-  .swatch[data-style='cdr'] { border-radius: 0.75rem; background: conic-gradient(from 200deg at 70% 30%, color-mix(in srgb, var(--c-plush) 45%, var(--c-flash)), color-mix(in srgb, var(--c-lemon) 55%, var(--c-flash)), color-mix(in srgb, var(--c-lcd-1) 45%, var(--c-flash)), color-mix(in srgb, var(--c-strobe) 25%, var(--c-flash)), color-mix(in srgb, var(--c-plush) 45%, var(--c-flash))); }
-  .swatch[data-style='tape'] { background: var(--c-flash); border-style: dashed; }
-  .swatch[data-style='sticker'] { background: var(--c-plush); border: 4px solid var(--c-flash); border-radius: 0.75rem; box-shadow: 0 0 0 1.5px var(--c-ink); }
+  .swatch[data-style='cdr']::after { content: none; } /* its label would be unreadable this small */
 
   .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .problem { padding: 0.75rem 0.875rem; border: var(--border) solid var(--c-aura-text); background: color-mix(in srgb, var(--c-aura) 10%, var(--surface)); font-size: 0.9375rem; }
