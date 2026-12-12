@@ -3,11 +3,12 @@ import { localDateKey } from '../lib/dates';
 import { readJSON, writeJSON } from '../lib/storage';
 import { recordVisit, visitRules, type Owned } from '../lib/stickers';
 
-type Sticker = { id: string; name: string; svg: string; unlock: string };
+type Sticker = { id: string; name: string; svg: string; unlock: string; rarity: 'common' | 'rare' | 'secret' };
+const HOLD = { common: 2700, rare: 3700, secret: 5000 }; // how long each tier stays on screen before it flies off
 const data = document.querySelector('[data-sticker-data]');
 
 if (data) {
-  const { album, lcd, say } = JSON.parse(data.textContent!) as { album: Sticker[]; lcd: string; say: string };
+  const { album, lcd, say, rarity } = JSON.parse(data.textContent!) as { album: Sticker[]; lcd: string; say: string; rarity: Record<string, string> };
   const root = document.documentElement;
   const pop = document.querySelector<HTMLElement>('[data-sticker-pop]')!;
   const sayEl = document.querySelector<HTMLElement>('[data-sticker-say]')!;
@@ -47,26 +48,34 @@ if (data) {
     pop.querySelector('[data-sticker-lcd]')!.textContent = text;
     sayEl.textContent = fill(say, { name: s.name, n, total: album.length });
     flashLcd(text);
-    pop.hidden = false;
+    pop.querySelector('[data-sticker-rarity]')!.textContent = rarity[s.rarity]!;
+    pop.dataset.rarity = s.rarity;
+    pop.style.setProperty('--n', String(text.length)); // the LCD types this many letters (CSSOM, allowed by the CSP)
     const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches || 'calm' in root.dataset;
-    const to = target()?.getBoundingClientRect();
-    const from = pop.getBoundingClientRect();
-    const dx = to ? to.left + to.width / 2 - (from.left + from.width / 2) : 0;
-    const dy = to ? to.top + to.height / 2 - (from.top + from.height / 2) : 0;
-    const frames: Keyframe[] = quiet
-      ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }]
-      : [
-          { transform: 'scale(0.3) rotate(-24deg)', opacity: 0 },
-          { transform: 'scale(1.06) rotate(-5deg)', opacity: 1, offset: 0.2, easing: 'ease-out' }, // peels on (0.6 s)
-          { transform: 'scale(1) rotate(-3deg)', opacity: 1, offset: 0.7, easing: 'cubic-bezier(.5,0,.75,0)' },
-          { transform: `translate(${dx}px, ${dy}px) scale(0.12) rotate(12deg)`, opacity: 0.4 },
-        ];
-    pop.animate(frames, { duration: quiet ? 2400 : 3000, fill: 'forwards' }).finished.then(() => {
-      pop.hidden = true;
-      dot();
-      document.dispatchEvent(new CustomEvent('shq:found', { detail: s.id }));
-      setTimeout(next, 250);
-    });
+    pop.classList.remove('play', 'quiet');
+    pop.hidden = false;
+    void pop.offsetWidth; // restart the CSS timeline for a second find in a row
+    pop.classList.add(quiet ? 'quiet' : 'play');
+    const stage = pop.querySelector<HTMLElement>('[data-sticker-stage]')!;
+    const dim = pop.querySelector<HTMLElement>('.sp-dim')!;
+    setTimeout(() => {
+      const to = target()?.getBoundingClientRect();
+      const from = stage.getBoundingClientRect();
+      const dx = to ? to.left + to.width / 2 - (from.left + from.width / 2) : 0;
+      const dy = to ? to.top + to.height / 2 - (from.top + from.height / 2) : 0;
+      const out = { duration: quiet ? 300 : 650, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' as const };
+      dim.animate([{ opacity: 1 }, { opacity: 0 }], out);
+      // into the backpack: shrink and fly to the key (or just fade when motion is off)
+      const fly = quiet ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(0.1) rotate(14deg)`, opacity: 0.3 }];
+      stage.animate(fly, out).finished.then(() => {
+        pop.hidden = true;
+        pop.classList.remove('play', 'quiet');
+        for (const a of [...stage.getAnimations(), ...dim.getAnimations()]) a.cancel();
+        dot();
+        document.dispatchEvent(new CustomEvent('shq:found', { detail: s.id }));
+        setTimeout(next, 250);
+      });
+    }, quiet ? 2000 : HOLD[s.rarity]);
   };
 
   const unlock = (rule: string) => {
