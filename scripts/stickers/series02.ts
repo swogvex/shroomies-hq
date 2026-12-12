@@ -1,4 +1,4 @@
-// Series 02 stickers (the sticker album, M7): 12 for launch plus two reserves (R1, R2) the owner may swap in. Same kit
+// Series 02 stickers (the sticker album, M7): 12 for launch plus two reserves (R1, R2) the owner swapped out. Same kit
 // and rules as series 01: ink outline, flat colour with a darker shade and a white highlight per part, light from the
 // top left, the die-cut border and laminate from frame(). Each one is tied to a real moment (05-art-direction.md).
 import { c, p, circ, ell, rect, line, fill, hi, dot, spark, g, heartD, INK } from './kit.ts';
@@ -33,8 +33,8 @@ const seed = (x: number, y: number, angle: number, s = 1, stalk: string = INK) =
 
 export const stickers: { n: string; slug: string; title: string; defs?: string; art: string }[] = [
   {
-    // debut single "Bubble", August 2018: one perfect bubble off the wand, a window in its skin, a date tag
-    n: '13', slug: 'day-one', title: 'Day one',
+    // reserve R1 (owner swapped it out for Real gold): debut single "Bubble", August 2018: one perfect bubble off the wand, a window in its skin, a date tag
+    n: 'R1', slug: 'day-one', title: 'Day one',
     defs: `<radialGradient id="iri" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".45" stop-color="#dff6ff"/><stop offset=".7" stop-color="#ffd6ef"/><stop offset=".88" stop-color="#c9f2e0"/><stop offset="1" stop-color="#b9b4ff"/></radialGradient>`,
     art: [
       // the bottle of bubble mix, the wand pulled out of it: a ridged loop with a film of soap still in it
@@ -66,8 +66,8 @@ export const stickers: { n: string; slug: string; title: string; defs?: string; 
     ].join(''),
   },
   {
-    // Overdramatic (2020), produced in her bedroom: a stage whose curtains are a striped duvet, one spotlight, one mic
-    n: '14', slug: 'bedsheet-stage', title: 'Bedsheet stage',
+    // reserve R2 (owner swapped it out for Gym rave): Overdramatic (2020), produced in her bedroom: a stage whose curtains are a striped duvet, one spotlight, one mic
+    n: 'R2', slug: 'bedsheet-stage', title: 'Bedsheet stage',
     defs: `<pattern id="sheet" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f6f4ee"/><rect width="5" height="12" fill="#8fa2ff"/></pattern><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff36b" stop-opacity=".85"/><stop offset="1" stop-color="#fff36b" stop-opacity=".15"/></linearGradient>`,
     art: [
       rect(24, 30, 152, 128, 2, c.navy),
@@ -368,8 +368,8 @@ export const stickers: { n: string; slug: string; title: string; defs?: string; 
     ].join(''),
   },
   {
-    // reserve R1: her mother's saying, "real gold always shines": a gold nugget throwing light, on a red ribbon
-    n: 'R1', slug: 'real-gold', title: 'Real gold',
+    // her mother's saying, "real gold always shines": a gold nugget throwing light, on a red ribbon
+    n: '13', slug: 'real-gold', title: 'Real gold',
     art: [
       // light from the nugget
       ...[-60, -30, 0, 30, 60].map((a) => line(`M${(100 + Math.sin((a * Math.PI) / 180) * 74).toFixed(1)} ${(92 - Math.cos((a * Math.PI) / 180) * 74).toFixed(1)} L${(100 + Math.sin((a * Math.PI) / 180) * 90).toFixed(1)} ${(92 - Math.cos((a * Math.PI) / 180) * 90).toFixed(1)}`, 4, c.gold)),
@@ -390,8 +390,8 @@ export const stickers: { n: string; slug: string; title: string; defs?: string; 
     ].join(''),
   },
   {
-    // reserve R2: Bassfluff's raves in gyms: a dumbbell with two glow sticks crossed behind it
-    n: 'R2', slug: 'gym-rave', title: 'Gym rave',
+    // Bassfluff's raves in gyms: a dumbbell with two glow sticks crossed behind it
+    n: '14', slug: 'gym-rave', title: 'Gym rave',
     defs: `<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>`,
     art: [
       // glow sticks, their light first
