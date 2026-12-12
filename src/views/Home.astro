@@ -4,12 +4,13 @@
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PlayerGate from '../components/PlayerGate.astro';
+import Player from '../components/Player.astro';
 import Cassette from '../components/Cassette.astro';
 import AuraTeaser from '../components/AuraTeaser.astro';
 import { localePath, t, type Locale } from '../i18n';
 import { lcdText } from '../lib/lcd';
 import { anniversaries, formatDate } from '../lib/dates';
-import { allShows, discography, journal, listenFor, mixtapes, songsOfDays, surprisePool, titleFit } from '../lib/music';
+import { allShows, discography, journal, listenFor, mixtapes, songsOfDays, songTrack, surprisePool, titleFit } from '../lib/music';
 import { lastRelease, monthlyCounts, nextShow } from '../lib/portal';
 import { seededShuffle } from '../lib/song-of-day';
 import { countsAsRelease } from '../lib/discography';
@@ -34,7 +35,7 @@ const peak = Math.max(2, ...counts.map((c) => c.count)); // one release a month 
 const lcd = lcdText; // the LCD font is an ASCII subset
 const dayLabel = (d: string) => lcd(formatDate(d, locale, { weekday: 'short', day: 'numeric', month: 'short' }).replace(/[.,]/g, ''));
 const fits = ['fit-s', 'fit-m', 'fit-l', 'fit-xl'] as const;
-const perDay = days.map((day) => {
+const perDay = await Promise.all(days.map(async (day) => {
   const song = songs[day]!;
   const release = releases.find((r) => r.slug === song.release)!;
   const last = lastRelease(own, day);
@@ -42,8 +43,8 @@ const perDay = days.map((day) => {
   const tonight = shows.find((s) => s.date === day);
   // tonight already has its own banner: the band names the show after it
   const show = nextShow(tonight ? shows.filter((s) => s.date > day) : shows, day);
-  return { day, song, release, listen: listenFor(releases, song), last, anniversary, show, tonight };
-});
+  return { day, song, release, listen: listenFor(releases, song), track: await songTrack(releases, song), last, anniversary, show, tonight };
+}));
 const hidden = (day: string) => day !== buildDay;
 ---
 
@@ -79,7 +80,7 @@ const hidden = (day: string) => day !== buildDay;
       <article class="song" id="today" tabindex="-1" aria-labelledby="song-title" data-days>
         <span class="tape" aria-hidden="true"></span>
         {
-          perDay.map(({ day, song, release, listen }) => (
+          perDay.map(({ day, song, release, listen, track }) => (
             <div class="song-day" data-day={day} hidden={hidden(day)}>
               <p class="song-head">
                 <span class="lcd lcd-play">{lcd(t(locale, 'home.songChip'))} · {dayLabel(day)}</span>
@@ -91,11 +92,19 @@ const hidden = (day: string) => day !== buildDay;
                   {t(locale, 'mixtape.from', { release: release.title, year: release.date.slice(0, 4) })}
                 </a>
               </p>
-              <PlayerGate locale={locale} title={song.title} links={listen} artistSpotify={site.official.spotify.url} inline>
-                <button slot="beside" type="button" class="btn btn-secondary" hidden data-surprise data-pool={JSON.stringify(pool)} data-base={localePath('/music/', locale)}>
-                  <span aria-hidden="true">⚄</span> {t(locale, 'music.surprise')}
-                </button>
-              </PlayerGate>
+              {track ? (
+                <Player locale={locale} tracks={[track]} links={listen} inline>
+                  <button slot="beside" type="button" class="btn btn-secondary" hidden data-surprise data-pool={JSON.stringify(pool)} data-base={localePath('/music/', locale)}>
+                    <span aria-hidden="true">⚄</span> {t(locale, 'music.surprise')}
+                  </button>
+                </Player>
+              ) : (
+                <PlayerGate locale={locale} title={song.title} links={listen} artistSpotify={site.official.spotify.url} inline>
+                  <button slot="beside" type="button" class="btn btn-secondary" hidden data-surprise data-pool={JSON.stringify(pool)} data-base={localePath('/music/', locale)}>
+                    <span aria-hidden="true">⚄</span> {t(locale, 'music.surprise')}
+                  </button>
+                </PlayerGate>
+              )}
             </div>
           ))
         }

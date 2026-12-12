@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { watch } from './helpers';
 import AxeBuilder from '@axe-core/playwright';
 import releases from '../../src/data/discography.json' with { type: 'json' };
+import previews from '../../src/data/previews.json' with { type: 'json' };
 
 
 test('every shelf link opens a release page, in EN and ES', async ({ page, request }) => {
@@ -85,9 +86,27 @@ test('release pages make no third-party request before a click', async ({ page, 
   expect(errors).toEqual([]);
 });
 
+test('our player asks Apple for nothing until play, then plays the 30-second preview of the chosen track', async ({ page }) => {
+  const album = releases.find((r) => r.tracks.length > 2 && Object.keys((previews as Record<string, object>)[r.mbid] ?? {}).length > 2)!;
+  const apple: string[] = [];
+  await page.route('https://audio-ssl.itunes.apple.com/**', (route) => route.fulfill({ status: 404 })); // no real audio in tests
+  page.on('request', (r) => r.url().startsWith('https://audio-ssl.itunes.apple.com') && apple.push(r.url()));
+  await page.goto(`/music/${album.slug}/`, { waitUntil: 'networkidle' });
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(apple).toEqual([]);
+  const second = album.tracks[1]!;
+  await page.locator(`[data-play-n="${second.n}"]`).click();
+  await expect(page.locator('[data-pl-title]')).toHaveText(second.title);
+  await expect.poll(() => apple.length).toBeGreaterThan(0);
+  expect(apple[0]).toBe((previews as Record<string, Record<string, { audio: string }>>)[album.mbid]![second.n]!.audio);
+  await expect(page.locator('[data-pl-failed]')).toBeVisible(); // the stubbed 404 says so, with the Apple link right there
+  expect((await new AxeBuilder({ page }).include('[data-player]').analyze()).violations).toEqual([]);
+});
+
 test('the player gate loads Spotify only after the click and moves focus to it', async ({ page }) => {
-  const withSpotify = releases.find((r) => (r as { links?: { spotify?: string } }).links?.spotify);
-  test.skip(!withSpotify, 'no release has a Spotify link in the snapshot yet');
+  // releases Apple has no preview of keep the Spotify gate
+  const withSpotify = releases.find((r) => (r as { links?: { spotify?: string } }).links?.spotify && !(previews as Record<string, object>)[r.mbid]);
+  test.skip(!withSpotify, 'every release with a Spotify link has Apple previews');
   await page.route('https://open.spotify.com/**', (route) => route.fulfill({ body: '<title>stub</title>', contentType: 'text/html' }));
   const spotify: string[] = [];
   page.on('request', (r) => r.url().startsWith('https://open.spotify.com') && spotify.push(r.url()));
