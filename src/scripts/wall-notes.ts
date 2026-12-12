@@ -6,7 +6,7 @@ export const REACTIONS = [
   ['shroom', '🍄'],
   ['cd', '💿'],
   ['bolt', '⚡'],
-  ['heart', '🫶'],
+  ['heart', '❤️'],
 ] as const;
 export type Emoji = (typeof REACTIONS)[number][0];
 
