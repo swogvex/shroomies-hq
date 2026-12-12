@@ -1,0 +1,217 @@
+---
+// The sticker album (14-spec-return-loop, B2-Extras). Built locked; the browser fills in what this visitor found.
+// Nothing leaves the browser: the backup code is the only way to carry the album elsewhere.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { t, type Locale } from '../i18n';
+import { published } from '../lib/music';
+
+const locale = (Astro.currentLocale ?? 'en') as Locale;
+const stickers = (await getCollection('stickers', published)).sort((a, b) => a.data.n - b.data.n);
+const series = [...new Set(stickers.map((s) => s.data.series))];
+const eras = (await getCollection('eras')).map((e) => e.id);
+const strings = Object.fromEntries(
+  (['found', 'copied', 'copyFailed', 'restored', 'badCode', 'storage', 'streak', 'count'] as const).map((k) => [k, t(locale, `stickers.${k}`)]),
+);
+const data = JSON.stringify({ eras, strings, locale }).replace(/</g, '\\u003c');
+---
+
+<Base title={t(locale, 'stickers.title')} description={t(locale, 'stickers.description', { total: String(stickers.length) })} lcd="STICKER ALBUM">
+  <div class="album" data-album>
+    <script type="application/json" data-album-data set:html={data} />
+    <header class="head">
+      <p class="kicker">{t(locale, 'stickers.kicker')}</p>
+      <h1 class="page-title">{t(locale, 'stickers.heading')}</h1>
+      <p class="intro">{t(locale, 'stickers.intro', { total: String(stickers.length) })}</p>
+      <p class="score js-only"><span class="lcd" data-score>0 / {stickers.length}</span></p>
+      <p class="nojs">{t(locale, 'stickers.nojs')}</p>
+      <p class="warn" hidden data-storage></p>
+    </header>
+
+    <aside class="hint flyer" hidden data-hint-box>
+      <span class="tape" aria-hidden="true"></span>
+      <p class="hint-title">{t(locale, 'stickers.hintTitle')}</p>
+      <p class="hint-text" data-hint-text></p>
+    </aside>
+
+    {
+      series.map((s) => (
+        <section class="series" aria-labelledby={`series-${s}`}>
+          <h2 id={`series-${s}`} class="series-title">
+            {t(locale, 'stickers.series', { n: s })}
+          </h2>
+          <ul class="grid">
+            {stickers
+              .filter((x) => x.data.series === s)
+              .map((x) => (
+                <li class="slot" data-slot-id={x.id} data-hint={x.data.hint[locale]}>
+                  <span class="num lcd" aria-hidden="true">{String(x.data.n).padStart(2, '0')}</span>
+                  <img class="art" src={`/stickers/locked/${x.id}.svg`} data-found-src={x.data.svg} alt="" width="160" height="160" loading="lazy" decoding="async" />
+                  <span class="new" hidden data-new>{t(locale, 'stickers.new')}</span>
+                  <p class="name">
+                    <span class="q" data-q aria-hidden="true">?</span>
+                    <span class="visually-hidden" data-q>{t(locale, 'stickers.locked')}</span>
+                    <span hidden data-name lang="en">{x.data.name}</span>
+                  </p>
+                  <p class="sub" hidden data-sub>{x.data.subtitle[locale]}</p>
+                  <p class="meta">
+                    <span class={`rarity r-${x.data.rarity}`}>{t(locale, `stickers.rarity.${x.data.rarity}`)}</span>
+                    <span hidden data-when></span>
+                  </p>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <section class="backup js-only" aria-labelledby="backup-title">
+      <h2 id="backup-title" class="series-title">{t(locale, 'stickers.backupTitle')}</h2>
+      <p>{t(locale, 'stickers.backupText')}</p>
+      <div class="row">
+        <button type="button" class="btn btn-primary" data-copy>{t(locale, 'stickers.copy')}</button>
+      </div>
+      <label class="field">
+        <span>{t(locale, 'stickers.restoreLabel')}</span>
+        <textarea rows="3" spellcheck="false" autocomplete="off" data-code></textarea>
+      </label>
+      <div class="row">
+        <button type="button" class="btn btn-secondary" data-restore>{t(locale, 'stickers.restore')}</button>
+      </div>
+      <p class="say" role="status" data-backup-say></p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { localDateKey } from '../lib/dates';
+  import { read, readJSON, write, writeJSON } from '../lib/storage';
+  import { decodeBackup, encodeBackup, hintFor, merge, type Owned, type Progress } from '../lib/stickers';
+
+  const root = document.querySelector<HTMLElement>('[data-album]')!;
+  const { eras, strings: s, locale } = JSON.parse(root.querySelector('[data-album-data]')!.textContent!) as {
+    eras: string[];
+    strings: Record<string, string>;
+    locale: string;
+  };
+  const engine = JSON.parse(document.querySelector('[data-sticker-data]')!.textContent!) as { album: { id: string; unlock: string }[] };
+  const slots = [...root.querySelectorAll<HTMLElement>('[data-slot-id]')];
+  const known = new Set(slots.map((li) => li.dataset.slotId!));
+  const fill = (str: string, v: Record<string, string | number>) => str.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+  const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+  const progress = (): Progress => ({
+    stickers: readJSON<Owned>('stickers', {}),
+    visits: readJSON<string[]>('visits', []),
+    era: read('era'),
+    opened: readJSON<string[]>('stickers-seen', []),
+  });
+
+  let shownNew = new Set<string>(); // NEW tabs stay up for this view, even though opening the album counts as seeing them
+  const render = () => {
+    const p = progress();
+    const seen = new Set(p.opened);
+    for (const li of slots) {
+      const id = li.dataset.slotId!;
+      const when = p.stickers[id];
+      const img = li.querySelector<HTMLImageElement>('img')!;
+      li.toggleAttribute('data-found', !!when);
+      if (when) {
+        img.src = img.dataset.foundSrc!;
+        img.alt = li.querySelector('[data-name]')!.textContent!;
+        if (!seen.has(id)) shownNew.add(id);
+      }
+      for (const q of li.querySelectorAll<HTMLElement>('[data-q]')) q.hidden = !!when;
+      for (const el of li.querySelectorAll<HTMLElement>('[data-name], [data-sub], [data-when]')) el.hidden = !when;
+      if (when) li.querySelector('[data-when]')!.textContent = fill(s.found!, { date: day(when) });
+      li.querySelector<HTMLElement>('[data-new]')!.hidden = !shownNew.has(id);
+    }
+    const n = Object.keys(p.stickers).filter((id) => known.has(id)).length;
+    root.querySelector('[data-score]')!.textContent = `${fill(s.count!, { n, total: slots.length })} · ${fill(s.streak!, { n: Math.min(p.visits.length, 30) })}`;
+    const hint = hintFor(engine.album, p);
+    const box = root.querySelector<HTMLElement>('[data-hint-box]')!;
+    box.hidden = !hint;
+    if (hint) root.querySelector('[data-hint-text]')!.textContent = slots.find((li) => li.dataset.slotId === hint.id)!.dataset.hint!;
+    // opening the album clears the remote's dot
+    writeJSON('stickers-seen', [...new Set([...p.opened, ...Object.keys(p.stickers)])]);
+    const dot = document.querySelector<HTMLElement>('[data-stickers-new]');
+    if (dot) dot.hidden = true;
+  };
+
+  render();
+  document.addEventListener('shq:found', render);
+  if (!writeJSON('visits', readJSON<string[]>('visits', [localDateKey()]))) {
+    const warn = root.querySelector<HTMLElement>('[data-storage]')!;
+    warn.textContent = s.storage!;
+    warn.hidden = false;
+  }
+
+  const say = root.querySelector<HTMLElement>('[data-backup-say]')!;
+  const box = root.querySelector<HTMLTextAreaElement>('[data-code]')!;
+  root.querySelector('[data-copy]')!.addEventListener('click', async () => {
+    const code = encodeBackup(progress());
+    box.value = code; // on screen too, so it can be copied by hand if the clipboard says no
+    try {
+      await navigator.clipboard.writeText(code);
+      say.textContent = s.copied!;
+    } catch {
+      box.select();
+      say.textContent = s.copyFailed!;
+    }
+  });
+  root.querySelector('[data-restore]')!.addEventListener('click', () => {
+    const theirs = decodeBackup(box.value, known, new Set(eras));
+    if (!theirs) return void (say.textContent = s.badCode!);
+    const all = merge(progress(), theirs);
+    writeJSON('stickers', all.stickers);
+    writeJSON('visits', all.visits);
+    writeJSON('stickers-seen', all.opened);
+    if (all.era) write('era', all.era);
+    shownNew = new Set();
+    render();
+    say.textContent = fill(s.restored!, { n: Object.keys(all.stickers).length, total: slots.length });
+  });
+</script>
+
+<style>
+  .album { width: var(--column); margin-inline: auto; display: grid; gap: 2.25rem; padding-block: 0.5rem 2rem; }
+  .head { display: grid; gap: 0.75rem; max-width: 46rem; }
+  .intro { font-size: 1.125rem; }
+  .score .lcd { font-size: 1.5rem; }
+  :global(html[data-js]) .nojs, :global(html:not([data-js])) .js-only { display: none; }
+  .warn { font-weight: 700; color: var(--c-aura-text); }
+
+  .hint { max-width: 30rem; --tilt: -1.25deg; }
+  .hint-title { font: 800 0.875rem var(--font-display); font-stretch: 125%; letter-spacing: 0.1em; text-transform: uppercase; }
+  .hint-text { margin-top: 0.375rem; font: 400 1.375rem / 1.3 'Permanent Marker', var(--font-body); }
+
+  .series { display: grid; gap: 1.25rem; }
+  .series-title { font: 900 1.5rem var(--font-display); font-stretch: 130%; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 1.75rem 1.25rem; padding: 0; list-style: none; }
+  .slot { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.375rem; padding: 1rem 0.75rem 0.875rem; text-align: center; background: var(--surface); border: var(--border) dashed color-mix(in srgb, var(--line) 45%, transparent); }
+  .slot[data-found] { border-style: solid; border-color: var(--line); box-shadow: var(--shadow-sm); }
+  .art { width: 100%; max-width: 9rem; height: auto; aspect-ratio: 1; opacity: 0.55; }
+  /* each sticker its own small tilt (no style attributes: the CSP allows none) */
+  .slot { --tilt: -2deg; }
+  .slot:nth-child(4n + 2) { --tilt: 1.5deg; }
+  .slot:nth-child(4n + 3) { --tilt: -0.75deg; }
+  .slot:nth-child(5n + 4) { --tilt: 2.5deg; }
+  .slot[data-found] .art { opacity: 1; rotate: var(--tilt); filter: drop-shadow(2px 4px 4px rgb(0 0 0 / 0.2)); }
+  .num { position: absolute; top: 0.5rem; left: 0.5rem; font-size: 0.9375rem; padding-block: 0; }
+  .new { position: absolute; top: -0.625rem; right: 0.75rem; padding: 0.125rem 0.5rem; background: var(--c-aura-text); color: var(--c-flash); border: var(--border) solid var(--c-ink); font: 800 0.75rem var(--font-display); font-stretch: 125%; letter-spacing: 0.08em; rotate: 4deg; }
+  .new[hidden] { display: none; }
+  .name { font: 800 1rem / 1.15 var(--font-display); font-stretch: 115%; }
+  .q { font: 900 1.375rem var(--font-display); color: var(--muted); }
+  .sub { font-size: var(--fs-small); }
+  .meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.5rem; font-size: 0.8125rem; color: var(--muted); }
+  .rarity { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .r-rare { color: var(--c-strobe); }
+  .r-secret { color: var(--c-aura-text); }
+  :global([data-theme='dark']) .r-rare { color: var(--c-peri, #9aa6ff); }
+
+  .backup { display: grid; gap: 0.875rem; max-width: 40rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .field { display: grid; gap: 0.375rem; font-weight: 700; }
+  .field textarea { padding: 0.625rem 0.75rem; font: 400 0.875rem / 1.4 var(--font-lcd), monospace; color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); resize: vertical; word-break: break-all; }
+  .say:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .slot[data-found] .art { rotate: none; } }
+</style>

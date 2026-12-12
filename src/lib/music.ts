@@ -142,14 +142,17 @@ export function listenFor(releases: readonly ShelfRelease[], song: { title: stri
 }
 
 /** One song in the site's own player: Apple's 30-second preview, its Apple Music page, a small cover. */
-export type PlayerTrack = { n: number; title: string; audio: string; apple: string; cover?: string };
+export type PlayerTrack = { n: number; title: string; audio: string; apple: string; cover?: string; unlock?: string[] };
+
+/** Sticker rules a song fires when it starts playing: any LOVER TOFU FRUIT song gives The meadow. */
+const playRules = (release: string) => (release.startsWith('lover-tofu-fruit') ? ['play-ltf'] : []);
 
 const thumb = async (image?: ImageMetadata) => image && (await getImage({ src: image, width: 128, height: 128, format: 'webp', quality: 70 })).src;
 
 /** Every track of a release that has a preview, for the release page's player. */
 export async function releaseTracks(r: ShelfRelease): Promise<PlayerTrack[]> {
   const cover = await thumb(r.image);
-  return r.tracks.flatMap((t) => (t.preview ? [{ n: t.n, title: t.title, ...t.preview, cover }] : []));
+  return r.tracks.flatMap((t) => (t.preview ? [{ n: t.n, title: t.title, ...t.preview, cover, unlock: playRules(r.slug) }] : []));
 }
 
 /** A song for the player: its own track's preview, or the same song on another release (its single), else null. */
@@ -159,7 +162,7 @@ export async function songTrack(releases: readonly ShelfRelease[], song: { title
   const mine = own?.tracks.find((t) => t.preview && (song.n ? t.n === song.n : songKey(t.title) === title));
   const other = mine ? undefined : releases.find((r) => r.type !== 'remix' && r.tracks.some((t) => t.preview && songKey(t.title) === title));
   const t = mine ?? other?.tracks.find((t) => t.preview && songKey(t.title) === title);
-  return t ? { n: t.n, title: song.title, ...t.preview!, cover: await thumb((mine ? own : other)!.image) } : null;
+  return t ? { n: t.n, title: song.title, ...t.preview!, cover: await thumb((mine ? own : other)!.image), unlock: playRules(song.release) } : null;
 }
 
 /** Size step (0 = biggest … 3) for a huge display title, so its longest word never breaks and long titles stay short. */

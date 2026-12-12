@@ -159,7 +159,7 @@ test('delete page: a code that cannot exist is caught; a valid one gets the same
   await page.goto('/wall/delete/');
   await page.getByLabel('Delete code').fill('hello');
   await page.getByRole('button', { name: 'Delete the note' }).click();
-  await expect(page.getByRole('status')).toContainText("doesn't look like a delete code");
+  await expect(page.locator('#d-msg')).toContainText("doesn't look like a delete code");
   expect(sent.delete).toHaveLength(0);
   await page.getByLabel('Delete code').fill('shrm-7q4km-2pxab');
   await page.getByRole('button', { name: 'Delete the note' }).click();

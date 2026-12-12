@@ -12,9 +12,11 @@ interface Props {
   artistSpotify?: string | null;
   /** Inside a card (home song of the day): no frame or title, "Listen on Spotify", the privacy note under the button. */
   inline?: boolean;
+  /** Sticker rule fired when the visitor loads the player (the song of the day). */
+  unlock?: string;
 }
 
-const { locale, title, links, artistSpotify, inline = false } = Astro.props;
+const { locale, title, links, artistSpotify, inline = false, unlock } = Astro.props;
 const spotify = links.spotify;
 const embed = spotify && spotifyEmbed(spotify);
 const others = (
@@ -26,7 +28,7 @@ const others = (
 ).filter(([key]) => links[key]);
 ---
 
-<div class:list={['gate', { inline }]} data-gate={embed} data-frame-title={t(locale, 'player.frame', { title })} data-tall={spotify?.includes('/album/') ? '' : undefined}>
+<div class:list={['gate', { inline }]} data-gate={embed} data-frame-title={t(locale, 'player.frame', { title })} data-tall={spotify?.includes('/album/') ? '' : undefined} data-gate-unlock={unlock}>
   {!inline && <span class="tape" aria-hidden="true"></span>}
   {!inline && <p class="gate-title">{t(locale, 'player.listen')}</p>}
   {
@@ -88,6 +90,7 @@ const others = (
       failed.hidden = true;
     });
     load.addEventListener('click', () => {
+      if (gate.dataset.gateUnlock) document.dispatchEvent(new CustomEvent('shq:unlock', { detail: gate.dataset.gateUnlock }));
       const frame = document.createElement('iframe');
       frame.src = gate.dataset.gate!;
       frame.title = gate.dataset.frameTitle!;

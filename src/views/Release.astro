@@ -53,7 +53,8 @@ const jsonLd = {
 
 <Base title={`${r.title} · ${t(locale, 'nav.music')} · Shroomies HQ`} description={t(locale, 'release.description', { title: r.title, year })}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
-  <div class="release" data-era={r.era}>
+  <!-- stickers: Real gold for opening the oldest release, Ocean decides for HALO at sunset -->
+  <div class="release" data-era={r.era} data-unlock={i === 0 ? 'open-oldest-release' : r.slug === 'halo' ? 'halo-sunset' : undefined} data-unlock-slot={i !== 0 && r.slug === 'halo' ? 'sunset' : undefined}>
     <p class="crumbs"><a href={localePath('/music/', locale)}>{t(locale, 'nav.music')}</a> / <span aria-current="page">{r.title}</span></p>
 
     <div class="layout">

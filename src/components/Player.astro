@@ -124,6 +124,7 @@ const strings = { play: t(locale, 'player.play', { title: '{title}' }), pause: t
     audio.addEventListener('timeupdate', progress);
     audio.addEventListener('play', () => {
       root.dataset.playing = '';
+      for (const rule of tracks[i]!.unlock ?? []) document.dispatchEvent(new CustomEvent('shq:unlock', { detail: rule })); // stickers
       document.dispatchEvent(new CustomEvent('player:solo', { detail: audio })); // one song at a time on the page
       show();
     });
