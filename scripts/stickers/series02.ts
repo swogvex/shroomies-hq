@@ -221,32 +221,43 @@ export const stickers: { n: string; slug: string; title: string; defs?: string; 
     ].join(''),
   },
   {
-    // the San Francisco beach (2025), where HALO was decided: a conch to hold to your ear, a halo hovering over it
+    // the San Francisco beach (2025), where she decided HALO: a scallop shell with a halo over it, "SF '25" in the sand
     n: '20', slug: 'ocean-decides', title: 'Ocean decides',
-    defs: `<linearGradient id="conch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1e4"/><stop offset=".6" stop-color="#ffd2b3"/><stop offset="1" stop-color="#f0a985"/></linearGradient><linearGradient id="lip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd1dc"/><stop offset="1" stop-color="#ff8fa8"/></linearGradient>`,
-    art: [
-      // sand and the edge of a wave
-      p('M14 170 Q100 150 186 166 L182 188 H18Z', '#f2d7a6'),
-      ...[[40, 178], [70, 172], [130, 176], [160, 180], [104, 182]].map(([x, y]) => dot(x!, y!, 1.6, '#c9a46a')),
-      p('M12 160 Q30 148 50 156 Q40 146 54 140 Q70 150 62 164 Q40 170 12 168Z', c.sky, ' stroke-width="2.6"'),
-      hi('M20 156 q14 -6 26 -2 q-12 -2 -26 6z', 0.8),
-      // a spiral shell: the coil on the left, stripes running out of it, the glossy pink opening on the right
-      p('M36 118 Q34 70 76 50 Q122 32 156 62 Q182 88 172 124 Q162 158 124 166 Q84 172 60 156 Q38 142 36 118Z', 'url(#conch)'),
-      ...Array.from({ length: 9 }, (_, i) => {
-        const a = -150 + i * 28;
-        const r = (a * Math.PI) / 180;
-        return line(`M${(84 + Math.cos(r) * 26).toFixed(1)} ${(112 + Math.sin(r) * 26).toFixed(1)} Q${(84 + Math.cos(r + 0.25) * 48).toFixed(1)} ${(112 + Math.sin(r + 0.25) * 48).toFixed(1)} ${(84 + Math.cos(r + 0.4) * 66).toFixed(1)} ${(112 + Math.sin(r + 0.4) * 66).toFixed(1)}`, 3, '#d98a5c', ' opacity=".7"');
-      }),
-      line(Array.from({ length: 60 }, (_, i) => { const t = i / 59, a = t * Math.PI * 3.4, r = 3 + t * 30; return `${i ? 'L' : 'M'}${(84 + Math.cos(a + 2.4) * r).toFixed(1)} ${(112 + Math.sin(a + 2.4) * r).toFixed(1)}`; }).join(' '), 3, '#a8553a'),
-      p('M136 92 Q170 96 168 128 Q160 156 128 158 Q150 126 136 92Z', 'url(#lip)', ' stroke-width="3"'),
-      fill('M142 104 Q160 108 158 128 Q152 146 136 150 Q148 126 142 104Z', '#e05a7a', 0.45),
-      p('M36 118 Q34 70 76 50 Q122 32 156 62 Q182 88 172 124 Q162 158 124 166 Q84 172 60 156 Q38 142 36 118Z', 'none'),
-      hi('M46 96 q12 -30 44 -40 q-28 16 -36 42z', 0.65),
-      // the halo, and the sound coming out of the shell
-      ell(100, 22, 32, 8, 'none', ' stroke-width="8"'), ell(100, 22, 32, 8, 'none', ` stroke="${c.orange}" stroke-width="4"`),
-      line('M178 112 q8 8 0 18 M186 104 q14 16 0 34', 2.4, c.blue),
-      spark(28, 40, 9, c.lemon), spark(164, 30, 6, '#fff'),
-    ].join(''),
+    defs: `<linearGradient id="scallop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1e4"/><stop offset=".55" stop-color="#ffc9a8"/><stop offset="1" stop-color="#ff9a78"/></linearGradient>`,
+    art: (() => {
+      const cx = 100, cy = 148, R = 92, ribs = 9, from = 198, to = 342;
+      const pt = (deg: number, r: number) => [cx + Math.cos((deg * Math.PI) / 180) * r, cy + Math.sin((deg * Math.PI) / 180) * r].map((v) => +v.toFixed(1));
+      const step = (to - from) / ribs;
+      // the fan: one rounded bump per rib along the top edge
+      const edge = Array.from({ length: ribs }, (_, k) => {
+        const [mx, my] = pt(from + step * (k + 0.5), R + 12);
+        const [ex, ey] = pt(from + step * (k + 1), R);
+        return `Q${mx} ${my} ${ex} ${ey}`;
+      }).join(' ');
+      const [sx, sy] = pt(from, R);
+      const fan = `M${cx - 12} ${cy} L${sx} ${sy} ${edge} L${cx + 12} ${cy}Z`;
+      return [
+        // sand, a wave coming in, SF '25 written with a finger
+        p('M10 160 Q100 146 190 158 L186 190 H14Z', '#f2d7a6'),
+        ...[[30, 182], [58, 176], [144, 180], [170, 174], [118, 186]].map(([x, y]) => dot(x!, y!, 1.6, '#c9a46a')),
+        marker(126, 182, 13, "SF '25", '#b98a4a', ' transform="rotate(-4 126 178)"'),
+        p('M8 166 Q24 150 44 158 Q34 146 50 140 Q68 150 60 166 Q34 174 8 172Z', c.sky, ' stroke-width="2.6"'),
+        hi('M16 160 q14 -6 26 -2 q-12 -2 -26 6z', 0.8),
+        // the shell: fan, ribs shaded every other one, the two ears at the hinge
+        p(fan, 'url(#scallop)'),
+        ...Array.from({ length: ribs }, (_, k) => (k % 2 ? fill(`M${cx} ${cy} L${pt(from + step * k, R).join(' ')} L${pt(from + step * (k + 1), R).join(' ')}Z`, '#e9805e', 0.22) : '')),
+        ...Array.from({ length: ribs - 1 }, (_, k) => line(`M${pt(from + step * (k + 1), 18).join(' ')} L${pt(from + step * (k + 1), R - 2).join(' ')}`, 2, '#d77a56')),
+        ...[30, 52, 70].map((r) => line(`M${pt(from + 4, r).join(' ')} A${r} ${r} 0 0 1 ${pt(to - 4, r).join(' ')}`, 1.2, '#e9a07e', ' opacity=".7"')),
+        p(fan, 'none'),
+        p(`M${cx - 12} ${cy} L${cx - 30} ${cy - 4} L${cx - 34} ${cy + 10} L${cx - 12} ${cy + 12}Z`, '#ffc9a8', ' stroke-width="3"'),
+        p(`M${cx + 12} ${cy} L${cx + 30} ${cy - 4} L${cx + 34} ${cy + 10} L${cx + 12} ${cy + 12}Z`, '#ffc9a8', ' stroke-width="3"'),
+        p(`M${cx - 12} ${cy} L${cx + 12} ${cy} L${cx + 12} ${cy + 12} L${cx - 12} ${cy + 12}Z`, '#ff9a78', ' stroke-width="3"'),
+        hi('M40 104 q16 -30 50 -38 q-30 14 -42 42z', 0.7),
+        // the halo over it
+        ell(100, 24, 34, 8, 'none', ' stroke-width="8"'), ell(100, 24, 34, 8, 'none', ` stroke="${c.orange}" stroke-width="4"`),
+        spark(26, 40, 9, c.lemon), spark(172, 18, 6, '#fff'), spark(182, 70, 7, '#fff'),
+      ].join('');
+    })(),
   },
   {
     // Boiler Room London (2025, as Bassfluff): a deck's jog wheel, the set name on its screen, tape saying LDN, live
