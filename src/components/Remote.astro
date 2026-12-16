@@ -14,7 +14,7 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
 ---
 
 <section class="remote" aria-label={t(locale, 'remote.label')} data-remote data-calm-on={t(locale, 'remote.calmOn')} data-calm-off={t(locale, 'remote.calmOff')}
-  data-mode={t(locale, 'remote.mode')} data-trk={t(locale, 'remote.trk')}>
+  data-mode={t(locale, 'remote.mode')} data-bassfluff-mode={t(locale, 'remote.bassfluff')} data-trk={t(locale, 'remote.trk')}>
   <a class="rk rk-step skin" href={href(prev)} data-step="prev">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z" /></svg>
     <span aria-hidden="true">{t(locale, 'remote.prevKey')}</span>
@@ -96,7 +96,7 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
     const say = remote.querySelector<HTMLElement>('[data-remote-say]')!;
     const toggle = remote.querySelector<HTMLButtonElement>('[data-tracklist-toggle]')!;
     const calm = remote.querySelector<HTMLButtonElement>('[data-calm-switch]')!;
-    const { calmOn, calmOff, mode } = remote.dataset as Record<string, string>;
+    const { calmOn, calmOff, mode, bassfluffMode } = remote.dataset as Record<string, string>;
 
     // The LCD has a fixed width (phone, tablet and desktop): a line too long for it glides to its end and back
     // instead of stretching the remote. Calm mode and reduced motion keep it still (ellipsis).
@@ -139,7 +139,8 @@ const href = (i: number) => localePath(sections[i]!.path, locale);
       const on = root.hasAttribute('data-calm');
       calm.setAttribute('aria-checked', String(on));
       for (const el of remote.querySelectorAll('[data-lcd-mode]')) {
-        el.textContent = on ? calmOn! : el.closest('.lcd-desk') ? mode! : 'SHROOMIES FM';
+        const late = root.hasAttribute('data-bassfluff'); // 00:00–04:00 (init.js)
+        el.textContent = on ? calmOn! : el.closest('.lcd-desk') ? (late ? bassfluffMode! : mode!) : late ? 'BASSFLUFF' : 'SHROOMIES FM';
         el.classList.toggle('lcd-play', !on && !!el.closest('.lcd-desk')); // the drawn ▶, not in calm mode
       }
       glide();

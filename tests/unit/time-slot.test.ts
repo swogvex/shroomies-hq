@@ -1,12 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { slotFor } from '../../src/lib/time-slot';
+import { isBassfluff, slotFor } from '../../src/lib/time-slot';
 
 describe('slotFor', () => {
   it('follows the four slot boundaries', () => {
     expect([5, 6, 11, 12, 17, 18, 20, 21, 0].map(slotFor)).toEqual(
       ['night', 'morning', 'morning', 'afternoon', 'afternoon', 'sunset', 'sunset', 'night', 'night'],
     );
+  });
+
+  it('runs Bassfluff from midnight to 4 a.m.', () => {
+    expect([23, 0, 3, 4].map(isBassfluff)).toEqual([false, true, true, false]);
   });
 
   it('matches public/init.js for every hour', () => {
@@ -22,6 +26,7 @@ describe('slotFor', () => {
       };
       new Function(...Object.keys(env), src)(...Object.values(env));
       expect(html.dataset.slot, `hour ${hour}`).toBe(slotFor(hour));
+      expect('bassfluff' in html.dataset, `bassfluff at ${hour}`).toBe(isBassfluff(hour));
     }
   });
 });
