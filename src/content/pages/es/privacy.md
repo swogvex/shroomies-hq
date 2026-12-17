@@ -2,7 +2,7 @@
 title: Privacidad
 description: Cómo trata Shroomies HQ tus datos. Sin cookies, sin cuentas, sin rastreo.
 summary: Sin cookies, sin cuentas, sin rastreo. Tus ajustes se quedan en tu navegador. El muro de fans, cuando abra, guardará solo lo que tú decidas escribir, y podrás borrarlo.
-updated: 2026-12-12
+updated: 2026-12-18
 draft: false
 ---
 
@@ -22,7 +22,9 @@ Puedes borrarlas cuando quieras limpiando los datos de esta web en tu navegador.
 
 ## Lo que ve nuestro alojamiento
 
-La web está alojada en Vercel. Como cualquier servidor web, trata tu dirección IP y datos básicos del navegador para servir las páginas y proteger la web de abusos. No lo usamos para identificarte, y no usamos analítica, publicidad ni perfiles.
+La web está alojada en Vercel. Como cualquier servidor web, trata tu dirección IP y datos básicos del navegador para servir las páginas y proteger la web de abusos. No lo usamos para identificarte, y no hay publicidad ni perfiles.
+
+Para saber qué páginas se leen y lo rápido que cargan, usamos **Vercel Web Analytics** y **Speed Insights**. No ponen cookies ni guardan nada en tu navegador, y solo nos muestran totales: páginas visitadas, de dónde llega la visita, país, tipo de dispositivo y tiempos de carga. Vercel distingue las visitas con un valor cifrado que cambia cada día y se borra a las 24 horas. Base legal: nuestro interés legítimo en que la web funcione bien (art. 6.1.f del RGPD).
 
 ## Reproductores
 
@@ -46,7 +48,7 @@ Por favor, no escribas datos personales en una nota, ni tuyos ni de nadie. Todas
 
 ## Quién nos ayuda
 
-- **Vercel Inc.**: alojamiento, en Estados Unidos, con las Cláusulas Contractuales Tipo que exige el RGPD.
+- **Vercel Inc.**: alojamiento y los totales de visitas de arriba, en Estados Unidos, con las Cláusulas Contractuales Tipo que exige el RGPD.
 - **Neon**: la base de datos del muro, alojada en la UE (Fráncfort).
 - **Resend**: un email semanal a quien lleva la web, solo con números, nunca con el texto de una nota.
 - **GitHub**: guarda el código de la web; ningún dato de visitantes.

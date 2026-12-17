@@ -2,7 +2,7 @@
 title: Privacy
 description: How Shroomies HQ handles your data. No cookies, no accounts, no tracking.
 summary: No cookies, no accounts, no tracking. Your settings stay in your browser. The fan wall, when it opens, keeps only what you choose to write, and you can delete it.
-updated: 2026-12-12
+updated: 2026-12-18
 draft: false
 ---
 
@@ -22,7 +22,9 @@ You can remove them at any time by clearing this site's data in your browser. Be
 
 ## What our host sees
 
-The site is hosted by Vercel. Like any web server, it processes your IP address and basic browser details to deliver the pages and to protect the site from abuse. We don't use this to identify you, and we don't run analytics, ads or profiling.
+The site is hosted by Vercel. Like any web server, it processes your IP address and basic browser details to deliver the pages and to protect the site from abuse. We don't use this to identify you, and there are no ads or profiling.
+
+To know which pages people read and how fast they load, we use **Vercel Web Analytics** and **Speed Insights**. They set no cookies and save nothing in your browser, and they only show us totals: pages visited, where a visit came from, country, type of device and load times. Vercel tells visits apart with a scrambled value that changes every day and is deleted after 24 hours. Legal basis: our legitimate interest in keeping the site working well (GDPR art. 6.1.f).
 
 ## Players
 
@@ -46,7 +48,7 @@ Please don't write personal data in a note, yours or anyone's. Every note is rea
 
 ## Who helps us run it
 
-- **Vercel Inc.**: hosting, in the United States, with the Standard Contractual Clauses the GDPR requires.
+- **Vercel Inc.**: hosting and the visit totals above, in the United States, with the Standard Contractual Clauses the GDPR requires.
 - **Neon**: the wall's database, hosted in the EU (Frankfurt).
 - **Resend**: a weekly email to the owner with numbers only, never the text of a note.
 - **GitHub**: stores the site's code; no visitor data.
