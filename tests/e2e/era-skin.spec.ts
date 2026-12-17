@@ -15,8 +15,12 @@ test('the era switch dresses the whole site, is kept, and works by keyboard', as
   expect(await kicker()).not.toBe(before);
   await expect(group.getByText('The Projects: the red-orange of an aura')).toBeVisible();
 
+  const disc = group.locator('[data-era="projects"] .disc');
+  expect(await disc.evaluate((d) => getComputedStyle(d).animationName)).toBe('era-spin'); // the chosen disc plays
+  const height = (await group.boundingBox())!.height;
   await page.keyboard.press('ArrowRight'); // native radio group: the next era
   expect(await era(page)).toBe('ltf');
+  expect((await group.boundingBox())!.height).toBe(height); // a longer sentence never moves the page below
 
   await page.goto('/es/stickers/'); // another page, another language: the same skin from first paint
   expect(await era(page)).toBe('ltf');
@@ -30,4 +34,10 @@ test('without JavaScript the switch is not shown', async ({ browser }) => {
   await page.goto('/music/');
   await expect(page.locator('[data-era-skin]')).toBeHidden();
   await page.close();
+});
+
+test('in calm mode the chosen disc does not spin', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('shq:calm', 'on'));
+  await page.goto('/music/');
+  expect(await page.locator('[data-era-skin] [data-era="halo"] .disc').evaluate((d) => getComputedStyle(d).animationName)).toBe('none');
 });

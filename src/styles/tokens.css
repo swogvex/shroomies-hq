@@ -78,7 +78,7 @@
   [data-era="projects"]      { --era-accent: #ff4a1c; --on-era-accent: #121216; --era-accent-text: #c23815; }
   [data-era="ltf"]           { --era-accent: #3f9a3a; --on-era-accent: #121216; --era-accent-text: #31782d; --era-accent-2: #ff8fc7; }
   [data-era="first-singles"] { --era-accent: #9aa6ff; --on-era-accent: #121216; --era-accent-text: #5e659c; }
-  [data-era="covers"]        { --era-accent: #d9b04a; --on-era-accent: #121216; --era-accent-text: #7e662b; }
+  [data-era="covers"]        { --era-accent: #d9b04a; --on-era-accent: #121216; --era-accent-text: #7e662b; --era-accent-2: #4e8ca8; }
   [data-theme="dark"]:is(:not([data-era]), [data-era="halo"]) { --era-accent-text: #a9b2ff; }
   [data-theme="dark"][data-era="projects"]      { --era-accent-text: #ff4a1c; }
   [data-theme="dark"][data-era="ltf"]           { --era-accent-text: #3f9a3a; }

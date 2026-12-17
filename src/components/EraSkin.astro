@@ -1,6 +1,6 @@
 ---
 // Era skin switch (14-spec-return-loop, 08-spec-music): dress the whole site in one era's colour. A disc changer:
-// one printed disc per era sits in the tray slot, the chosen one rides out of it. Native radios underneath, so arrow
+// one printed disc per era sits in the tray slot, the chosen one spins (still in calm mode). Native radios underneath, so arrow
 // keys, Tab and screen readers work as a normal radio group. init.js applies the stored era before first paint.
 import { getCollection } from 'astro:content';
 import { t, type Locale } from '../i18n';
@@ -26,7 +26,9 @@ const eras = (await getCollection('eras')).sort((a, b) => a.data.order - b.data.
       ))
     }
   </div>
-  {eras.map((e) => <p class="now" data-for={e.id}><b>{e.data.title}:</b> {t(locale, `era.skin.${e.id as EraId}`)}</p>)}
+  <div class="says">
+    {eras.map((e) => <p class="now" data-for={e.id}><b>{e.data.title}:</b> {t(locale, `era.skin.${e.id as EraId}`)}</p>)}
+  </div>
 </fieldset>
 
 <script>
@@ -50,7 +52,7 @@ const eras = (await getCollection('eras')).sort((a, b) => a.data.order - b.data.
 <style>
   .era-skin {
     --d: clamp(2.75rem, 12vw, 4rem); /* disc size */
-    --rise: calc(var(--d) * 0.55); /* how much of a resting disc hides in the slot */
+    --peek: calc(var(--d) * 0.45); /* how much of a disc shows above the slot */
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -67,13 +69,13 @@ const eras = (await getCollection('eras')).sort((a, b) => a.data.order - b.data.
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.25rem clamp(0.25rem, 1.5vw, 0.75rem);
     max-width: 30rem;
-    padding: 0 0.5rem 0.625rem;
+    padding: 0.5rem 0.5rem 0.625rem; /* top: room for the hover lift */
     margin-right: 5px; /* room for the shadow */
   }
   .tray::before {
     content: '';
     position: absolute;
-    inset: var(--d) 0 0;
+    inset: calc(0.5rem + var(--peek)) 0 0;
     z-index: 1;
     background: var(--c-remote-mid);
     border: var(--border) solid var(--c-ink);
@@ -85,18 +87,19 @@ const eras = (await getCollection('eras')).sort((a, b) => a.data.order - b.data.
     z-index: 0;
     width: var(--d);
     --tone: var(--era-accent);
-    translate: 0 var(--rise);
-    transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1), rotate 260ms ease-out;
+    transition: translate 160ms ease-out;
   }
-  .opt:hover .disc { translate: 0 calc(var(--rise) - 0.375rem); }
-  .opt:has(:focus-visible) .disc { translate: 0 calc(var(--rise) - 0.375rem); filter: drop-shadow(3px 3px 0 var(--accent)); }
-  .opt:has(:checked) .disc { translate: 0 0; rotate: 40deg; }
+  .opt:hover .disc { translate: 0 -0.375rem; }
+  .opt:has(:focus-visible) .disc { translate: 0 -0.375rem; filter: drop-shadow(3px 3px 0 var(--accent)); }
+  /* the chosen disc plays: it spins in its slot (still in calm mode and with reduced motion) */
+  .opt:has(:checked) .disc { animation: era-spin 3.2s linear infinite; }
+  @keyframes era-spin { to { rotate: 1turn; } }
   /* the panel covers what is still in the slot; LED and name sit on the panel */
   .led, .name { position: relative; z-index: 2; }
   .led {
     width: 0.5rem;
     height: 0.5rem;
-    margin-top: 0.75rem;
+    margin-top: calc(0.75rem - var(--d) + var(--peek)); /* up into the panel, over the hidden half of the disc */
     border-radius: 50%;
     background: var(--c-remote-lo);
     border: 1px solid var(--c-remote-edge);
@@ -116,14 +119,16 @@ const eras = (await getCollection('eras')).sort((a, b) => a.data.order - b.data.
   .opt:has(:checked) .name { opacity: 1; }
   .opt:has(:focus-visible) .name { text-decoration: underline 2px; text-underline-offset: 0.2em; }
 
-  /* one plain sentence for the chosen era */
-  .now { display: none; margin-top: 0.75rem; max-width: 34ch; }
+  /* one plain sentence for the chosen era; all of them share one cell, so the longest sets the height and
+     choosing another era never moves the page below */
+  .says { display: grid; margin-top: 0.75rem; max-width: 42rem; }
+  .now { grid-area: 1 / 1; visibility: hidden; }
   .era-skin:has([value='covers']:checked) [data-for='covers'],
   .era-skin:has([value='first-singles']:checked) [data-for='first-singles'],
   .era-skin:has([value='projects']:checked) [data-for='projects'],
   .era-skin:has([value='ltf']:checked) [data-for='ltf'],
-  .era-skin:has([value='halo']:checked) [data-for='halo'] { display: block; }
+  .era-skin:has([value='halo']:checked) [data-for='halo'] { visibility: visible; }
 
-  @media (prefers-reduced-motion: reduce) { .disc { transition: none; } }
-  :global(html[data-calm]) .era-skin .disc { rotate: none; }
+  @media (prefers-reduced-motion: reduce) { .opt .disc { transition: none; animation: none; } }
+  :global(html[data-calm]) .era-skin .disc { animation: none; }
 </style>
