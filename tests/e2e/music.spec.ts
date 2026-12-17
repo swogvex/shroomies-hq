@@ -151,6 +151,9 @@ test.describe('phone', () => {
     test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'native picker');
     await select.tap();
     expect(await isOpen()).toBe(true);
+    await page.evaluate(() => scrollBy(0, 12)); // a phone nudges the page while the picker opens: it stays open
+    await page.waitForTimeout(100);
+    expect(await isOpen()).toBe(true);
     await page.evaluate(() => scrollBy(0, 200));
     await expect.poll(isOpen).toBe(false);
     await select.tap();
