@@ -65,7 +65,8 @@ import '../styles/wall-notes.css';
 </Base>
 
 <style>
-  .admin { width: var(--column); margin-inline: auto; display: grid; gap: 1.5rem; padding-block: 0.5rem 1rem; }
+  /* the session check decides login or desk after paint: a full-screen floor keeps the footer from jumping (CLS) */
+  .admin { width: var(--column); margin-inline: auto; display: grid; align-content: start; gap: 1.5rem; padding-block: 0.5rem 1rem; min-height: 100svh; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
   .head .btn { white-space: nowrap; }
   .checking, .state { color: var(--muted); }
