@@ -149,3 +149,30 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('switch')).toBeHidden();
   });
 });
+
+for (const width of [320, 1280]) {
+  test.describe(`Bassfluff mode at ${width}px`, () => {
+    test.use({ viewport: { width, height: 800 }, timezoneId: 'UTC' });
+
+    test('takes over the LCD and tints the grain from midnight to 4 a.m., and calm mode turns it off', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 18, 1, 30)));
+      await page.goto('/');
+      const mode = lcd(page).locator('[data-lcd-mode]');
+      await expect(mode).toContainText('BASSFLUFF');
+      expect(await mode.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(false);
+      const grain = () => page.evaluate(() => getComputedStyle(document.body).backgroundSize);
+      expect(await grain()).toBe('4px 4px, 6px 6px');
+      if (width < 1280) await page.locator('[data-tracklist-toggle]').click(); // on a phone the switch is in the tracklist
+      await page.locator('[data-calm-switch]').click();
+      await expect(mode).not.toContainText('BASSFLUFF');
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe('none');
+    });
+
+    test('stays off at 4 a.m.', async ({ page }) => {
+      await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 18, 4, 0)));
+      await page.goto('/');
+      await expect(lcd(page).locator('[data-lcd-mode]')).not.toContainText('BASSFLUFF');
+      expect(await page.evaluate(() => 'bassfluff' in document.documentElement.dataset)).toBe(false);
+    });
+  });
+}

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { axe, watch } from './helpers';
+import { atBuildNoon, axe, nextDay, watch } from './helpers';
 
 test('home renders with no axe violations', async ({ page }) => {
   await page.goto('/');
@@ -19,10 +19,7 @@ test.describe('local date', () => {
   // UTC+14: at noon UTC the visitor is already on the next calendar day
   test.use({ timezoneId: 'Pacific/Kiritimati' });
   test('the song of the day and the other daily blocks switch to the visitor’s own date', async ({ page }) => {
-    const now = new Date();
-    await page.clock.setFixedTime(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12)));
-    await page.goto('/');
-    const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString().slice(0, 10);
+    const tomorrow = nextDay(await atBuildNoon(page, '/'));
     await expect(page.locator('#today [data-day]:not([hidden])')).toHaveAttribute('data-day', tomorrow);
     await expect(page.locator('#today [data-day]:not([hidden])')).toHaveCount(1);
     await expect(page.locator('#song-title')).toBeVisible();

@@ -65,6 +65,15 @@
   }
   .skip-link:focus { top: 1rem; }
 
+  /* Bassfluff mode (00:00–04:00, init.js): the grain takes the era colour (no ink), a little denser, like a club's haze.
+     Still ≤ 8 %, never animated; calm mode and reduced motion drop it with the rest of the grain (below). */
+  html[data-bassfluff]:not([data-calm]) body {
+    background-image:
+      radial-gradient(color-mix(in srgb, var(--era-accent) 8%, transparent) 1px, transparent 1.2px),
+      radial-gradient(color-mix(in srgb, var(--era-accent) 6%, transparent) 1px, transparent 1.2px);
+    background-size: 4px 4px, 6px 6px;
+  }
+
   /* calm mode (the site switch) and the OS setting: no grain, no motion */
   html[data-calm] body { background-image: none; }
   @media (prefers-reduced-motion: reduce) {

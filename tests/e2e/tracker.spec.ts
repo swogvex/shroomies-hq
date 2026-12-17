@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { axe, watch } from './helpers';
+import { atBuildNoon, axe, nextDay, watch } from './helpers';
 
 test('tracker renders in EN and ES with no axe violations, third-party requests or console errors', async ({ page, baseURL }) => {
   const { foreign, errors } = watch(page, new URL(baseURL!).origin);
@@ -62,10 +62,7 @@ test('the table holds the same releases as the waveform and opens without JS', a
 test.describe('local date', () => {
   test.use({ timezoneId: 'Pacific/Kiritimati' }); // UTC+14
   test('the daily blocks switch to the visitor’s own date', async ({ page }) => {
-    const now = new Date();
-    await page.clock.setFixedTime(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 12)));
-    await page.goto('/tracker/');
-    const tomorrow = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString().slice(0, 10);
+    const tomorrow = nextDay(await atBuildNoon(page, '/tracker/'));
     for (const group of ['.tiles', '.cards']) {
       await expect(page.locator(`${group} > [data-day]:not([hidden])`)).toHaveAttribute('data-day', tomorrow);
       await expect(page.locator(`${group} > [data-day]:not([hidden])`)).toHaveCount(1);
