@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/swogvex/shroomies-hq/security/advisories/new
+    about: Report it privately, never in a public issue.
+  - name: Delete my wall note or my data
+    url: https://shroomieshq.xyz/privacy/
+    about: Use your delete code on the site, or write to the address in the privacy policy.
