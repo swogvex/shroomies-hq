@@ -28,6 +28,17 @@ describe('storage', () => {
     expect(readJSON('stickers', [])).toEqual([]);
   });
 
+  it('gives the fallback for a value of another shape, so old or broken data never crashes a page', () => {
+    const s = memory();
+    vi.stubGlobal('localStorage', s);
+    for (const bad of ['null', '[]', '"x"', '3']) {
+      s.setItem('shq:stickers', bad);
+      expect(readJSON('stickers', {})).toEqual({});
+    }
+    s.setItem('shq:aura', '{"era":"ltf"}');
+    expect(readJSON<object | null>('aura', null)).toEqual({ era: 'ltf' }); // a null fallback takes any value
+  });
+
   it('never throws when storage is blocked', () => {
     const boom = () => { throw new DOMException('denied', 'SecurityError'); };
     vi.stubGlobal('localStorage', { getItem: boom, setItem: boom, removeItem: boom });

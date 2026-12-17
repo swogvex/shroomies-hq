@@ -37,12 +37,14 @@ export function remove(key: StorageKey): void {
   } catch {}
 }
 
-/** JSON value, or the fallback when missing, blocked or corrupt. */
+/** JSON value, or the fallback when missing, blocked, corrupt or of another shape (a stored `null` where an object belongs). */
 export function readJSON<T>(key: StorageKey, fallback: T): T {
   const raw = read(key);
   if (raw === null) return fallback;
   try {
-    return JSON.parse(raw) as T;
+    const value: unknown = JSON.parse(raw);
+    const sameShape = value !== null && typeof value === typeof fallback && Array.isArray(value) === Array.isArray(fallback);
+    return fallback === null || sameShape ? (value as T) : fallback;
   } catch {
     return fallback;
   }

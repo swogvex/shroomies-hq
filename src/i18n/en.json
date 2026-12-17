@@ -473,5 +473,6 @@
   "og.altJournal": "Journal: {title}",
   "og.altSince": "{n} days since the last Tiffany Day release, {title}",
   "og.altWall": "Leave a note for Tiff on the Shroomies HQ fan wall",
-  "og.altAura": "The aura reading on Shroomies HQ: which Tiffany Day era are you?"
+  "og.altAura": "The aura reading on Shroomies HQ: which Tiffany Day era are you?",
+  "wall.deleteError": "Nothing was deleted: the wall isn't answering. Try again in a moment."
 }

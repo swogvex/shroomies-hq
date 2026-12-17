@@ -315,6 +315,7 @@ const data = JSON.stringify({ eras, strings: { ...strings, fanLine: t(locale, 'a
   .r-rare { color: var(--c-strobe); }
   .r-secret { color: var(--c-aura-text); }
   :global([data-theme='dark']) .r-rare { color: var(--c-peri, #9aa6ff); }
+  :global([data-theme='dark']) .r-secret { color: var(--hot); } /* the light theme's red is too dark on the dark surface */
 
   .backup, .fan { display: grid; gap: 0.875rem; max-width: 40rem; }
   .song-pick .select { width: 100%; max-width: 24rem; }

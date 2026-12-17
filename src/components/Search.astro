@@ -90,7 +90,7 @@ const strings = Object.fromEntries(
     debouncedSearch(q: string, opts?: object, ms?: number): Promise<{ results: { data(): Promise<Hit> }[] } | null>;
   };
 
-  const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
+  const dialog = document.querySelector<HTMLDialogElement>('dialog[data-search]'); // the admin desk has its own [data-search] form
 
   if (dialog) {
     const s = JSON.parse(dialog.dataset.strings!) as Record<string, string>;

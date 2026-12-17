@@ -16,7 +16,7 @@ const locale = (Astro.currentLocale ?? 'en') as Locale;
     <section class="sheet">
       <span class="tape" aria-hidden="true"></span>
       <p>{t(locale, 'wall.deleteText')}</p>
-      <form class="form" data-delete data-bad={t(locale, 'wall.deleteBad')} data-error={t(locale, 'wall.sendError')} novalidate>
+      <form class="form" data-delete data-bad={t(locale, 'wall.deleteBad')} data-error={t(locale, 'wall.deleteError')} novalidate>
         <label for="d-code">{t(locale, 'wall.deleteCode')}</label>
         <input id="d-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="SHRM-XXXXX-XXXXX" required aria-describedby="d-msg" />
         <button type="submit" class="btn btn-primary">{t(locale, 'wall.deleteButton')}</button>
