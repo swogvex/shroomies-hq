@@ -1,16 +1,17 @@
 // The aura card (25-spec, "Share"): drawn in the browser on a <canvas>, never uploaded. It shows the era, the song,
 // the aura polaroid, the fan line and the address: no answers, no names. Wide 1200×630 and story 1080×1350.
+// Its drawing helpers are shared with the fan card (fan-card.ts).
 export type CardFormat = 'wide' | 'story';
 type Era = { name: string; years: string; tag: string } | null;
 /** colours: the aura's --a1, --a2 and --a-bg, read from the page (src/styles/aura-skins.css) */
 type Card = { era: Era; colours: [string, string, string]; song: string; sticker: string; caption: string; s: Record<string, string> };
 
-const INK = '#121216';
-const PAPER = '#ededea';
-const LCD = ['#c7f26a', '#a9dc45', '#1d2a08'];
+export const INK = '#121216';
+export const PAPER = '#ededea';
+export const LCD = ['#c7f26a', '#a9dc45', '#1d2a08'];
 
 const images = new Map<string, Promise<HTMLImageElement>>();
-const image = (src: string) => {
+export const image = (src: string) => {
   if (!images.has(src)) {
     images.set(src, new Promise((ok, fail) => {
       const img = new Image();
@@ -22,17 +23,17 @@ const image = (src: string) => {
   return images.get(src)!;
 };
 
-const display = (ctx: CanvasRenderingContext2D, px: number) => {
+export const display = (ctx: CanvasRenderingContext2D, px: number) => {
   ctx.font = `900 ${px}px Anybody, sans-serif`;
   if ('fontStretch' in ctx) ctx.fontStretch = 'extra-expanded'; // 150 %, like the page titles
 };
-const plain = (ctx: CanvasRenderingContext2D, font: string) => {
+export const plain = (ctx: CanvasRenderingContext2D, font: string) => {
   ctx.font = font;
   if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
 };
 
 /** Words into at most `lines` lines that fit `width`, shrinking the size until they do. */
-function fit(ctx: CanvasRenderingContext2D, text: string, width: number, lines: number, from: number, to: number) {
+export function fit(ctx: CanvasRenderingContext2D, text: string, width: number, lines: number, from: number, to: number) {
   const words = text.toUpperCase().split(/\s+/);
   for (let px = from; px >= to; px -= 2) {
     display(ctx, px);
@@ -48,7 +49,7 @@ function fit(ctx: CanvasRenderingContext2D, text: string, width: number, lines: 
   return { px: to, out: words.length > lines ? [...words.slice(0, lines - 1), words.slice(lines - 1).join(' ')] : words };
 }
 
-function grain(ctx: CanvasRenderingContext2D, w: number, h: number, colour: string, step = 6) {
+export function grain(ctx: CanvasRenderingContext2D, w: number, h: number, colour: string, step = 6) {
   ctx.fillStyle = colour;
   for (let y = 0; y < h; y += step) for (let x = (y / step) % 2 ? step / 2 : 0; x < w; x += step) ctx.fillRect(x, y, 1.2, 1.2);
 }
@@ -102,7 +103,7 @@ async function polaroid(ctx: CanvasRenderingContext2D, x: number, y: number, siz
   ctx.restore();
 }
 
-function chip(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, align: CanvasTextAlign = 'left') {
+export function chip(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, align: CanvasTextAlign = 'left') {
   plain(ctx, `${px}px VT323, monospace`);
   const w = ctx.measureText(text).width + px * 0.8;
   const left = align === 'center' ? x - w / 2 : x;

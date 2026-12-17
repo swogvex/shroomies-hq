@@ -1,0 +1,25 @@
+/* The card dialog (aura card, fan card): a preview of the PNG drawn in the browser, its format, save and share. */
+@layer components {
+  .card-dialog {
+    width: min(100% - 2rem, 46rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 1.25rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: var(--border) solid var(--line);
+    box-shadow: var(--shadow-lg);
+  }
+  .card-dialog::backdrop { background: rgb(18 18 22 / 0.6); }
+  .card-dialog[open] { display: grid; gap: 1rem; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .card-head h2 { font-size: 1.5rem; font-stretch: 125%; }
+  .formats { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+  .fmt { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.875rem; font-weight: 700; background: var(--surface); border: var(--border) solid var(--line); }
+  .fmt small { font: 1rem var(--font-lcd); color: var(--muted); }
+  .fmt:has(:checked) { background: var(--accent); color: var(--on-accent); }
+  .fmt:has(:checked) small { color: inherit; }
+  .fmt:has(:focus-visible) { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--accent); }
+  .card-canvas { justify-self: center; width: auto; max-width: 100%; max-height: 52dvh; height: auto; border: var(--border) solid var(--line); background: var(--c-paper); }
+  .card-note { font-size: var(--fs-small); color: var(--muted); }
+  .card-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+}

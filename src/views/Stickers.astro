@@ -5,16 +5,31 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import EraSkin from '../components/EraSkin.astro';
 import { t, type Locale } from '../i18n';
-import { published } from '../lib/music';
+import { discography, published } from '../lib/music';
+import '../styles/card-dialog.css';
 
 const locale = (Astro.currentLocale ?? 'en') as Locale;
 const stickers = (await getCollection('stickers', published)).sort((a, b) => a.data.n - b.data.n);
 const series = [...new Set(stickers.map((s) => s.data.series))];
-const eras = (await getCollection('eras')).map((e) => e.id);
+const eraEntries = (await getCollection('eras')).sort((a, b) => b.data.order - a.data.order); // newest first
+const eras = eraEntries.map((e) => e.id);
+// the fan card's song list: her own songs, newest era first, each title once
+const releases = (await discography()).filter((r) => r.type !== 'guest');
+const seenSongs = new Set<string>();
+const songGroups = eraEntries
+  .map((e) => ({
+    label: e.data.title,
+    songs: releases
+      .filter((r) => r.era === e.id)
+      .reverse()
+      .flatMap((r) => r.tracks.map((tr) => tr.title))
+      .filter((title) => !seenSongs.has(title.toLowerCase()) && seenSongs.add(title.toLowerCase())),
+  }))
+  .filter((g) => g.songs.length);
 const strings = Object.fromEntries(
-  (['found', 'copied', 'copyFailed', 'restored', 'badCode', 'storage', 'streak', 'count'] as const).map((k) => [k, t(locale, `stickers.${k}`)]),
+  (['found', 'copied', 'copyFailed', 'restored', 'badCode', 'storage', 'streak', 'count', 'cardChip', 'cardDay', 'cardDays', 'cardMySong', 'cardSince', 'cardAlt'] as const).map((k) => [k, t(locale, `stickers.${k}`)]),
 );
-const data = JSON.stringify({ eras, strings, locale }).replace(/</g, '\\u003c');
+const data = JSON.stringify({ eras, strings: { ...strings, fanLine: t(locale, 'aura.fanLine') }, locale }).replace(/</g, '\\u003c');
 ---
 
 <Base title={t(locale, 'stickers.title')} description={t(locale, 'stickers.description', { total: String(stickers.length) })} lcd="STICKER ALBUM">
@@ -66,8 +81,32 @@ const data = JSON.stringify({ eras, strings, locale }).replace(/</g, '\\u003c');
       ))
     }
 
-    <section class="skin js-only" aria-label={t(locale, 'era.skin')}>
+    <section class="fan js-only" aria-labelledby="fan-title">
+      <h2 id="fan-title" class="series-title">{t(locale, 'stickers.cardTitle')}</h2>
+      <p>{t(locale, 'stickers.cardText')}</p>
       <EraSkin locale={locale} />
+      <label class="field song-pick">
+        <span>{t(locale, 'stickers.cardSong')}</span>
+        <select class="select lift" data-card-song>
+          <option value="">{t(locale, 'stickers.cardNoSong')}</option>
+          {songGroups.map((g) => <optgroup label={g.label}>{g.songs.map((title) => <option>{title}</option>)}</optgroup>)}
+        </select>
+      </label>
+      <div class="row">
+        <button type="button" class="btn btn-primary" data-make-card>{t(locale, 'stickers.cardMake')}</button>
+      </div>
+      <dialog class="card-dialog" aria-labelledby="fan-card-title" data-card-dialog>
+        <div class="card-head">
+          <h2 id="fan-card-title">{t(locale, 'stickers.cardTitle')}</h2>
+          <button type="button" class="btn btn-secondary btn-sm" data-card-close>{t(locale, 'aura.close')}</button>
+        </div>
+        <canvas class="card-canvas" width="1080" height="1350" role="img" data-card-canvas></canvas>
+        <p class="card-note">{t(locale, 'stickers.cardNote')}</p>
+        <div class="card-actions">
+          <button type="button" class="btn btn-primary" data-card-save>{t(locale, 'aura.cardSave')}</button>
+          <button type="button" class="btn btn-secondary" data-card-share hidden>{t(locale, 'aura.cardShare')}</button>
+        </div>
+      </dialog>
     </section>
 
     <section class="backup js-only" aria-labelledby="backup-title">
@@ -179,6 +218,66 @@ const data = JSON.stringify({ eras, strings, locale }).replace(/</g, '\\u003c');
     render();
     say.textContent = fill(s.restored!, { n: Object.keys(all.stickers).length, total: slots.length });
   });
+
+  // ---- the fan card: drawn in this browser when asked for (the drawing code loads only then) ----
+  const songPick = root.querySelector<HTMLSelectElement>('[data-card-song]')!;
+  const aura = readJSON<{ song?: string } | null>('aura', null); // their aura song is a good first guess
+  if (aura?.song && [...songPick.options].some((o) => o.value === aura.song)) songPick.value = aura.song;
+  const dialog = root.querySelector<HTMLDialogElement>('[data-card-dialog]')!;
+  const canvas = dialog.querySelector<HTMLCanvasElement>('[data-card-canvas]')!;
+  const share = dialog.querySelector<HTMLButtonElement>('[data-card-share]')!;
+  const fileName = 'shroomies-fan-card.png';
+  const paintCard = async () => {
+    const { drawFanCard, serialFor } = await import('../scripts/fan-card');
+    const p = progress();
+    const found = slots.filter((li) => p.stickers[li.dataset.slotId!]);
+    const days = p.visits.length;
+    const css = getComputedStyle(document.documentElement);
+    const song = songPick.value || null;
+    await drawFanCard(canvas, {
+      era: document.documentElement.dataset.era ?? 'halo',
+      accent: css.getPropertyValue('--era-accent').trim(),
+      accent2: css.getPropertyValue('--era-accent-2').trim() || '#ffffff',
+      serial: serialFor(found.map((li) => li.dataset.slotId!), p.visits[0] ?? null),
+      onAccent: css.getPropertyValue('--on-era-accent').trim(),
+      stickers: found.map((li) => ({ id: li.dataset.slotId!, src: li.querySelector('img')!.dataset.foundSrc! })),
+      total: slots.length,
+      days,
+      since: p.visits[0] ? day(p.visits[0]) : null,
+      song,
+      s: {
+        chip: fill(s.cardChip!, { n: found.length, total: slots.length, days: fill(days === 1 ? s.cardDay! : s.cardDays!, { n: days }) }),
+        mySong: s.cardMySong!,
+        since: p.visits[0] ? fill(s.cardSince!, { date: day(p.visits[0]) }) : '',
+        fanLine: s.fanLine!,
+      },
+    });
+    canvas.setAttribute('aria-label', fill(s.cardAlt!, { n: found.length, total: slots.length, song: song ?? '—' }));
+  };
+  const blob = () => new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
+  root.querySelector('[data-make-card]')!.addEventListener('click', async () => {
+    dialog.showModal();
+    await paintCard();
+    share.hidden = !navigator.canShare?.({ files: [new File([new Blob()], 'x.png', { type: 'image/png' })] });
+  });
+  dialog.querySelector('[data-card-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => e.target === dialog && dialog.close()); // a click on the backdrop
+  dialog.querySelector('[data-card-save]')!.addEventListener('click', async () => {
+    const b = await blob();
+    if (!b) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = fileName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  share.addEventListener('click', async () => {
+    const b = await blob();
+    if (!b) return;
+    try {
+      await navigator.share({ files: [new File([b], fileName, { type: 'image/png' })] });
+    } catch {} // the visitor closed the share sheet
+  });
 </script>
 
 <style>
@@ -217,7 +316,8 @@ const data = JSON.stringify({ eras, strings, locale }).replace(/</g, '\\u003c');
   .r-secret { color: var(--c-aura-text); }
   :global([data-theme='dark']) .r-rare { color: var(--c-peri, #9aa6ff); }
 
-  .backup { display: grid; gap: 0.875rem; max-width: 40rem; }
+  .backup, .fan { display: grid; gap: 0.875rem; max-width: 40rem; }
+  .song-pick .select { width: 100%; max-width: 24rem; }
   .row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .field { display: grid; gap: 0.375rem; font-weight: 700; }
   .field textarea { padding: 0.625rem 0.75rem; font: 400 0.875rem / 1.4 var(--font-lcd), monospace; color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); resize: vertical; word-break: break-all; }
