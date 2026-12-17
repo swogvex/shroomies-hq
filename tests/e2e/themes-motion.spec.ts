@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { axe } from './helpers';
 
-const pages = ['/', '/es/', '/music/', '/es/music/halo/', '/music/mixtapes/when-the-drop-hits/', '/tracker/', '/es/tracker/', '/journal/', '/es/journal/meant-to-be/'];
+const pages = ['/', '/es/', '/music/', '/es/music/halo/', '/music/mixtapes/when-the-drop-hits/', '/tracker/', '/es/tracker/', '/journal/', '/es/journal/meant-to-be/', '/stickers/', '/es/aura/', '/wall/'];
 
 for (const theme of ['light', 'dark']) {
   test(`new pages have no axe violations in the ${theme} theme`, async ({ page }) => {
