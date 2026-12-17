@@ -180,9 +180,9 @@ const n = (s: FinePrint) => String(finePrint.indexOf(s) + 1).padStart(2, '0');
   }
   .row b { font: 400 1.25rem / 1 var(--font-lcd); color: var(--era-accent-text); }
   .row:is(:hover, :focus-visible) { background: var(--surface); border-color: var(--line); transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--shadow); outline: none; }
-  .row:focus-visible { box-shadow: 5px 6px 0 var(--accent); }
+  .row:focus-visible { box-shadow: 5px 6px 0 var(--era-accent-text); }
   .row:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
-  .row.on { background: var(--surface); border-color: var(--line); box-shadow: 4px 4px 0 var(--accent); }
+  .row.on { background: var(--surface); border-color: var(--line); box-shadow: 4px 4px 0 var(--era-accent); }
 
   @media (max-width: 52rem) {
     .fine { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'sheet' 'index'; }

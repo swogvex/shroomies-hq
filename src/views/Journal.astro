@@ -27,7 +27,7 @@ const title = slug && entry ? `${entry.data.title} · ${t(locale, 'journal.title
 const description = slug && entry ? summary(entry.body ?? '').slice(0, 160) : t(locale, 'journal.description');
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} og={slug && entry ? { kind: 'journal', title: entry.data.title, date: entry.data.date, type: entry.data.type } : undefined}>
   <div class:list={['journal', { 'is-entry': slug }]}>
     <header class="journal-head">
       <div>
@@ -153,8 +153,8 @@ const description = slug && entry ? summary(entry.body ?? '').slice(0, 160) : t(
   .row { transition: transform 80ms, box-shadow 80ms; }
   .row:is(:hover, :focus-visible) { background: var(--surface); border-color: var(--line); transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--shadow); outline: none; }
   .row:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
-  .row.on { background: var(--surface); border-color: var(--line); box-shadow: 4px 4px 0 var(--accent); }
-  .row.on:is(:hover, :focus-visible) { box-shadow: 5px 6px 0 var(--accent); }
+  .row.on { background: var(--surface); border-color: var(--line); box-shadow: 4px 4px 0 var(--era-accent); }
+  .row.on:is(:hover, :focus-visible) { box-shadow: 5px 6px 0 var(--era-accent-text); }
   :global(html[data-calm]) .row:is(:hover, :focus-visible, :active) { transform: none; }
   @media (prefers-reduced-motion: reduce) {
     .row:is(:hover, :focus-visible, :active) { transform: none; }

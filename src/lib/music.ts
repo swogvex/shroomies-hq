@@ -35,6 +35,8 @@ async function spineFor(file: string | null): Promise<Spine> {
 export type ShelfRelease = Omit<Release, 'tracks'> & {
   tracks: (Track & { preview?: Preview })[];
   image?: ImageMetadata;
+  /** the cover file in src/assets/covers/ (the share card reads it) */
+  coverFile: string | null;
   spine: Spine;
   listen: Links;
   lyrics: Record<string, string>;
@@ -61,6 +63,7 @@ export function discography(): Promise<ShelfRelease[]> {
           ...r,
           tracks: r.tracks.map((t) => ({ ...t, preview: (previewData as Previews)[r.mbid]?.[t.n] })),
           image: coverImage(cover),
+          coverFile: cover ?? null,
           spine: await spineFor(cover),
           listen: { ...r.links, ...note?.data.listen },
           lyrics: note?.data.lyricsSource ?? {},

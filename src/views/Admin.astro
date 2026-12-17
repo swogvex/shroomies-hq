@@ -71,13 +71,13 @@ import '../styles/wall-notes.css';
   .checking, .state { color: var(--muted); }
 
   /* ---- login: the same taped sheet as the delete page ---- */
-  .sheet { position: relative; justify-self: center; width: min(100%, 30rem); display: grid; gap: 1.25rem; padding: 2rem 1.5rem 1.5rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--accent); }
+  .sheet { position: relative; justify-self: center; width: min(100%, 30rem); display: grid; gap: 1.25rem; padding: 2rem 1.5rem 1.5rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--era-accent); }
   .sheet h2 { font: 900 2rem / 1 var(--font-display); font-stretch: 125%; }
   .login-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; align-items: end; }
   .login-form label { grid-column: 1 / -1; font-weight: 700; }
   input { width: 100%; min-height: 48px; padding: 0 0.75rem; font: 400 1rem var(--font-body); color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); border-radius: 0; }
   input::placeholder { color: var(--muted); }
-  input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+  input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--era-accent-text); }
   .msg { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--c-aura-text); }
   .msg:empty { display: none; }
   :global([data-theme='dark']) .msg { color: var(--hot); }
@@ -97,13 +97,13 @@ import '../styles/wall-notes.css';
   :global([data-theme='dark']) .hint b { color: var(--hot); }
   kbd { display: inline-block; min-width: 1.5em; padding: 0 0.3em; font: 700 0.8125rem / 1.5 var(--font-body); text-align: center; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); box-shadow: 1px 2px 0 var(--shadow); }
   .empty { padding: 1rem 1.125rem; justify-self: start; background: var(--c-lemon); color: var(--c-ink); font: 400 1.25rem / 1.3 var(--font-hand); rotate: -0.75deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
-  .unplugged { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 6px 6px 0 var(--c-strobe); }
+  .unplugged { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 6px 6px 0 var(--era-accent); }
   html[data-calm] .empty { rotate: none; }
 
   /* one row: the note as it looks on the wall, beside its details and the buttons */
   .rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
   .rows :global(.row) { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 1.25rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: var(--shadow-sm); outline: none; scroll-margin-block: 6rem; }
-  .rows :global(.row:focus-visible), .rows :global(.row[data-current]) { box-shadow: 5px 6px 0 var(--accent); }
+  .rows :global(.row:focus-visible), .rows :global(.row[data-current]) { box-shadow: 5px 6px 0 var(--era-accent-text); }
   .rows :global(.row[data-flagged]) { border-color: var(--c-aura-text); }
   .rows :global(.preview) { margin: 0; padding: 0.875rem; list-style: none; background: var(--cork); }
   .rows :global(.info) { display: grid; gap: 0.75rem; min-width: 0; }
@@ -118,7 +118,7 @@ import '../styles/wall-notes.css';
   .rows :global(.confirm) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-weight: 700; }
 
   /* just above the floating remote, never under it */
-  .toast { position: fixed; z-index: 51; inset-inline: 0; bottom: calc(var(--remote-safe) + env(safe-area-inset-bottom, 0px)); width: fit-content; max-width: calc(100% - 2rem); margin-inline: auto; display: flex; align-items: center; gap: 1rem; padding: 0.625rem 0.75rem 0.625rem 1.125rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 5px 5px 0 var(--c-strobe); font-weight: 700; }
+  .toast { position: fixed; z-index: 51; inset-inline: 0; bottom: calc(var(--remote-safe) + env(safe-area-inset-bottom, 0px)); width: fit-content; max-width: calc(100% - 2rem); margin-inline: auto; display: flex; align-items: center; gap: 1rem; padding: 0.625rem 0.75rem 0.625rem 1.125rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 5px 5px 0 var(--era-accent); font-weight: 700; }
 
   @media (max-width: 48rem) {
     .rows :global(.row) { grid-template-columns: minmax(0, 1fr); padding: 1rem; }

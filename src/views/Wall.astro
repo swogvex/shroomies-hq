@@ -21,7 +21,7 @@ const strings = Object.fromEntries(
 const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo' } as const;
 ---
 
-<Base title={t(locale, 'wall.title')} description={t(locale, 'wall.description')}>
+<Base title={t(locale, 'wall.title')} description={t(locale, 'wall.description')} og={{ kind: 'wall' }}>
   <div class="wall-page" data-wall data-lang={locale} data-strings={JSON.stringify(strings)}>
     <header class="head">
       <div>
@@ -215,14 +215,14 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
   /* ---- empty and error ---- */
   .empty { display: grid; justify-items: center; gap: 1.25rem; padding-block: 4rem; text-align: center; }
   .empty-label { padding: 0.75rem 1rem; background: var(--c-flash); color: var(--c-ink); font: 400 1.375rem / 1.2 var(--font-hand); rotate: -1deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
-  .unplugged { display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 6px 6px 0 var(--c-strobe); }
+  .unplugged { display: flex; align-items: center; gap: 1.25rem; padding: 1.5rem; background: var(--c-ink); color: var(--c-flash); box-shadow: 6px 6px 0 var(--era-accent); }
   .unplugged svg { flex: none; width: 4.5rem; fill: none; stroke: var(--c-flash); stroke-width: 3; stroke-linecap: round; }
   .unplugged h3 { font: 900 1.75rem var(--font-display); font-stretch: 125%; }
   .unplugged p { margin: 0.25rem 0 0.875rem; }
   .more-notes { justify-self: center; }
 
   /* ---- the form: a sheet taped beside the board ---- */
-  .paper { position: relative; display: grid; gap: 1.25rem; padding: 2rem clamp(1.5rem, 3vw, 2.25rem) 1.75rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--accent); scroll-margin-top: 1rem; }
+  .paper { position: relative; display: grid; gap: 1.25rem; padding: 2rem clamp(1.5rem, 3vw, 2.25rem) 1.75rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--era-accent); scroll-margin-top: 1rem; }
   .paper h2 { font: 900 clamp(1.625rem, 1.25rem + 1vw, 2rem) / 1 var(--font-display); font-stretch: 125%; text-wrap: balance; }
   .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.125rem 2.5rem; align-items: start; }
   .col { display: grid; gap: 1.125rem; min-width: 0; }
@@ -233,7 +233,7 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
   textarea, input:not([type='radio']) { width: 100%; min-height: 48px; padding: 0.625rem 0.75rem; font: 400 1rem / 1.4 var(--font-body); color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); border-radius: 0; }
   textarea { min-height: 8.5rem; resize: vertical; font: 400 1.25rem / 1.35 var(--font-hand); }
   textarea::placeholder { color: var(--muted); }
-  :is(textarea, input):focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+  :is(textarea, input):focus-visible { outline: none; box-shadow: 4px 4px 0 var(--era-accent-text); }
   .field .select { width: 100%; min-width: 0; }
   .count { justify-self: end; font: 400 1.0625rem var(--font-lcd); color: var(--muted); }
   .count[data-over] { color: var(--c-aura-text); font-weight: 700; }
@@ -245,7 +245,7 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
   .style-card { position: relative; display: grid; justify-items: center; gap: 0.375rem; padding: 0.5rem 0.25rem 0.375rem; border: var(--border) solid transparent; font-size: 0.8125rem; cursor: pointer; }
   .style-card input { position: absolute; opacity: 0; pointer-events: none; }
   .style-card:has(:checked) { border-color: var(--line); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); font-weight: 700; }
-  .style-card:has(:focus-visible) { box-shadow: 4px 4px 0 var(--accent); }
+  .style-card:has(:focus-visible) { box-shadow: 4px 4px 0 var(--era-accent-text); }
   /* each swatch is the note's own paper, small (wall-notes.css draws it: stub, notches, pinking, holes, peeled corner);
      the ink outline is four hard drop shadows, so it follows every cut and curve of the paper */
   .swatch {

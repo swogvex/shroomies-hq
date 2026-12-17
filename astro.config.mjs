@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
+import og from './integrations/og.ts';
 import search, { spanish404 } from './integrations/search.ts';
 
 export default defineConfig({
@@ -13,7 +14,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   adapter: vercel(),
-  integrations: [search(), spanish404()],
+  integrations: [og(), search(), spanish404()],
   security: {
     // Astro adds hashes for its own scripts and styles; frame-ancestors only works as a header (vercel.json).
     csp: {

@@ -51,7 +51,7 @@ const jsonLd = {
 };
 ---
 
-<Base title={`${r.title} · ${t(locale, 'nav.music')} · Shroomies HQ`} description={t(locale, 'release.description', { title: r.title, year })}>
+<Base title={`${r.title} · ${t(locale, 'nav.music')} · Shroomies HQ`} description={t(locale, 'release.description', { title: r.title, year })} og={{ kind: 'release', title: r.title, type: r.type, date: r.date, tracks: r.tracks.length, cover: r.coverFile }}>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
   <!-- stickers: Real gold for opening the oldest release, Ocean decides for HALO at sunset -->
   <div class="release" data-era={r.era} data-unlock={i === 0 ? 'open-oldest-release' : r.slug === 'halo' ? 'halo-sunset' : undefined} data-unlock-slot={i !== 0 && r.slug === 'halo' ? 'sunset' : undefined}>

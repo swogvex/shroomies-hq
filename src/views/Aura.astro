@@ -61,7 +61,7 @@ const data = {
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
-<Base title={t(locale, 'aura.title')} description={t(locale, 'aura.description')}>
+<Base title={t(locale, 'aura.title')} description={t(locale, 'aura.description')} og={{ kind: 'aura' }}>
   <div class="aura" data-aura>
     <script type="application/json" data-aura-data set:html={json} />
     <!-- one h1 for every stage (intro, questions, result); the intro's huge title is its visual twin -->
@@ -485,7 +485,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     background: var(--c-ink);
     color: var(--c-flash);
     border: var(--border) solid var(--line);
-    box-shadow: 8px 8px 0 var(--c-strobe);
+    box-shadow: 8px 8px 0 var(--era-accent);
   }
   .strip-title { display: grid; align-content: start; gap: 0.25rem; }
   .strip-title b { font: 900 1.625rem/1 var(--font-display); font-stretch: 150%; text-transform: uppercase; }
@@ -600,7 +600,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .opt:has(:checked) .tick { scale: 1; }
   /* selected: tick + a thick blue outline (never colour alone); focus: the site's lift with the blue shadow */
   .opt:has(:checked) { outline: 3px solid var(--accent); outline-offset: 4px; }
-  .opt:has(:focus-visible) { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--accent); }
+  .opt:has(:focus-visible) { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--era-accent-text); }
 
   /* scene: white cards with a sticker drawing */
   .k-scene .opt { padding: 1.25rem; background: var(--surface); border: var(--border) solid var(--line); color: var(--ink); min-height: 11rem; }
@@ -631,7 +631,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
       radial-gradient(80% 50% at 20% 0%, color-mix(in srgb, #ff4a1c 55%, transparent), transparent),
       radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, #2335f0 70%, transparent), transparent),
       #101116;
-    box-shadow: 8px 8px 0 var(--c-strobe);
+    box-shadow: 8px 8px 0 var(--era-accent);
   }
   .lock-status { display: flex; justify-content: space-between; padding: 0 0.75rem 0.75rem; color: var(--c-flash); font: 700 0.9375rem var(--font-body); }
   .batt { display: flex; align-items: center; gap: 0.375rem; color: #ff6a52; }
@@ -731,7 +731,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     border-radius: 14px;
     background: linear-gradient(180deg, var(--c-remote-hi), var(--c-remote-lo));
     border: 1px solid var(--c-remote-edge);
-    box-shadow: 0 4px 0 var(--c-remote-edge), 8px 10px 0 var(--c-strobe);
+    box-shadow: 0 4px 0 var(--c-remote-edge), 8px 10px 0 var(--era-accent);
   }
   .k-fader .opt { justify-items: center; gap: 0.75rem; padding: 0.25rem 0.75rem 3rem; color: var(--c-flash); text-align: center; border-inline-start: 1px solid var(--c-remote-line); }
   .k-fader .opt:first-of-type { border-inline-start: 0; }
@@ -880,7 +880,7 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
     background: var(--c-ink);
     color: var(--c-flash);
     border: var(--border) solid var(--line);
-    box-shadow: 8px 8px 0 var(--c-strobe);
+    box-shadow: 8px 8px 0 var(--era-accent);
     container-type: inline-size;
   }
   .song-card .kicker { color: #ff8a6a; }
@@ -907,8 +907,8 @@ const json = JSON.stringify(data).replace(/</g, '\\u003c');
   .song-card :global(.gate) { margin-top: 0.5rem; }
   .song-card :global(.gate-small), .song-card :global(.gate-fallback) { color: var(--c-remote-label); }
   .song-card :global(.gate a:not(.btn)) { color: var(--c-flash); }
-  .open-release { background: var(--c-flash); color: var(--c-ink); box-shadow: 4px 4px 0 var(--c-strobe); }
-  .open-release:hover { box-shadow: 5px 6px 0 var(--c-strobe); }
+  .open-release { background: var(--c-flash); color: var(--c-ink); box-shadow: 4px 4px 0 var(--era-accent); }
+  .open-release:hover { box-shadow: 5px 6px 0 var(--era-accent); }
 
   .mix { grid-area: mix; display: grid; gap: 0.75rem; padding: 1.25rem; background: var(--surface); border: var(--border) solid var(--line); box-shadow: var(--shadow-md); }
   .mix-title { font-size: 1.125rem; font-stretch: 125%; text-transform: uppercase; }

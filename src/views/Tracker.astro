@@ -7,7 +7,7 @@ import { localePath, t, type Key, type Locale } from '../i18n';
 import { anniversaries, aroundDay, formatDate, type Anniversary } from '../lib/dates';
 import { countsAsRelease } from '../lib/discography';
 import { allShows, discography } from '../lib/music';
-import { lastRelease, nextShow } from '../lib/portal';
+import { lastRelease, monthlyCounts, nextShow } from '../lib/portal';
 import { averageGap, busiestYear, fridays, longestSilence, nextUpcoming, peaks, spread } from '../lib/tracker';
 
 const locale = (Astro.currentLocale ?? 'en') as Locale;
@@ -49,7 +49,9 @@ const perDay = days.map((day) => ({
 const START = '2015-01-01';
 const W = 1000;
 const MID = 100;
-const latest = lastRelease(own, buildDay)?.release.slug; // the release the "days since" tile names
+const today = lastRelease(own, buildDay);
+const latest = today?.release.slug;
+const shareCard = today && { kind: 'since' as const, days: today.days, title: today.release.title, credit: today.release.artistCredit, date: today.release.date, spark: monthlyCounts(own, buildDay).map((c) => c.count) }; // the release the "days since" tile names
 const GAP = 12; // SVG units between neighbouring peaks: releases days apart stay two bars you can point at
 const raw = peaks(releases.map((r) => ({ ...r, tracks: r.tracks.length })), START, buildDay);
 const xs = spread(raw.map((p) => 8 + p.x * (W - 16)), GAP, 8, W - 8);
@@ -72,7 +74,7 @@ const axis = [
 ];
 ---
 
-<Base title={t(locale, 'tracker.title')} description={t(locale, 'tracker.description')}>
+<Base title={t(locale, 'tracker.title')} description={t(locale, 'tracker.description')} og={shareCard}>
   <div class="tracker" data-unlock="tracker-visit">
     <header>
       <p class="kicker">{t(locale, 'tracker.kicker')}</p>
@@ -281,11 +283,11 @@ const axis = [
   .tile p:last-child { align-self: end; font-size: var(--fs-small); }
   .tile a { color: inherit; font-weight: 700; }
   /* a dark block never casts an ink shadow (it would vanish): it casts the blue one, like the remote and the waveform */
-  .tile.ink { background: var(--inverse); color: var(--inverse-ink); box-shadow: 3px 3px 0 var(--c-strobe); }
+  .tile.ink { background: var(--inverse); color: var(--inverse-ink); box-shadow: 3px 3px 0 var(--era-accent); }
   .tile.hot { background: var(--hot); color: var(--on-hot); }
 
   /* ---------- waveform: an ink panel in every theme, like the remote ---------- */
-  .wave { display: grid; gap: 1rem; padding: 1.25rem 1.25rem 1rem; background: var(--c-ink); color: var(--c-flash); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--c-strobe); }
+  .wave { display: grid; gap: 1rem; padding: 1.25rem 1.25rem 1rem; background: var(--c-ink); color: var(--c-flash); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--era-accent); }
   .wave-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
   .wave-head h2 { font-size: 1.125rem; font-weight: 400; }
   .hint { font-size: var(--fs-small); color: var(--c-remote-label); }

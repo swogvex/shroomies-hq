@@ -460,5 +460,18 @@
   "well.from": "From {release}",
   "well.say": "The echo answers: {title}.",
   "well.kicker": "Daily ritual",
-  "well.next": "Next coin in"
+  "well.next": "Next coin in",
+  "og.since": "DAYS SINCE THE LAST DROP",
+  "og.releaseLine": "Tracklist, credits and a fan’s note. Listen on official platforms.",
+  "og.wallNote": "leave a note for tiff",
+  "og.auraQ": "Which era are you?",
+  "og.journal": "JOURNAL",
+  "og.altDefault": "{title} on Shroomies HQ, an unofficial Tiffany Day fan site",
+  "og.altBadge": "Shroomies HQ club badge, an unofficial Tiffany Day fan site",
+  "og.altSong": "Song of the day on Shroomies HQ: {title}, from {release}",
+  "og.altRelease": "{title}, {type}, {date}, on Shroomies HQ",
+  "og.altJournal": "Journal: {title}",
+  "og.altSince": "{n} days since the last Tiffany Day release, {title}",
+  "og.altWall": "Leave a note for Tiff on the Shroomies HQ fan wall",
+  "og.altAura": "The aura reading on Shroomies HQ: which Tiffany Day era are you?"
 }

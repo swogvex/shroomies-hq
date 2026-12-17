@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { chromium, test, expect, type Page } from '@playwright/test';
 import { axe, watch } from './helpers';
 
 const box = (page: Page) => page.getByRole('combobox', { name: /search|buscar/i });
@@ -24,6 +24,18 @@ test.describe('search dialog', () => {
     await expect(box(page)).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(key).toBeFocused();
+  });
+
+  test('opening it locks the scroll without nudging the page sideways', async ({ baseURL }) => {
+    const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); // a real scrollbar, as on desktop
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await page.goto(`${baseURL}/music/`);
+    const left = () => page.locator('h1').first().evaluate((m) => m.getBoundingClientRect().left);
+    const before = await left();
+    await page.keyboard.press('/');
+    await expect(box(page)).toBeFocused();
+    expect(await left()).toBe(before);
+    await browser.close();
   });
 
   test('finds a song, groups the results, moves with the arrows and opens with Enter', async ({ page, baseURL }) => {
