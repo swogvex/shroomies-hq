@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /es/admin/
+Disallow: /api/
+Disallow: /dev/
+
+Sitemap: https://shroomieshq.xyz/sitemap.xml
