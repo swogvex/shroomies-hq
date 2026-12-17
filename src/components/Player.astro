@@ -33,7 +33,7 @@ const strings = { play: t(locale, 'player.play', { title: '{title}' }), pause: t
         <span class="pl-kind">{t(locale, 'player.preview')}</span>
       </p>
     </div>
-    <div class="pl-controls" hidden data-pl-js>
+    <div class="pl-controls">
       {album && <button type="button" class="pl-skip lift" aria-label={t(locale, 'player.prev')} data-pl-prev><span class="pl-step back" aria-hidden="true"></span></button>}
       <button type="button" class="pl-play lift" aria-label={t(locale, 'player.play', { title: first.title })} data-pl-play><span class="pl-icon" aria-hidden="true"></span></button>
       {album && <button type="button" class="pl-skip lift" aria-label={t(locale, 'player.next')} data-pl-next><span class="pl-step" aria-hidden="true"></span></button>}
@@ -103,7 +103,6 @@ const strings = { play: t(locale, 'player.play', { title: '{title}' }), pause: t
       if (start) audio.play().catch(() => {});
     };
 
-    $('[data-pl-js]')!.hidden = false;
     for (const b of rows) b.hidden = false;
     play.addEventListener('click', () => {
       if (!audio.src) return go(i, true);
@@ -172,7 +171,7 @@ const strings = { play: t(locale, 'player.play', { title: '{title}' }), pause: t
   .pl-time { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; font-size: 0.8125rem; color: var(--muted); }
   .pl-time .lcd { font-size: 1rem; padding-inline: 0.375rem; }
   .pl-controls { display: flex; align-items: center; gap: 0.5rem; }
-  .pl-controls[hidden] { display: none; }
+  :global(html:not([data-js])) .pl-controls { display: none; } /* CSS, not the script, shows it: no layout shift when it boots */
   .pl-play {
     display: grid;
     place-items: center;
