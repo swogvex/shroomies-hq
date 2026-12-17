@@ -30,12 +30,12 @@ const locale = (Astro.currentLocale ?? 'en') as Locale;
 
 <style>
   .del { width: min(var(--column), 40rem); margin-inline: auto; display: grid; gap: 1.75rem; padding-block: 0.5rem 1rem; }
-  .sheet { position: relative; display: grid; gap: 1.25rem; padding: 2rem 1.5rem 1.5rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--accent); }
+  .sheet { position: relative; display: grid; gap: 1.25rem; padding: 2rem 1.5rem 1.5rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); box-shadow: 8px 8px 0 var(--era-accent); }
   .form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 0.75rem; align-items: end; }
   label { grid-column: 1 / -1; font-weight: 700; }
   input { min-height: 48px; padding: 0 0.75rem; font: 400 1.375rem var(--font-lcd); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); border-radius: 0; }
   input::placeholder { color: var(--muted); }
-  input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--accent); }
+  input:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--era-accent-text); }
   .msg { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--c-aura-text); }
   .msg:empty { display: none; }
   .done { padding: 1rem 1.125rem; background: var(--c-lemon); color: var(--c-ink); font: 400 1.25rem / 1.3 var(--font-hand); rotate: -0.75deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); outline: none; }

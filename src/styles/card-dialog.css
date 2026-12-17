@@ -18,7 +18,7 @@
   .fmt small { font: 1rem var(--font-lcd); color: var(--muted); }
   .fmt:has(:checked) { background: var(--accent); color: var(--on-accent); }
   .fmt:has(:checked) small { color: inherit; }
-  .fmt:has(:focus-visible) { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--accent); }
+  .fmt:has(:focus-visible) { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--era-accent-text); }
   .card-canvas { justify-self: center; width: auto; max-width: 100%; max-height: 52dvh; height: auto; border: var(--border) solid var(--line); background: var(--c-paper); }
   .card-note { font-size: var(--fs-small); color: var(--muted); }
   .card-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }

@@ -392,7 +392,7 @@ const strings = Object.fromEntries(
     box-shadow:
       inset 0 1px 0 color-mix(in srgb, var(--c-flash) 14%, transparent),
       0 4px 0 var(--c-remote-edge),
-      10px 12px 0 var(--c-strobe);
+      10px 12px 0 var(--era-accent);
   }
 
   /* ---- the display: the search box is the remote's LCD ---- */
@@ -578,7 +578,7 @@ const strings = Object.fromEntries(
   /* phones: the dialog fills the top of the screen (the keyboard takes the bottom) and keys hints give way */
   @media (max-width: 40rem) {
     .search { width: calc(100% - 1rem); margin-top: 0.5rem; max-height: calc(100dvh - 1rem); }
-    .shell { padding: 0.5rem; border-radius: 18px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-flash) 14%, transparent), 0 4px 0 var(--c-remote-edge), 6px 8px 0 var(--c-strobe); }
+    .shell { padding: 0.5rem; border-radius: 18px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-flash) 14%, transparent), 0 4px 0 var(--c-remote-edge), 6px 8px 0 var(--era-accent); }
     input { font-size: 1.625rem; }
     input::placeholder { font-size: 1.25rem; }
     .keys { display: none; }

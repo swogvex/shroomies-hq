@@ -18,8 +18,8 @@
   :is(.btn, .lift) { transition: transform 80ms, box-shadow 80ms; }
   :is(.btn, .lift):hover { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--shadow); }
   :is(.btn, .lift):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
-  /* focus: no outline ring on boxed controls (owner); they lift with a blue shadow instead, still clear for keyboard users */
-  :is(.btn, .lift):focus-visible { outline: none; transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--accent); }
+  /* focus: no outline ring on boxed controls (owner); they lift with a shadow in the era colour (its AA tone, so it stays clear for keyboard users) */
+  :is(.btn, .lift):focus-visible { outline: none; transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--era-accent-text); }
   .btn-primary { background: var(--accent); color: var(--on-accent); }
   .btn-secondary { background: var(--surface); color: var(--ink); }
   .btn-hot { background: var(--hot); color: var(--on-hot); }
