@@ -14,5 +14,4 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-surpris
     const [slug, n] = pick.split('#');
     location.assign(`${button.dataset.base}${slug}/#t${n}`);
   });
-  button.hidden = false;
 }

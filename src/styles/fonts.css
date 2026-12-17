@@ -24,3 +24,25 @@
   src: url("/fonts/permanent-marker-latin.woff2") format("woff2");
   font-display: swap; /* handwriting on notes and tapes; the fallback cursive (Comic Sans on Windows) is off-theme */
 }
+
+/* Metric-matched fallbacks: until VT323 or Permanent Marker arrive (swap), text is set in a local font scaled to the
+   same width and line height, so the swap moves nothing (it was the home page's layout shift, CLS ~0.1).
+   VT323: 0.40 em per character, ascent 0.80, descent 0.20; the monospace fonts below are 0.60 em wide.
+   Overrides are scaled by size-adjust, hence 120 % / 30 % for an effective 0.80 / 0.20. */
+@font-face {
+  font-family: "VT323 Fallback";
+  src: local("Courier New"), local("Liberation Mono"), local("DejaVu Sans Mono"), local("Menlo");
+  size-adjust: 66.7%;
+  ascent-override: 120%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+/* Permanent Marker: 0.54 em wide, ascent 1.11, descent 0.32; Comic Sans is 0.534 wide, so only a nudge. */
+@font-face {
+  font-family: "Permanent Marker Fallback";
+  src: local("Comic Sans MS"), local("Comic Neue");
+  size-adjust: 101%;
+  ascent-override: 110%;
+  descent-override: 31.7%;
+  line-gap-override: 0%;
+}
