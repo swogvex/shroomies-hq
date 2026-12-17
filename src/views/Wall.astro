@@ -21,7 +21,7 @@ const strings = Object.fromEntries(
 const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo' } as const;
 ---
 
-<Base title={t(locale, 'wall.title')} description={t(locale, 'wall.description')}>
+<Base title={t(locale, 'wall.title')} description={t(locale, 'wall.description')} og={{ kind: 'wall' }}>
   <div class="wall-page" data-wall data-lang={locale} data-strings={JSON.stringify(strings)}>
     <header class="head">
       <div>

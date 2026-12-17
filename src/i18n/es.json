@@ -460,5 +460,18 @@
   "well.from": "De {release}",
   "well.say": "El eco responde: {title}.",
   "well.kicker": "Ritual diario",
-  "well.next": "Próxima moneda en"
+  "well.next": "Próxima moneda en",
+  "og.since": "DÍAS SIN NADA NUEVO",
+  "og.releaseLine": "Canciones, créditos y una nota de fan. Escúchalo en plataformas oficiales.",
+  "og.wallNote": "deja una nota para tiff",
+  "og.auraQ": "¿Qué era eres tú?",
+  "og.journal": "DIARIO",
+  "og.altDefault": "{title} en Shroomies HQ, web fan no oficial de Tiffany Day",
+  "og.altBadge": "Insignia del club Shroomies HQ, web fan no oficial de Tiffany Day",
+  "og.altSong": "Canción del día en Shroomies HQ: {title}, de {release}",
+  "og.altRelease": "{title}, {type}, {date}, en Shroomies HQ",
+  "og.altJournal": "Diario: {title}",
+  "og.altSince": "{n} días desde el último lanzamiento de Tiffany Day, {title}",
+  "og.altWall": "Deja una nota para Tiff en el muro de fans de Shroomies HQ",
+  "og.altAura": "La lectura del aura en Shroomies HQ: ¿qué era de Tiffany Day eres tú?"
 }

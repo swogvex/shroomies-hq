@@ -61,7 +61,7 @@ const perDay = await Promise.all(days.map(async (day) => {
 const hidden = (day: string) => day !== buildDay;
 ---
 
-<Base title={t(locale, 'home.title')} description={t(locale, 'home.description')}>
+<Base title={t(locale, 'home.title')} description={t(locale, 'home.description')} og={{ kind: 'song', title: perDay[1]!.song.title, release: perDay[1]!.release.title, year: perDay[1]!.release.date.slice(0, 4), day: buildDay }}>
   <h1 class="visually-hidden">Shroomies HQ</h1>
   <div class="portal">
     {

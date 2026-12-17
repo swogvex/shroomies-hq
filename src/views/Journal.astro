@@ -27,7 +27,7 @@ const title = slug && entry ? `${entry.data.title} · ${t(locale, 'journal.title
 const description = slug && entry ? summary(entry.body ?? '').slice(0, 160) : t(locale, 'journal.description');
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} og={slug && entry ? { kind: 'journal', title: entry.data.title, date: entry.data.date, type: entry.data.type } : undefined}>
   <div class:list={['journal', { 'is-entry': slug }]}>
     <header class="journal-head">
       <div>

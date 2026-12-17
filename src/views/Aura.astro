@@ -61,7 +61,7 @@ const data = {
 const json = JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
-<Base title={t(locale, 'aura.title')} description={t(locale, 'aura.description')}>
+<Base title={t(locale, 'aura.title')} description={t(locale, 'aura.description')} og={{ kind: 'aura' }}>
   <div class="aura" data-aura>
     <script type="application/json" data-aura-data set:html={json} />
     <!-- one h1 for every stage (intro, questions, result); the intro's huge title is its visual twin -->
