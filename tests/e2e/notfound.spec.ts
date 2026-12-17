@@ -3,8 +3,8 @@ import { axe, watch } from './helpers';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-test('a missing page gets the 404 with a 404 status, the remote says TRK 404', async ({ page }) => {
-  const { errors } = watch(page, 'http://localhost:4321');
+test('a missing page gets the 404 with a 404 status, the remote says TRK 404', async ({ page, baseURL }) => {
+  const { errors } = watch(page, new URL(baseURL!).origin);
   const res = await page.goto('/no/such/page/');
   expect(res?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Skipped.');

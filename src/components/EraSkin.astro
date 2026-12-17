@@ -1,0 +1,134 @@
+---
+// Era skin switch (14-spec-return-loop, 08-spec-music): dress the whole site in one era's colour. A disc changer:
+// one printed disc per era sits in the tray slot, the chosen one spins (still in calm mode). Native radios underneath, so arrow
+// keys, Tab and screen readers work as a normal radio group. init.js applies the stored era before first paint.
+import { getCollection } from 'astro:content';
+import { t, type Locale } from '../i18n';
+import '../styles/cd-disc.css';
+import type { EraId } from '../lib/discography';
+
+interface Props { locale: Locale; class?: string }
+const { locale, class: cls } = Astro.props;
+const eras = (await getCollection('eras')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<fieldset class:list={['era-skin', cls]} data-era-skin>
+  <legend class="legend">{t(locale, 'era.skin')}</legend>
+  <div class="tray">
+    {
+      eras.map((e) => (
+        <label class="opt" data-era={e.id}>
+          <input class="visually-hidden" type="radio" name="era-skin" value={e.id} checked={e.id === 'halo'} />
+          <span class={`disc cd-disc print-${e.id}`} aria-hidden="true" />
+          <span class="led" aria-hidden="true" />
+          <span class="name">{e.data.title}</span>
+        </label>
+      ))
+    }
+  </div>
+  <div class="says">
+    {eras.map((e) => <p class="now" data-for={e.id}><b>{e.data.title}:</b> {t(locale, `era.skin.${e.id as EraId}`)}</p>)}
+  </div>
+</fieldset>
+
+<script>
+  import { write } from '../lib/storage';
+
+  const root = document.documentElement;
+  for (const box of document.querySelectorAll<HTMLElement>('[data-era-skin]')) {
+    const radios = [...box.querySelectorAll<HTMLInputElement>('input[name="era-skin"]')];
+    const sync = () => radios.forEach((r) => (r.checked = r.value === (root.dataset.era ?? 'halo')));
+    sync();
+    for (const r of radios) {
+      r.addEventListener('change', () => {
+        root.dataset.era = r.value;
+        write('era', r.value); // storage blocked: the skin still applies to this page
+      });
+    }
+    addEventListener('shq:era', sync); // the album's restore can bring an era back
+  }
+</script>
+
+<style>
+  .era-skin {
+    --d: clamp(2.75rem, 12vw, 4rem); /* disc size */
+    --peek: calc(var(--d) * 0.45); /* how much of a disc shows above the slot */
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  :global(html:not([data-js])) .era-skin { display: none; } /* without JS the site keeps its default era */
+  .legend { padding: 0; margin-bottom: 0.5rem; font-weight: 700; }
+
+  /* the changer: discs above, the dark front panel below (dark blocks cast the strobe-blue shadow) */
+  .tray {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.25rem clamp(0.25rem, 1.5vw, 0.75rem);
+    max-width: 30rem;
+    padding: 0.5rem 0.5rem 0.625rem; /* top: room for the hover lift */
+    margin-right: 5px; /* room for the shadow */
+  }
+  .tray::before {
+    content: '';
+    position: absolute;
+    inset: calc(0.5rem + var(--peek)) 0 0;
+    z-index: 1;
+    background: var(--c-remote-mid);
+    border: var(--border) solid var(--c-ink);
+    box-shadow: 5px 5px 0 var(--c-strobe);
+  }
+  .opt { position: relative; display: grid; justify-items: center; cursor: pointer; }
+  .disc {
+    position: relative;
+    z-index: 0;
+    width: var(--d);
+    --tone: var(--era-accent);
+    transition: translate 160ms ease-out;
+  }
+  .opt:hover .disc { translate: 0 -0.375rem; }
+  .opt:has(:focus-visible) .disc { translate: 0 -0.375rem; filter: drop-shadow(3px 3px 0 var(--accent)); }
+  /* the chosen disc plays: it spins in its slot (still in calm mode and with reduced motion) */
+  .opt:has(:checked) .disc { animation: era-spin 3.2s linear infinite; }
+  @keyframes era-spin { to { rotate: 1turn; } }
+  /* the panel covers what is still in the slot; LED and name sit on the panel */
+  .led, .name { position: relative; z-index: 2; }
+  .led {
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: calc(0.75rem - var(--d) + var(--peek)); /* up into the panel, over the hidden half of the disc */
+    border-radius: 50%;
+    background: var(--c-remote-lo);
+    border: 1px solid var(--c-remote-edge);
+  }
+  .opt:has(:checked) .led { background: var(--era-accent); box-shadow: 0 0 6px var(--era-accent); }
+  .name {
+    margin-top: 0.375rem;
+    color: var(--c-flash);
+    opacity: 0.72;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .opt:has(:checked) .name { opacity: 1; }
+  .opt:has(:focus-visible) .name { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+
+  /* one plain sentence for the chosen era; all of them share one cell, so the longest sets the height and
+     choosing another era never moves the page below */
+  .says { display: grid; margin-top: 0.75rem; max-width: 42rem; }
+  .now { grid-area: 1 / 1; visibility: hidden; }
+  .era-skin:has([value='covers']:checked) [data-for='covers'],
+  .era-skin:has([value='first-singles']:checked) [data-for='first-singles'],
+  .era-skin:has([value='projects']:checked) [data-for='projects'],
+  .era-skin:has([value='ltf']:checked) [data-for='ltf'],
+  .era-skin:has([value='halo']:checked) [data-for='halo'] { visibility: visible; }
+
+  @media (prefers-reduced-motion: reduce) { .opt .disc { transition: none; animation: none; } }
+  :global(html[data-calm]) .era-skin .disc { animation: none; }
+</style>

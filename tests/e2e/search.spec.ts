@@ -26,8 +26,8 @@ test.describe('search dialog', () => {
     await expect(key).toBeFocused();
   });
 
-  test('finds a song, groups the results, moves with the arrows and opens with Enter', async ({ page }) => {
-    const { foreign, errors } = watch(page, 'http://localhost:4321');
+  test('finds a song, groups the results, moves with the arrows and opens with Enter', async ({ page, baseURL }) => {
+    const { foreign, errors } = watch(page, new URL(baseURL!).origin);
     await page.goto('/');
     await page.keyboard.press('/');
     await box(page).fill('same la');

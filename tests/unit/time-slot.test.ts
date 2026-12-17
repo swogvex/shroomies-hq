@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { isBassfluff, slotFor } from '../../src/lib/time-slot';
+import { eraIds } from '../../src/lib/discography';
 
 describe('slotFor', () => {
   it('follows the four slot boundaries', () => {
@@ -27,6 +28,20 @@ describe('slotFor', () => {
       new Function(...Object.keys(env), src)(...Object.values(env));
       expect(html.dataset.slot, `hour ${hour}`).toBe(slotFor(hour));
       expect('bassfluff' in html.dataset, `bassfluff at ${hour}`).toBe(isBassfluff(hour));
+    }
+  });
+
+  it('applies a stored era skin from eraIds before first paint, and nothing else', () => {
+    const src = readFileSync(new URL('../../public/init.js', import.meta.url), 'utf8');
+    for (const era of [...eraIds, 'bogus', null]) {
+      const html = { dataset: {} as Record<string, string> };
+      const env = {
+        document: { documentElement: html },
+        localStorage: { getItem: (k: string) => (k === 'shq:era' ? era : null) },
+        matchMedia: () => ({ matches: false }),
+      };
+      new Function(...Object.keys(env), src)(...Object.values(env));
+      expect(html.dataset.era, String(era)).toBe(era && (eraIds as readonly string[]).includes(era) ? era : undefined);
     }
   });
 });
