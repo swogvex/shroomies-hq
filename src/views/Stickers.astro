@@ -3,6 +3,7 @@
 // Nothing leaves the browser: the backup code is the only way to carry the album elsewhere.
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import EraSkin from '../components/EraSkin.astro';
 import { t, type Locale } from '../i18n';
 import { published } from '../lib/music';
 
@@ -64,6 +65,10 @@ const data = JSON.stringify({ eras, strings, locale }).replace(/</g, '\\u003c');
         </section>
       ))
     }
+
+    <section class="skin js-only" aria-label={t(locale, 'era.skin')}>
+      <EraSkin locale={locale} />
+    </section>
 
     <section class="backup js-only" aria-labelledby="backup-title">
       <h2 id="backup-title" class="series-title">{t(locale, 'stickers.backupTitle')}</h2>
@@ -165,7 +170,11 @@ const data = JSON.stringify({ eras, strings, locale }).replace(/</g, '\\u003c');
     writeJSON('stickers', all.stickers);
     writeJSON('visits', all.visits);
     writeJSON('stickers-seen', all.opened);
-    if (all.era) write('era', all.era);
+    if (all.era) {
+      write('era', all.era);
+      document.documentElement.dataset.era = all.era;
+      dispatchEvent(new Event('shq:era')); // the era switch on this page follows
+    }
     shownNew = new Set();
     render();
     say.textContent = fill(s.restored!, { n: Object.keys(all.stickers).length, total: slots.length });
