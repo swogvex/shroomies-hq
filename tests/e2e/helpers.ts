@@ -18,3 +18,16 @@ export function watch(page: Page, origin: string) {
 export function axe(page: Page) {
   return new AxeBuilder({ page }).exclude('[data-sticker-pop]');
 }
+
+/** Opens `path` with the clock at noon UTC on the day the site was built (not today: a build just before midnight UTC
+ *  and a test just after it would ask for a day the page does not hold). Returns that day as YYYY-MM-DD. */
+export async function atBuildNoon(page: Page, path: string) {
+  await page.goto(path);
+  const days = await page.locator('[data-days] [data-day]').evaluateAll((els) => [...new Set(els.map((e) => (e as HTMLElement).dataset.day!))].sort());
+  const build = days[1]!; // the page holds [yesterday, build day, tomorrow]
+  await page.clock.setFixedTime(new Date(`${build}T12:00:00Z`));
+  await page.goto(path);
+  return build;
+}
+
+export const nextDay = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
