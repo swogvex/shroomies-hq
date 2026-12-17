@@ -66,3 +66,24 @@ test('without JavaScript the album says where it lives', async ({ browser }) => 
   await expect(page.locator('[data-slot-id]')).toHaveCount(24);
   await page.close();
 });
+
+test('the fan card is drawn in the browser, in the era skin, and saves as a PNG', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('shq:stickers', JSON.stringify({ flash: '2026-12-01', wub: '2026-12-02' }));
+    localStorage.setItem('shq:era', 'ltf');
+  });
+  const requests: string[] = [];
+  page.on('request', (r) => r.method() !== 'GET' && requests.push(r.url()));
+  await page.goto('/stickers/');
+  await page.getByLabel('Your song').selectOption('PRETTY4U');
+  await page.getByRole('button', { name: 'Make my fan card' }).click();
+  const canvas = page.getByRole('img', { name: /Fan card: 2 of \d+ stickers, song PRETTY4U/ });
+  await expect(canvas).toBeVisible();
+  // the LOVER TOFU FRUIT green behind the case
+  const pixel = await canvas.evaluate((c: HTMLCanvasElement) => [...c.getContext('2d')!.getImageData(540, 235, 1, 1).data].slice(0, 3));
+  expect(pixel[1]).toBeGreaterThan(pixel[0]! + 40);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save image' }).click();
+  expect((await download).suggestedFilename()).toBe('shroomies-fan-card.png');
+  expect(requests).toEqual([]); // nothing uploaded
+});
