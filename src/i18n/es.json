@@ -473,5 +473,6 @@
   "og.altJournal": "Diario: {title}",
   "og.altSince": "{n} días desde el último lanzamiento de Tiffany Day, {title}",
   "og.altWall": "Deja una nota para Tiff en el muro de fans de Shroomies HQ",
-  "og.altAura": "La lectura del aura en Shroomies HQ: ¿qué era de Tiffany Day eres tú?"
+  "og.altAura": "La lectura del aura en Shroomies HQ: ¿qué era de Tiffany Day eres tú?",
+  "wall.deleteError": "No se ha borrado nada: el muro no responde. Vuelve a probar en un momento."
 }
