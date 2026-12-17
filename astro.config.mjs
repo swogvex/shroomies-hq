@@ -24,7 +24,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        "connect-src 'self'",
+        "connect-src 'self' https://vercel-insights.com https://*.vercel-insights.com", // Speed Insights
         'frame-src https://open.spotify.com https://www.youtube-nocookie.com',
         'media-src https://audio-ssl.itunes.apple.com', // Apple's 30-second previews, requested only when play is pressed
         "object-src 'none'",

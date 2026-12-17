@@ -25,6 +25,7 @@
   "dependencies": {
     "@astrojs/vercel": "11.0.22",
     "@neondatabase/serverless": "1.2.2",
+    "@vercel/speed-insights": "^2.1.1",
     "astro": "7.4.13"
   },
   "devDependencies": {
