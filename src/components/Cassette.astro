@@ -18,7 +18,8 @@ const total = tape.tracks.reduce((s, tr) => s + (tr.durationMs ?? 0), 0);
 const length = [30, 46, 60, 90, 120].find((c) => c * 60_000 >= total) ?? 120;
 ---
 
-<a class:list={['cassette', `cassette-${variant}`]} href={localePath(`/music/mixtapes/${tape.id}/`, locale)}>
+<!-- the slot stays put and takes the hover, so the tape can lift and straighten without slipping off the pointer -->
+<span class="tape-slot"><a class:list={['cassette', `cassette-${variant}`]} href={localePath(`/music/mixtapes/${tape.id}/`, locale)}>
   <span class="label">
     <span class="label-top">
       <span class="side" aria-hidden="true">A</span>
@@ -37,7 +38,7 @@ const length = [30, 46, 60, 90, 120].find((c) => c * 60_000 >= total) ?? 120;
     </span>
   </span>
   <span class="foot" aria-hidden="true"><span class="screw" /></span>
-</a>
+</a></span>
 
 <style>
   .cassette {
@@ -175,13 +176,14 @@ const length = [30, 46, 60, 90, 120].find((c) => c * 60_000 >= total) ?? 120;
   }
   .screw { position: absolute; left: 50%; top: 18%; width: 2.6cqi; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle, #4a4b55 0 30%, #c9cbd6 32%); }
 
-  .cassette:hover, .cassette:focus-visible { rotate: 0deg; translate: 0 -4px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 8px 10px 0 var(--shadow); }
-  .cassette:is(:hover, :focus-visible) .hub { animation: spin 1.4s linear infinite; }
+  .tape-slot { display: block; min-width: 0; }
+  .tape-slot:hover > .cassette, .cassette:focus-visible { rotate: 0deg; translate: 0 -4px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 8px 10px 0 var(--shadow); }
+  :where(.tape-slot:hover > .cassette, .cassette:focus-visible) .hub { /* low specificity: calm mode still stops it */ animation: spin 1.4s linear infinite; }
   html[data-calm] .cassette { rotate: none; }
   html[data-calm] .cassette .hub { animation: none; }
   @media (prefers-reduced-motion: reduce) {
     .cassette { rotate: none; }
-    .cassette:is(:hover, :focus-visible) { translate: none; }
+    :is(.tape-slot:hover > .cassette, .cassette:focus-visible) { translate: none; }
     .cassette .hub { animation: none !important; }
   }
   @keyframes spin { to { rotate: 360deg; } }

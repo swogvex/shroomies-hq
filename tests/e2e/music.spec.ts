@@ -170,3 +170,28 @@ test('choosing an era tab never scrolls the tab row and cuts the tab tops', asyn
     expect(await page.locator('[data-tabs]').evaluate((e) => [e.scrollTop, e.scrollHeight - e.clientHeight])).toEqual([0, 0]);
   }
 });
+
+test('a pointer resting on the very foot of a CD or a tape keeps it out, with no flicker', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1400 });
+  await page.goto('/music/');
+  const cd = page.locator('#era-halo .cd a').first();
+  const box = (await cd.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height - 2); // where the pull-out first starts
+  const states: boolean[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(150);
+    states.push(await cd.evaluate((a) => a.matches(':hover')));
+  }
+  expect(states.slice(2)).toEqual(Array(6).fill(true)); // once out, it stays out
+
+  const tape = page.locator('.cassette').first();
+  await tape.scrollIntoViewIfNeeded();
+  const t = (await tape.boundingBox())!;
+  await page.mouse.move(t.x + t.width / 2, t.y + t.height - 1);
+  const lifted: string[] = [];
+  for (let i = 0; i < 6; i++) {
+    await page.waitForTimeout(150);
+    lifted.push(await tape.evaluate((a) => getComputedStyle(a).translate));
+  }
+  expect(new Set(lifted.slice(2)).size).toBe(1); // settled, not bouncing
+});
