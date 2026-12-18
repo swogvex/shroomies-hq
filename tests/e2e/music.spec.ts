@@ -24,6 +24,13 @@ for (const theme of ['original', 'dark'] as const) {
   });
 }
 
+test('the song of the day row keeps AA contrast, whatever the date', async ({ page }) => {
+  await page.goto('/music/halo/');
+  await page.locator('.tracks li').first().evaluate((li) => li.classList.add('today'));
+  const { violations } = await axe(page).include('.tracks').analyze();
+  expect(violations).toEqual([]);
+});
+
 test('era tabs show one shelf at a time and work by keyboard', async ({ page }) => {
   await page.goto('/music/');
   const halo = page.getByRole('tab', { name: /HALO/ });

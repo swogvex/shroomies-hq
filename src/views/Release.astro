@@ -253,6 +253,7 @@ const jsonLd = {
   .today .today-chip { display: inline-block; }
   .lyrics { flex: none; font-size: var(--fs-small); color: var(--c-flash); }
   .dur { flex: none; min-width: 2.75rem; text-align: end; font: 400 1.25rem var(--font-lcd); color: #9a9cab; }
+  .tracks li:is(.today, :target) .dur { color: var(--c-remote-label); } /* #9a9cab is 4.32:1 on the blue row */
   .note { font-size: var(--fs-small); color: var(--muted); }
 
   .pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 0.75rem; }
