@@ -1,7 +1,7 @@
 ---
 title: Privacidad
 description: Cómo trata Shroomies HQ tus datos. Sin cookies, sin cuentas, sin rastreo.
-summary: Sin cookies, sin cuentas, sin rastreo. Tus ajustes se quedan en tu navegador. El muro de fans, cuando abra, guardará solo lo que tú decidas escribir, y podrás borrarlo.
+summary: Sin cookies, sin cuentas, sin rastreo. Tus ajustes se quedan en tu navegador. El muro de fans guarda solo lo que tú decides escribir, y puedes borrarlo.
 updated: 2026-12-18
 draft: false
 ---
@@ -14,9 +14,10 @@ El responsable del tratamiento es **swogvex**, que lleva esta web desde España.
 
 Algunas cosas que eliges se guardan en tu propio navegador (`localStorage`), nunca en una cookie y nunca se nos envían:
 
-- tu tema (Original, Claro u Oscuro) y el modo calma;
+- tu tema (Original, Claro u Oscuro), el color de era que elijas y el modo calma;
 - las canciones a las que ya te ha llevado *Sorpréndeme*, para no repetirlas;
-- más adelante: las pegatinas que encuentres, tu racha y tu progreso.
+- tu álbum de pegatinas, los días que has entrado (para tu racha), la moneda de hoy en el pozo del eco y tu última lectura del aura;
+- en el muro de fans: un código al azar para este dispositivo, las reacciones que has dado y las notas que has enviado desde él. Una nota que aún estás escribiendo se guarda solo hasta que cierras la pestaña.
 
 Puedes borrarlas cuando quieras limpiando los datos de esta web en tu navegador. Como solo sirven para que funcione lo que tú usas, no hace falta ningún aviso de consentimiento. **No usamos cookies.**
 
@@ -30,9 +31,9 @@ Para saber qué páginas se leen y lo rápido que cargan, usamos **Vercel Web An
 
 El reproductor de la web usa los avances oficiales de 30 segundos de Apple Music. No se carga nada hasta que pulsas play; entonces tu navegador pide el audio directamente a Apple, que recibe tu dirección IP como en cualquier visita a una web. Si una canción no tiene avance, se usa el reproductor oficial de Spotify (o YouTube en algún vídeo), que también se carga solo al pulsar; a partir de ese momento esos servicios pueden poner sus propias cookies y recoger datos según sus propias políticas de privacidad.
 
-## El muro de fans (abre pronto)
+## El muro de fans
 
-Cuando abra el muro, esto es lo que pasará con tu nota:
+Cuando envías una nota, esto es lo que pasa con ella:
 
 - **Se guarda:** el texto de la nota, un apodo opcional, un país opcional, el estilo de la nota y el idioma.
 - **Nunca se pide:** email, nombre real, edad ni cuenta.

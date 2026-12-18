@@ -1,7 +1,7 @@
 ---
 title: Privacy
 description: How Shroomies HQ handles your data. No cookies, no accounts, no tracking.
-summary: No cookies, no accounts, no tracking. Your settings stay in your browser. The fan wall, when it opens, keeps only what you choose to write, and you can delete it.
+summary: No cookies, no accounts, no tracking. Your settings stay in your browser. The fan wall keeps only what you choose to write, and you can delete it.
 updated: 2026-12-18
 draft: false
 ---
@@ -14,9 +14,10 @@ The data controller is **swogvex**, who runs this site from Spain. Contact: [git
 
 Some choices are saved in your own browser (`localStorage`), never in a cookie and never sent to us:
 
-- your theme (Original, Light or Dark) and calm mode;
+- your theme (Original, Light or Dark), the era colour you picked and calm mode;
 - the songs *Surprise me* has already sent you to, so it doesn't repeat them;
-- later on: the stickers you find, your streak and your progress.
+- your sticker album, the days you visited (for your streak), today's coin in the echo well and your last aura reading;
+- on the fan wall: a random code for this device, the reactions you gave and the notes you sent from it. A note you are still writing is kept only until you close the tab.
 
 You can remove them at any time by clearing this site's data in your browser. Because they only make the features you use work, no consent banner is needed. **We don't use cookies.**
 
@@ -30,9 +31,9 @@ To know which pages people read and how fast they load, we use **Vercel Web Anal
 
 The site's player uses Apple Music's official 30-second previews. Nothing loads until you press play; then your browser asks Apple for the audio directly, and Apple receives your IP address as it would on any website visit. When a song has no preview, the official Spotify player (or YouTube for a video) is used instead, and it also loads only when you press play; from then on those services may set their own cookies and collect data under their own privacy policies.
 
-## The fan wall (opening soon)
+## The fan wall
 
-When the wall opens, this is what happens with your note:
+When you send a note, this is what happens with it:
 
 - **Stored:** the note text, an optional nickname, an optional country, the note style and the language.
 - **Never asked:** email, real name, age or an account.
