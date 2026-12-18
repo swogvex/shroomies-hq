@@ -25,9 +25,20 @@ const filters = [{ id: 'all', to: localePath('/journal/', locale), on: !filter &
 
 const title = slug && entry ? `${entry.data.title} · ${t(locale, 'journal.title')}` : t(locale, 'journal.title');
 const description = slug && entry ? summary(entry.body ?? '').slice(0, 160) : t(locale, 'journal.description');
+const articleLd = slug && entry && {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  datePublished: entry.data.date,
+  inLanguage: locale,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  author: { '@type': 'Person', name: 'swogvex' },
+  isPartOf: { '@type': 'WebSite', name: 'Shroomies HQ', url: Astro.site!.href },
+};
 ---
 
 <Base title={title} description={description} og={slug && entry ? { kind: 'journal', title: entry.data.title, date: entry.data.date, type: entry.data.type } : undefined}>
+  {articleLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleLd)} />}
   <div class:list={['journal', { 'is-entry': slug }]}>
     <header class="journal-head">
       <div>

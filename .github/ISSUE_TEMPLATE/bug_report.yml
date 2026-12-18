@@ -1,0 +1,48 @@
+name: Bug report
+description: Something on the site is broken, wrong or hard to use.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks! Security problems go to SECURITY.md, never here. Please don't paste anyone's wall note or personal data.
+  - type: input
+    id: url
+    attributes:
+      label: Page
+      description: The address of the page where it happens.
+      placeholder: https://shroomieshq.xyz/music/
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: "1. Open the remote\n2. Press next track\n3. …"
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options: [Something looks or works wrong, Wrong release or tour data, Accessibility barrier, Typo or translation, Other]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari · Windows 11, Firefox 133
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options: [Original, Light, Dark, Not sure]
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshot or recording
+      description: Drag files here if you have one.

@@ -1,0 +1,19 @@
+name: Idea
+description: Something you would love to see or do on the site.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do on the site?
+      description: Describe the moment, not the code. Why would it make your visit better?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Links to official sources, examples, sketches.
+  - type: markdown
+    attributes:
+      value: The site never hosts audio or lyrics, never claims to be official and adds nothing that tracks visitors, so ideas that need those can't happen.

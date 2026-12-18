@@ -26,6 +26,17 @@ const locale = (Astro.currentLocale ?? 'en') as Locale;
 const path = Astro.url.pathname;
 const card: OgCard = og ?? { kind: 'default', title: title.split(' · ')[0]! };
 const ogLocale = { en: 'en_US', es: 'es_ES' } as const;
+// Vercel serves these from our own domain (cookieless); outside production builds the paths 404
+const vercelInsights = process.env.VERCEL_ENV === 'production';
+// the site itself, on the two home pages only; never an Organization that could pass for her (19-quality)
+const websiteLd = path === localePath('/', locale) && {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Shroomies HQ',
+  url: new URL(path, Astro.site).href,
+  inLanguage: locale,
+  description,
+};
 ---
 
 <!doctype html>
@@ -65,6 +76,9 @@ const ogLocale = { en: 'en_US', es: 'es_ES' } as const;
     }
     <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#ededea" />
+    {websiteLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(websiteLd)} />}
+    {vercelInsights && <script is:inline defer src="/_vercel/insights/script.js"></script>}
+    {vercelInsights && <script is:inline defer src="/_vercel/speed-insights/script.js"></script>}
   </head>
   <body>
     <a class="skip-link" href="#main">{t(locale, 'a11y.skip')}</a>
