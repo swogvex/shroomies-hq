@@ -45,7 +45,8 @@ export async function ipHash(ip: string): Promise<string> {
 
 export const deviceHash = (device: string) => hmac(env('DEVICE_HASH_SECRET'), device);
 
-export const LIMITS = { note: 3, react: 60, report: 20, delete: 20 } as const;
+// noteReport: one report per connection per note per day (keyed by IP hash + note id, gone with the daily clean-up)
+export const LIMITS = { note: 3, react: 60, report: 20, noteReport: 1, delete: 20 } as const;
 export type Bucket = keyof typeof LIMITS;
 
 /** Counts one use and says whether it is still within today's limit. */

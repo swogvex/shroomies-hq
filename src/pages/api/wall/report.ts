@@ -1,4 +1,5 @@
-// One report per device per note; the third report hides an approved note until the owner looks at it.
+// One report per device and per connection (each day) per note; the third report hides an approved note until the owner
+// looks at it. The device id is made by the browser, so the connection check stops one person forging devices to hide a note.
 import type { APIRoute } from 'astro';
 import { db, deviceHash, fail, ipHash, json, readBody, spend } from '../../../lib/wall/server';
 import { parseReport } from '../../../lib/wall/validate';
@@ -12,7 +13,9 @@ export const POST: APIRoute = async ({ request, clientAddress, site }) => {
   const r = parseReport(read.body);
   if (!r) return json({ error: 'invalid' }, 400);
   try {
-    if (!(await spend(await ipHash(clientAddress), 'report'))) return json({ reason: 'limit' }, 429);
+    const ip = await ipHash(clientAddress);
+    if (!(await spend(ip, 'report'))) return json({ reason: 'limit' }, 429);
+    if (!(await spend(`${ip}:${r.noteId}`, 'noteReport'))) return json({ ok: true }, 202); // same answer as a counted report
     await db()`
       with added as (
         insert into reports (note_id, device_hash)
