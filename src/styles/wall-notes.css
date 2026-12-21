@@ -170,7 +170,7 @@
 
   /* ---- tape: a page torn from a spiral notebook, its holes down the side, ruled lines under the writing ---- */
   .wall-note[data-style='tape'] {
-    --w: 11.5;
+    --w: 12; /* 12, not 11.5: room for four 24px reaction keys right of the margin line */
     --paper-bg:
       linear-gradient(90deg, transparent calc(1.5 * var(--u)), color-mix(in srgb, var(--c-aura) 55%, transparent) calc(1.5 * var(--u)) calc(calc(1.5 * var(--u)) + 1.5px), transparent 0),
       var(--c-flash);
@@ -255,19 +255,21 @@
     display: flex;
     justify-content: space-between; /* each key as wide as its count, so 12K never runs into the next one */
     flex-wrap: nowrap; /* always one row: the narrowest paper (9 --u inside) still holds four short counts */
-    gap: calc(0.125 * var(--u));
     margin-top: calc(0.125 * var(--u));
+    margin-inline: calc(-0.5 * var(--u)); /* borrows the paper's side padding so four 24px keys fit on a phone */
     padding-top: calc(0.25 * var(--u));
     border-top: 1.5px dashed color-mix(in srgb, currentColor 28%, transparent);
   }
+  .wall-note[data-style='tape'] .reacts { margin-inline: calc(-0.375 * var(--u)) calc(-0.75 * var(--u)); } /* starts just right of the red margin line */
   .wall-note .react {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: calc(0.125 * var(--u));
-    min-width: calc(1.75 * var(--u));
-    min-height: calc(2.125 * var(--u));
+    /* WCAG 2.5.8: 24px keys; a quarter of the row when a 320px phone has no room for four */
+    min-width: max(calc(1.75 * var(--u)), min(24px, 25%));
+    min-height: max(calc(2.125 * var(--u)), 24px);
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -297,7 +299,7 @@
   .wall-note :is(.react, .more, .report):focus-visible { outline: 2px solid var(--c-strobe); outline-offset: 1px; }
   .wall-note:is([data-style='cutout'], [data-style='week']) :is(.react, .more):focus-visible { outline-color: var(--c-lemon); }
 
-  .wall-note .more { flex: none; margin-inline-start: auto; min-width: calc(1.75 * var(--u)); min-height: calc(1.75 * var(--u)); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 700 calc(1.125 * var(--u)) / 1 var(--font-body); cursor: pointer; }
+  .wall-note .more { flex: none; margin-inline-start: auto; min-width: max(calc(1.75 * var(--u)), 24px); min-height: max(calc(1.75 * var(--u)), 24px); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 700 calc(1.125 * var(--u)) / 1 var(--font-body); cursor: pointer; }
   .wall-note .more:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
   .wall-note .menu { position: absolute; right: 0; top: calc(100% + calc(0.25 * var(--u))); z-index: 2; padding: calc(0.25 * var(--u)); background: var(--c-flash); border: var(--border) solid var(--c-ink); box-shadow: 3px 3px 0 var(--c-ink); }
   .wall-note .report { min-height: calc(2.5 * var(--u)); padding: 0 calc(0.75 * var(--u)); border: 0; background: none; color: var(--c-ink); font: 700 calc(0.875 * var(--u)) var(--font-body); white-space: nowrap; cursor: pointer; }
