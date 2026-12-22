@@ -73,3 +73,9 @@ test('the kit page is not indexed, has no axe violations and no CSP errors', asy
   expect(violations).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('the live site does not convert images on request', async ({ request }) => {
+  const card = await request.get('/og/gallery.png');
+  expect(card.status()).toBe(200); // the file exists, so a 404 below means the converter is closed
+  expect((await request.get('/_image/?href=/og/gallery.png&w=99&f=webp')).status()).toBe(404);
+});
