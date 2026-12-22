@@ -7,6 +7,7 @@ export type Room = {
   room: string;
   contentKey: 'la' | 'wichita' | 'dorm' | 'backstage';
   chip: string;
+  title: { en: string; es: string };
   defaultState: string;
   slotToState: Record<Slot, string>;
   states: { id: string; label: { en: string; es: string }; time: string }[];
@@ -15,6 +16,10 @@ export type Room = {
   mobileStart: number;
   hotspots: Hotspot[];
 };
+
+/** The rooms in the order of the era bar. LA '26 is the default one: it lives at /room/. */
+export const roomOrder = ['wichita-2017', 'dorm-2021', 'la-2026', 'backstage-halo'] as const;
+export const roomPath = (id: string) => (id === 'la-2026' ? '/room/' : `/room/${id}/`);
 
 /** The light a visitor sees first: their time slot's state. */
 export const stateFor = (room: Pick<Room, 'slotToState' | 'defaultState'>, slot: string | undefined) =>
@@ -37,6 +42,16 @@ export const overlayShown = (t: Toggle, state: string, on: boolean) => on !== li
 
 /** "Wub": the radio switched on after midnight on the visitor's real clock (not the chosen light), before morning. */
 export const afterMidnight = (hour: number) => hour < 6;
+
+/**
+ * Whether using an object gives its sticker. `n`: times it was used; `on`: the toggle it moves, if any, is now on.
+ * Two wait for their moment: the LA radio (after midnight) and the backstage controller (while the show is on).
+ */
+export function earns(h: Pick<Hotspot, 'unlock' | 'clicks'>, now: { n: number; on: boolean; state: string; hour: number }): boolean {
+  if (h.unlock === 'room-la-radio-night') return now.on && afterMidnight(now.hour);
+  if (h.unlock === 'room-backstage-controller') return now.on && now.state === 'show';
+  return !!h.unlock && now.n >= h.clicks;
+}
 
 /** Hotspots smallest first, so a small object that overlaps a big one is drawn on top and takes the click. */
 export const byArea = (hs: readonly Hotspot[]) => [...hs].sort((a, b) => a.rect[2] * a.rect[3] - b.rect[2] * b.rect[3]);

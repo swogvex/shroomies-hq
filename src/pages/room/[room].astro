@@ -1,0 +1,9 @@
+---
+import Room from '../../views/Room.astro';
+import { roomOrder } from '../../lib/room';
+
+// LA '26 is the default room, at /room/ (index.astro)
+export const getStaticPaths = () => roomOrder.filter((id) => id !== 'la-2026').map((id) => ({ params: { room: id }, props: { id } }));
+---
+
+<Room id={Astro.props.id} />

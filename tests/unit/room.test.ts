@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml'; // comes with Vite (and so with Vitest); the site reads the same files through Astro
-import { afterMidnight, byArea, nextState, overlayShown, stateFor, type Room } from '../../src/lib/room';
+import { afterMidnight, byArea, earns, nextState, overlayShown, roomOrder, stateFor, type Room } from '../../src/lib/room';
 import { LIVE_RULES } from '../../src/lib/stickers';
 
 const dir = new URL('../../src/assets/rooms/', import.meta.url);
@@ -34,6 +34,22 @@ describe('room rules', () => {
 
   it('counts after midnight as 00:00–05:59 on the real clock', () => {
     expect([23, 0, 5, 6].map(afterMidnight)).toEqual([false, true, true, false]);
+  });
+
+  it('gives a sticker after the clicks it wants, and at the right moment for the radio and the controller', () => {
+    const now = { n: 1, on: true, state: 'doors', hour: 12 };
+    expect(earns({ unlock: null, clicks: 1 }, now)).toBe(false);
+    expect([1, 2, 3].map((n) => earns({ unlock: 'room-dorm-bunny', clicks: 3 }, { ...now, n }))).toEqual([false, false, true]);
+    const radio = { unlock: 'room-la-radio-night', clicks: 1 };
+    expect([earns(radio, now), earns(radio, { ...now, hour: 1 }), earns(radio, { ...now, hour: 1, on: false })]).toEqual([false, true, false]);
+    const decks = { unlock: 'room-backstage-controller', clicks: 1 };
+    expect([earns(decks, now), earns(decks, { ...now, state: 'show' }), earns(decks, { ...now, state: 'show', on: false })]).toEqual([false, true, false]);
+  });
+
+  it('has the four rooms in the era bar, and an object for every room sticker', () => {
+    expect([...roomOrder].sort()).toEqual([...rooms].sort());
+    const given = rooms.flatMap((r) => load(r).hotspots.map((h) => h.unlock));
+    expect([...rules].filter((r) => r.startsWith('room-') && !given.includes(r))).toEqual([]);
   });
 
   it('puts the smallest object on top', () => {
