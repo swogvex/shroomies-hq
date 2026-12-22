@@ -474,5 +474,18 @@
   "og.altSince": "{n} days since the last Tiffany Day release, {title}",
   "og.altWall": "Leave a note for Tiff on the Shroomies HQ fan wall",
   "og.altAura": "The aura reading on Shroomies HQ: which Tiffany Day era are you?",
-  "wall.deleteError": "Nothing was deleted: the wall isn't answering. Try again in a moment."
+  "wall.deleteError": "Nothing was deleted: the wall isn't answering. Try again in a moment.",
+  "room.title": "Tiff’s room · Shroomies HQ (fan site)",
+  "room.description": "Step into Tiff’s room in four lights: click the objects for today’s song, the journal, the music and hidden stickers.",
+  "room.skip": "Skip to the objects as a list",
+  "room.alt": "{room}, drawn in 3D at the chosen time of day",
+  "room.chip": "{time} · {n} / {total} stickers",
+  "room.light": "Light",
+  "room.close": "Close",
+  "room.watchDay": "Watch the day",
+  "room.watchNight": "Watch the night",
+  "room.showObjects": "Show objects",
+  "room.listButton": "Objects as a list",
+  "room.listTitle": "Everything in the room",
+  "room.mobile": "Best on a computer. Here: a cropped room, same objects, same stickers."
 }

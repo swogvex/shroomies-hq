@@ -1,0 +1,7 @@
+---
+import Room from '../../views/Room.astro';
+import room from '../../assets/rooms/la-2026/la-2026.json';
+import type { Room as RoomData } from '../../lib/room';
+---
+
+<Room room={room as unknown as RoomData} />
