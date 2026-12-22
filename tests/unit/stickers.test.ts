@@ -5,7 +5,7 @@ const known = new Set(['flash', 'start-over', 'real-gold', 'wub']);
 const eras = new Set(['halo', 'ltf']);
 const album = [
   { id: 'flash', unlock: 'first-visit' },
-  { id: 'wub', unlock: 'room-la-radio-night' }, // a room rule: no hint until the room ships
+  { id: 'covers-years', unlock: 'room-wichita-guitar' }, // a room not built yet: no hint until it ships
   { id: 'start-over', unlock: 'song-of-day-listened' },
 ];
 const p = (o: Partial<Progress> = {}): Progress => ({ stickers: {}, visits: [], era: null, opened: [], ...o });
