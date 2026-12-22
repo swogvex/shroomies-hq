@@ -141,18 +141,18 @@ export const collections = {
   gallery: defineCollection({
     loader: many('gallery'),
     schema: z.object({
-      title: z.string(),
+      title: bilingual,
       order: z.number().int(),
-      intro: z.string(),
+      intro: bilingual,
       photos: z
         .array(
           z.object({
-            file: z.string(),
+            file: z.string(), // inside src/assets/photos/
             alt: bilingual,
-            context: z.string().optional(),
+            caption: bilingual, // the handwritten line on the print
             date: partialDate.optional(),
             place: z.string().optional(),
-            photographer: z.string().nullable(), // null = unknown
+            photographer: z.string().optional(),
             permission: z.enum(['sessions', 'live', 'artwork', 'video-social']),
           }),
         )

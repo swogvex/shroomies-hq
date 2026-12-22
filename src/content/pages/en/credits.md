@@ -2,7 +2,7 @@
 title: Credits
 description: Who and what made Shroomies HQ, from the artist and the photographers to the data, the typefaces and the tools.
 summary: The music, photos and artwork are Tiffany Day's and her collaborators'. This site is a fan's thank-you.
-updated: 2026-11-26
+updated: 2026-12-22
 draft: false
 ---
 
@@ -12,7 +12,7 @@ Everything this site celebrates is the work of **Tiffany Day** and the people sh
 
 ## Covers and photos
 
-Release covers come from the [Cover Art Archive](https://coverartarchive.org/) and are shown with written permission. Photos of the artist appear with written permission, each with its photographer's credit next to it.
+Release covers come from the [Cover Art Archive](https://coverartarchive.org/) and are shown with written permission. Photos of the artist appear with written permission. If one of them is yours and you want your name next to it, or want it gone, write to us and we'll do it right away.
 
 ## Data
 
