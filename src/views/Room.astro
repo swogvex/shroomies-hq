@@ -1,0 +1,335 @@
+---
+// 04 · Tiff's Room (10-spec-room, art in docs/design/rooms/v2/). One rendered picture per light state, cross-faded; toggle
+// overlays on top; one real <button> per object, clickable only on its silhouette. The list under the scene holds the
+// same objects with the same actions and stickers, and is all there is without JS.
+import type { ImageMetadata } from 'astro';
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PlayerGate from '../components/PlayerGate.astro';
+import { localePath, t, type Locale } from '../i18n';
+import { anniversaries, formatDate } from '../lib/dates';
+import { lcdText } from '../lib/lcd';
+import { allShows, discography, journal, listenFor, published, songsOfDays } from '../lib/music';
+import { nextShow } from '../lib/portal';
+import { byArea, type Room } from '../lib/room';
+
+interface Props {
+  room: Room;
+}
+
+const { room } = Astro.props;
+const locale = (Astro.currentLocale ?? 'en') as Locale;
+const copy = (await getEntry('room-hints', 'room-hints'))!.data.rooms[room.contentKey]!;
+const site = (await getEntry('site', 'site'))!.data;
+
+// the pictures, served as they are (hashed, never re-encoded): <state>[.<toggle>][-1160].webp
+const files = import.meta.glob<ImageMetadata>('../assets/rooms/*/*.webp', { eager: true, import: 'default' });
+const pic = (name: string) => {
+  const big = files[`../assets/rooms/${room.room}/${name}.webp`];
+  const small = files[`../assets/rooms/${room.room}/${name}-1160.webp`];
+  if (!big || !small) throw new Error(`room ${room.room}: missing ${name}.webp or ${name}-1160.webp`);
+  return { src: small.src, srcset: `${small.src} 1160w, ${big.src} 1920w` };
+};
+// the drawn width of the scene: the page column on computers, a full-height scene that pans on phones (see the CSS)
+const sizes = '(max-width: 47.99rem) calc(min(72vh, 100vh - 16rem) * 1.6744), min(100vw - 2rem, calc((100vh - 288px) * 1.6744))';
+const slotsOf = (state: string) => Object.entries(room.slotToState).filter(([, s]) => s === state).map(([slot]) => slot).join(' ');
+
+const hotspots = byArea(room.hotspots).map((h, i) => {
+  const c = copy[h.id];
+  if (!c) throw new Error(`room-hints.md: no copy for ${room.contentKey}.${h.id}`);
+  const [x, y, w, h2] = h.rect;
+  const link = h.action.startsWith('link:') ? localePath(h.action.slice(5), locale) : null;
+  return {
+    ...h,
+    z: room.hotspots.length - i, // smallest on top
+    name: c.title[locale],
+    hint: c.hint[locale],
+    line: c.line[locale],
+    cta: c.cta?.[locale],
+    link: link === localePath('/gallery/', locale) ? null : link, // the gallery ships in M10: until then the note only
+    // where the tooltip and the note sit, worked out here so the CSS needs no inline style (CSP)
+    tag: y < 120 ? 'below' : 'above',
+    align: x < 150 ? 'start' : x + w > 1290 ? 'end' : 'center',
+    small: Math.min(w, h2) < 60,
+  };
+});
+
+// today's song (radio) and today's three things (phone), for the day either side too; local-day.ts shows the visitor's day
+const releases = await discography();
+const songs = await songsOfDays();
+const days = Object.keys(songs);
+const buildDay = days[1]!;
+const shows = await allShows();
+const newest = (await journal(locale))[0];
+const perDay = days.map((day) => {
+  const song = songs[day]!;
+  return { day, song, release: releases.find((r) => r.slug === song.release)!, listen: listenFor(releases, song), anniversary: anniversaries(releases, day, 0)[0], show: nextShow(shows, day) };
+});
+
+const state0 = room.states.find((s) => s.id === room.defaultState)!; // what a page without JS shows
+const total = (await getCollection('stickers', published)).length;
+const data = JSON.stringify(room).replace(/</g, '\\u003c');
+const chipCount = t(locale, 'room.chip', { time: '\u0000', n: '\u0001', total: '\u0002' });
+---
+
+<Base title={t(locale, 'room.title')} description={t(locale, 'room.description')}>
+  <section class="room-page" data-room-root>
+    <script type="application/json" data-room-data set:html={data} />
+    <a class="room-skip" href="#room-list">{t(locale, 'room.skip')}</a>
+
+    <div class="stage">
+      <div class="scroller" data-scroller>
+        <div class="scene" data-scene data-state={state0.id}>
+          <div class="cam" data-cam>
+            <div class="pics" role="img" aria-label={t(locale, 'room.alt', { room: room.chip })}>
+              {
+                room.states.map((s) => (
+                  <img class="fr" data-state={s.id} data-for={slotsOf(s.id)} data-default={s.id === room.defaultState ? '' : undefined} {...pic(s.id)} sizes={sizes} alt="" width="1920" height="1147" loading="lazy" decoding="async" />
+                ))
+              }
+              {
+                Object.entries(room.toggles).flatMap(([id, tg]) =>
+                  room.states.map((s) => <img class="ov" data-state={s.id} data-toggle={id} data-blend={tg.blend[s.id]} {...pic(`${s.id}.${id}`)} sizes={sizes} alt="" width="1920" height="1147" loading="lazy" decoding="async" />),
+                )
+              }
+            </div>
+            {room.ambientHotspot && <span class="notes" data-ambient aria-hidden="true"><span>♪</span><span>♫</span></span>}
+            {
+              hotspots.map((h) => (
+                <button type="button" class="hs" data-hs={h.id} data-rect={h.rect.join(' ')} data-z={h.z} data-tag={h.tag} data-align={h.align} aria-label={`${h.name}: ${h.hint}`} aria-expanded="false" aria-controls="room-note">
+                  <svg viewBox={h.rect.join(' ')} width="100%" height="100%" overflow="visible" aria-hidden="true">
+                    <path class="lit" d={h.path} />
+                    <path class="o1" d={h.path} />
+                    <path class="o2" d={h.path} />
+                    <path class:list={['hit', { small: h.small }]} d={h.path} />
+                  </svg>
+                  <span class="tag" aria-hidden="true"><b>{h.name}</b> · {h.hint}</span>
+                </button>
+              ))
+            }
+          </div>
+          <div class="dark" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="chip room-chip">
+        <h1 class="chip-title">{room.chip}</h1>
+        <p class="chip-sub" data-chip-sub>
+          {chipCount.split(/([\u0000-\u0002])/).map((part) => (part === '\u0000' ? <span data-time>{state0.time}</span> : part === '\u0001' ? <span data-found>0</span> : part === '\u0002' ? <span>{total}</span> : part))}
+        </p>
+      </div>
+      <div class="chip lights js-only" role="group" aria-label={t(locale, 'room.light')} data-lights>
+        {room.states.map((s) => <button type="button" class="seg" data-light={s.id} aria-pressed={s.id === state0.id}>{s.label[locale]}</button>)}
+      </div>
+
+      <div class="note" id="room-note" role="status" data-note hidden>
+        <button type="button" class="note-x" data-note-close aria-label={t(locale, 'room.close')}>✕</button>
+        <p class="note-hint" data-note-hint></p>
+        <p class="note-name" data-note-name></p>
+        <p class="note-line" data-note-line></p>
+        <a class="btn btn-primary btn-sm lift" data-note-cta hidden></a>
+        <div data-note-extra></div>
+      </div>
+    </div>
+
+    <div class="room-tools js-only">
+      <button type="button" class="btn btn-secondary btn-sm lift" data-watch>{t(locale, room.contentKey === 'backstage' ? 'room.watchNight' : 'room.watchDay')}</button>
+      <button type="button" class="btn btn-secondary btn-sm lift" data-objects aria-pressed="false">{t(locale, 'room.showObjects')}</button>
+      <a class="btn btn-secondary btn-sm lift" href="#room-list">{t(locale, 'room.listButton')}</a>
+    </div>
+    <p class="mobile-note">{t(locale, 'room.mobile')}</p>
+
+    <section class="room-list" id="room-list" tabindex="-1" aria-labelledby="room-list-title">
+      <h2 id="room-list-title">{t(locale, 'room.listTitle')}</h2>
+      <ul>
+        {
+          room.hotspots.map((h0) => {
+            const h = hotspots.find((x) => x.id === h0.id)!;
+            return (
+              <li>
+                <details data-item={h.id}>
+                  <summary><b>{h.name}</b> · {h.hint}</summary>
+                  <div class="item-body">
+                    <p>{h.line}</p>
+                    {h.link && h.cta && <a class="btn btn-primary btn-sm lift" href={h.link}>{h.cta}</a>}
+                    {h.action === 'toggle:radio' && (
+                      <div class="extra" data-extra={h.id} data-days>
+                        {perDay.map(({ day, song, release, listen }) => (
+                          <div data-day={day} hidden={day !== buildDay}>
+                            <p class="song-name" lang="en">{song.title}</p>
+                            <p class="song-from"><a href={localePath(`/music/${release.slug}/#t${song.n}`, locale)}>{t(locale, 'mixtape.from', { release: release.title, year: release.date.slice(0, 4) })}</a></p>
+                            <PlayerGate locale={locale} title={song.title} links={listen} artistSpotify={site.official.spotify.url} unlock="song-of-day-listened" inline />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {h.action === 'notifications' && (
+                      <div class="extra" data-extra={h.id} data-days>
+                        {perDay.map(({ day, anniversary, show }) => (
+                          <ul class="phone" data-day={day} hidden={day !== buildDay}>
+                            <li>
+                              <span class="lcd">{lcdText(t(locale, 'home.onThisDay'))}</span>{' '}
+                              {anniversary ? (
+                                <>{t(locale, anniversary.years === 1 ? 'home.yearAgo' : 'home.yearsAgo', { n: String(anniversary.years) })} <a href={localePath(`/music/${anniversary.item.slug}/`, locale)}>{anniversary.item.title}</a></>
+                              ) : (
+                                t(locale, 'home.quiet')
+                              )}
+                            </li>
+                            {show && (
+                              <li><b>{t(locale, 'home.nextShow')}</b> · {show.city} · {formatDate(show.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}</li>
+                            )}
+                            {newest && (
+                              <li><b>{t(locale, 'home.journal')}</b> · <a href={localePath(`/journal/${newest.slug}/`, locale)}>{newest.data.title}</a></li>
+                            )}
+                          </ul>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </details>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </section>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/room';
+  import '../scripts/local-day';
+</script>
+
+<style>
+  /* the scene and its buttons fit above the floating remote: header, buttons and the remote's safe area stay free */
+  .room-page { --stage: min(100%, max(44rem, calc((100svh - var(--remote-safe) - 11rem) * 1440 / 860))); width: min(100% - 2rem, 90rem); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: 0.5rem 2rem; }
+  :global(html:not([data-js])) .room-page .js-only { display: none; }
+  .room-skip { justify-self: start; font-size: var(--fs-small); }
+  .room-skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  /* ---- the scene: 1440 × 860 everywhere, scaled ---- */
+  .stage { position: relative; justify-self: center; width: var(--stage); }
+  .scroller { overflow: hidden; background: #05060f; box-shadow: var(--shadow-md); }
+  .scene { position: relative; aspect-ratio: 1440 / 860; overflow: hidden; container-type: inline-size; }
+  .cam, .pics, .dark { position: absolute; inset: 0; }
+  .pics { isolation: isolate; }
+  .pics img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fr, .ov { display: none; } /* not .pics img: Astro scopes selectors with attributes, so that one would outweigh .ov.on */
+  /* without JS (and before it runs): the visitor's time slot from init.js, the default light otherwise */
+  .fr[data-default] { display: block; }
+  :global(html[data-slot]) .fr { display: none; }
+  :global(html[data-slot='morning']) .fr[data-for~='morning'],
+  :global(html[data-slot='afternoon']) .fr[data-for~='afternoon'],
+  :global(html[data-slot='sunset']) .fr[data-for~='sunset'],
+  :global(html[data-slot='night']) .fr[data-for~='night'] { display: block; }
+  /* with JS: the current picture plus the ones already warmed, cross-faded */
+  .scene[data-ready] .fr { display: none; opacity: 0; transition: opacity 1.3s cubic-bezier(0.45, 0.05, 0.3, 1); }
+  .scene[data-ready] .fr:is(.warm, .on) { display: block; }
+  .scene[data-ready] .fr.on { opacity: 1; }
+  .ov { opacity: 0; transition: opacity 0.45s ease; }
+  .ov:is(.warm, .on) { display: block; }
+  .ov[data-blend='plus-lighter'] { mix-blend-mode: plus-lighter; }
+  .ov[data-blend='difference'] { mix-blend-mode: difference; }
+  .ov.on { opacity: 1; }
+
+  /* entrance: the lights come on once and the camera settles; the mouse moves it up to 13 px (room.ts) */
+  .cam { transform: scale(1.035) translate(var(--mx, 0px), var(--my, 0px)); transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1); animation: settle 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes settle { from { transform: scale(1.13); } }
+  .dark { background: #05060f; pointer-events: none; opacity: 0; animation: lights 1.7s ease-out both; }
+  @keyframes lights { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* ---- objects: a box that never takes the click, the silhouette that does ---- */
+  .hs { position: absolute; display: none; padding: 0; border: 0; background: none; pointer-events: none; font: inherit; color: inherit; }
+  :global(html[data-js]) .scene[data-ready] .hs { display: block; }
+  .hs svg { display: block; overflow: visible; }
+  .hs path { fill: none; stroke-linejoin: round; pointer-events: none; }
+  .hs .hit { fill: transparent; stroke: transparent; stroke-width: 7; pointer-events: all; cursor: pointer; }
+  @media (pointer: coarse) { .hs .hit.small { stroke-width: 26px; vector-effect: non-scaling-stroke; } }
+  .hs .lit { fill: #fff; opacity: 0; transition: opacity 0.16s; }
+  .hs .o1, .hs .o2 { opacity: 0; transition: opacity 0.16s; }
+  .hs .o1 { stroke: #121216; stroke-width: 8.5; }
+  .hs .o2 { stroke: #fff; stroke-width: 4.6; }
+  .hs:has(.hit:hover) :is(.o1, .o2), .hs:focus-visible :is(.o1, .o2), .hs[aria-expanded='true'] :is(.o1, .o2) { opacity: 1; }
+  .hs:has(.hit:hover) .lit, .hs:focus-visible .lit, .hs[aria-expanded='true'] .lit { opacity: 0.14; }
+  .hs:focus { outline: none; }
+  .hs:focus-visible .o2 { stroke: var(--c-aura); }
+  .hs:active .o2 { stroke: var(--c-lemon); }
+  .scene.show-objects .hs .o2 { opacity: 0.95; stroke-dasharray: 7 7; stroke-width: 3; }
+  .scene.show-objects .hs .o1 { opacity: 0.55; stroke-width: 5; }
+
+  .tag { position: absolute; left: 50%; bottom: calc(100% + 0.6rem); translate: -50% 0; white-space: nowrap; padding: 0.4em 0.7em 0.45em; background: var(--c-ink); color: #fff; border: 2px solid #fff; box-shadow: 4px 4px 0 var(--c-strobe); font: 0.9375rem/1.15 var(--font-body); opacity: 0; transition: opacity 0.14s; pointer-events: none; }
+  .hs[data-tag='below'] .tag { bottom: auto; top: calc(100% + 0.6rem); }
+  .hs[data-align='start'] .tag { left: 0; translate: none; }
+  .hs[data-align='end'] .tag { left: auto; right: 0; translate: none; }
+  .hs:has(.hit:hover) .tag, .hs:focus-visible .tag { opacity: 1; }
+  .hs[aria-expanded='true'] .tag { opacity: 0; }
+
+  .notes { position: absolute; display: none; pointer-events: none; }
+  .scene.ambient .notes { display: block; }
+  .notes span { position: absolute; font: 2.4cqi var(--font-hand); color: #fff; text-shadow: 0 0 3px #121216, 0 0 3px #121216; opacity: 0; animation: float 2.6s ease-out infinite; }
+  .notes span + span { left: 5cqi; animation-delay: 1.1s; }
+  @keyframes float { 0% { opacity: 0; transform: rotate(-8deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(1.8cqi, -6.7cqi) rotate(14deg); } }
+
+  /* ---- chip, light control, note ---- */
+  .chip { position: absolute; z-index: 2; background: rgb(18 18 22 / 0.86); color: #fff; border: 1px solid rgb(255 255 255 / 0.28); border-radius: 12px; }
+  .room-chip { left: 1.25rem; top: 1.125rem; padding: 0.625rem 0.875rem; }
+  .chip-title { font: 900 1.375rem/1 var(--font-display); font-stretch: 130%; }
+  .chip-sub { margin-top: 0.2rem; font-size: 0.875rem; color: #dfe1ee; }
+  .lights { right: 1.25rem; top: 1.125rem; display: flex; gap: 2px; padding: 5px; }
+  .seg { min-height: 44px; padding: 0 0.95rem; border: 0; border-radius: 8px; background: transparent; color: #fff; font: 700 0.9375rem var(--font-body); cursor: pointer; transition: transform 80ms, background 80ms; }
+  .seg:hover { background: rgb(255 255 255 / 0.16); transform: translateY(-1px); }
+  .seg[aria-pressed='true'] { background: #fff; color: var(--c-ink); }
+  .seg:focus-visible { outline: none; transform: translateY(-1px); box-shadow: 0 0 0 3px var(--c-strobe); }
+
+  .note { position: absolute; z-index: 3; left: var(--nx, 1rem); top: var(--ny, 1rem); width: min(19rem, 90%); max-height: calc(100% - 1rem); overflow-y: auto; display: grid; gap: 0.5rem; padding: 0.95rem 2.9rem 1rem 1rem; background: #fff; color: var(--c-ink); border: 2px solid var(--c-ink); box-shadow: 6px 6px 0 var(--c-strobe); animation: pop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) rotate(-1.5deg); } }
+  .note[hidden] { display: none; }
+  .note-x { position: absolute; right: 0.25rem; top: 0.25rem; width: 44px; height: 44px; border: 0; background: transparent; color: var(--c-ink); font: 700 1.25rem var(--font-body); cursor: pointer; }
+  .note-x:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--c-strobe); }
+  .note-hint { font: 1.2rem/1 var(--font-lcd); color: var(--c-aura-text); }
+  .note-name { font: 900 1.5rem/1 var(--font-display); font-stretch: 125%; }
+  .note-line { font-size: 0.9375rem; line-height: 1.4; }
+  .note .btn { justify-self: start; }
+  .song-name { font: 900 1.25rem/1.05 var(--font-display); }
+
+  .room-tools { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-self: center; width: var(--stage); }
+  .room-tools [aria-pressed='true'] { background: var(--c-lemon); color: var(--c-ink); }
+  .mobile-note { display: none; font-size: var(--fs-small); }
+
+  /* ---- the list: every object, the same actions (the only room without JS) ---- */
+  .room-list { display: grid; gap: 0.75rem; justify-self: center; width: var(--stage); margin-top: 1.5rem; }
+  .room-list h2 { font: 900 var(--fs-h2) var(--font-display); font-stretch: 125%; }
+  .room-list ul { list-style: none; padding: 0; margin: 0; }
+  .room-list li + li { border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+  summary { display: flex; align-items: center; min-height: 44px; gap: 0.5rem; cursor: pointer; }
+  summary::after { content: '+'; margin-inline-start: auto; font: 1.5rem/1 var(--font-lcd); }
+  details[open] > summary::after { content: '−'; }
+  .item-body { display: grid; gap: 0.6rem; justify-items: start; padding: 0 0 1rem 1.25rem; }
+  .phone { display: grid; gap: 0.4rem; list-style: none; padding: 0; }
+  .phone li + li { border: 0; }
+
+  html[data-calm] .cam, html[data-calm] .dark, html[data-calm] .note, html[data-calm] .notes span { animation: none; }
+  html[data-calm] .cam { transform: none; transition: none; }
+  html[data-calm] .fr, html[data-calm] .ov { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .cam, .dark, .note, .notes span { animation: none; }
+    .cam { transform: none; transition: none; }
+    .fr, .ov { transition: none !important; }
+  }
+
+  /* ---- phones: the same room at full height, panned sideways (room.ts starts it at mobileStart) ---- */
+  @media (max-width: 47.99rem) {
+    .room-page { --stage: 100%; }
+    .scroller { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+    /* tall enough to read, short enough that the light control stays above the remote */
+    .scene { width: calc(min(72svh, 100svh - 16rem) * 1440 / 860); }
+    .room-chip { left: 0.5rem; top: 0.5rem; }
+    .chip-title { font-size: 1rem; }
+    .lights { position: static; margin-top: 0.75rem; justify-content: space-between; background: var(--c-ink); }
+    .seg { flex: 1; padding: 0 0.4rem; }
+    /* in view wherever the scene is scrolled, right above the remote */
+    .note { position: fixed; inset: auto 1rem calc(var(--remote-safe) + env(safe-area-inset-bottom, 0px)); width: auto; max-height: 55svh; box-shadow: 4px 4px 0 var(--c-strobe); }
+    .mobile-note { display: block; }
+  }
+</style>

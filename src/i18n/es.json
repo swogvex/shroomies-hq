@@ -474,5 +474,18 @@
   "og.altSince": "{n} días desde el último lanzamiento de Tiffany Day, {title}",
   "og.altWall": "Deja una nota para Tiff en el muro de fans de Shroomies HQ",
   "og.altAura": "La lectura del aura en Shroomies HQ: ¿qué era de Tiffany Day eres tú?",
-  "wall.deleteError": "No se ha borrado nada: el muro no responde. Vuelve a probar en un momento."
+  "wall.deleteError": "No se ha borrado nada: el muro no responde. Vuelve a probar en un momento.",
+  "room.title": "El cuarto de Tiff · Shroomies HQ (web de fans)",
+  "room.description": "Entra en el cuarto de Tiff con cuatro luces: pulsa los objetos para la canción de hoy, el diario, la música y stickers escondidos.",
+  "room.skip": "Saltar a los objetos en lista",
+  "room.alt": "{room}, dibujado en 3D a la hora elegida",
+  "room.chip": "{time} · {n} / {total} stickers",
+  "room.light": "Luz",
+  "room.close": "Cerrar",
+  "room.watchDay": "Ver pasar el día",
+  "room.watchNight": "Ver pasar la noche",
+  "room.showObjects": "Mostrar objetos",
+  "room.listButton": "Objetos en lista",
+  "room.listTitle": "Todo lo que hay en el cuarto",
+  "room.mobile": "Se ve mejor en un ordenador. Aquí: el cuarto recortado, los mismos objetos y los mismos stickers."
 }

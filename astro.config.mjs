@@ -17,6 +17,8 @@ export default defineConfig({
   // the wall API answers in well under a second; the cap stops a hung database call from billing for minutes
   adapter: vercel({ maxDuration: 10 }),
   integrations: [og(), search(), spanish404(), sitemap()],
+  // LA '26 is the default room: /room/ holds it, so its own address points there (one canonical page)
+  redirects: { '/room/la-2026/': '/room/', '/es/room/la-2026/': '/es/room/' },
   security: {
     // Astro adds hashes for its own scripts and styles; frame-ancestors only works as a header (vercel.json).
     csp: {

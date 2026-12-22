@@ -178,7 +178,7 @@ export const collections = {
   'room-hints': defineCollection({
     loader: one('room-hints.md'),
     schema: z.object({
-      rooms: z.partialRecord(z.enum(['wichita', 'dorm', 'la', 'backstage']), z.record(z.string(), z.object({ title: bilingual, line: bilingual }))).default({}),
+      rooms: z.partialRecord(z.enum(['wichita', 'dorm', 'la', 'backstage']), z.record(z.string(), z.object({ title: bilingual, hint: bilingual, line: bilingual, cta: bilingual.optional() }))).default({}),
     }),
   }),
 
