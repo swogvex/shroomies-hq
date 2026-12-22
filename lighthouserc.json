@@ -18,6 +18,7 @@
         "http://localhost/aura/index.html",
         "http://localhost/wall/index.html",
         "http://localhost/gallery/index.html",
+        "http://localhost/play/guess/index.html",
         "http://localhost/admin/index.html",
         "http://localhost/404.html"
       ]

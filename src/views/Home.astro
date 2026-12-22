@@ -8,6 +8,7 @@ import Player from '../components/Player.astro';
 import Cassette from '../components/Cassette.astro';
 import AuraTeaser from '../components/AuraTeaser.astro';
 import EchoWell from '../components/EchoWell.astro';
+import GuessTeaser from '../components/GuessTeaser.astro';
 import { localePath, t, type Locale } from '../i18n';
 import { lcdText } from '../lib/lcd';
 import { anniversaries, formatDate } from '../lib/dates';
@@ -226,6 +227,8 @@ const roomTeaser = Object.fromEntries(['morning', 'afternoon', 'sunset', 'night'
       )
     }
     </div>
+
+    <GuessTeaser locale={locale} />
 
     <EchoWell locale={locale} pool={wellPool} />
   </div>

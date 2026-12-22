@@ -1,0 +1,40 @@
+---
+// The unmarked CD-R of Guess the release: plain rings and a question mark in marker. `number` is filled by the page script.
+interface Props {
+  number?: boolean;
+  class?: string;
+}
+const { number = false, class: cls } = Astro.props;
+---
+
+<span class:list={['blank-disc', cls]} aria-hidden="true">
+  <span class="q">?</span>
+  {number && <span class="no" data-disc-no></span>}
+</span>
+
+<style>
+  .blank-disc {
+    --silver: color-mix(in srgb, var(--c-flash) 92%, var(--c-ink));
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    container-type: inline-size;
+    border: var(--border) solid var(--c-ink);
+    border-radius: 50%;
+    color: var(--c-ink);
+    font-family: var(--font-hand);
+    line-height: 1;
+    background: radial-gradient(
+      circle closest-side,
+      var(--c-flash) 0 13%,
+      var(--c-ink) 13.5% 14.5%,
+      color-mix(in srgb, var(--silver) 90%, var(--c-ink)) 15% 24%,
+      color-mix(in srgb, var(--silver) 62%, var(--c-ink)) 24.5% 25.5%,
+      var(--silver) 26% 93%,
+      color-mix(in srgb, var(--silver) 82%, var(--c-ink)) 93.5% 95%,
+      color-mix(in srgb, var(--silver) 92%, var(--c-ink)) 95.5%
+    );
+  }
+  .q { position: absolute; left: 42%; top: 9%; font-size: 24cqi; rotate: 6deg; }
+  .no { position: absolute; inset-inline: 0; bottom: 13%; font-size: 9cqi; text-align: center; rotate: -3deg; }
+</style>
