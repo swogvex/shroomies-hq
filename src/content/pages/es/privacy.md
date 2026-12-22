@@ -2,7 +2,7 @@
 title: Privacidad
 description: Cómo trata Shroomies HQ tus datos. Sin cookies, sin cuentas, sin rastreo.
 summary: Sin cookies, sin cuentas, sin rastreo. Tus ajustes se quedan en tu navegador. El muro de fans guarda solo lo que tú decides escribir, y puedes borrarlo.
-updated: 2026-12-18
+updated: 2026-12-22
 draft: false
 ---
 
@@ -16,7 +16,7 @@ Algunas cosas que eliges se guardan en tu propio navegador (`localStorage`), nun
 
 - tu tema (Original, Claro u Oscuro), el color de era que elijas y el modo calma;
 - las canciones a las que ya te ha llevado *Sorpréndeme*, para no repetirlas;
-- tu álbum de pegatinas, los días que has entrado (para tu racha), la moneda de hoy en el pozo del eco y tu última lectura del aura;
+- tu álbum de pegatinas, los días que has entrado (para tu racha), la moneda de hoy en el pozo del eco, tu partida de hoy del disco sin nombre y tu última lectura del aura;
 - en el muro de fans: un código al azar para este dispositivo, las reacciones que has dado y las notas que has enviado desde él. Una nota que aún estás escribiendo se guarda solo hasta que cierras la pestaña.
 
 Puedes borrarlas cuando quieras limpiando los datos de esta web en tu navegador. Como solo sirven para que funcione lo que tú usas, no hace falta ningún aviso de consentimiento. **No usamos cookies.**
