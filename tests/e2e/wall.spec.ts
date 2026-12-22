@@ -271,3 +271,24 @@ test('map on a phone: eight countries first, the rest on request; error and retr
   await expect(page.locator('[data-map-list] li').nth(8).locator('button')).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('a country chosen while the first notes are still loading wins over them', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/wall/notes/**', async (route) => {
+    const country = new URL(route.request().url()).searchParams.get('country');
+    if (!country) await held;
+    await route.fulfill({ json: country ? PAGE2 : PAGE });
+  });
+  const first = page.waitForRequest('**/api/wall/notes/**');
+  await page.goto('/wall/');
+  await first;
+  await page.locator('[data-filter]').selectOption('BR');
+  await expect(page.locator('[data-notes] .wall-note')).toHaveCount(1);
+  const late = page.waitForResponse((r) => !r.url().includes('country='));
+  release();
+  await late;
+  await page.waitForTimeout(200); // time for the late answer to do harm
+  await expect(page.locator('[data-notes] .wall-note')).toHaveCount(1);
+  await expect(page.locator('[data-featured]')).toBeHidden();
+});

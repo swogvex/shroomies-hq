@@ -35,6 +35,7 @@ if (root) {
 
   let next: string | null = null;
   let busy = false;
+  let turn = 0; // the latest load; an older answer that arrives after it is dropped
 
   // every note is placed by hand (absolute spots from pack), the note of the week first; again when the width changes
   // or the handwriting font arrives (it changes the heights)
@@ -100,8 +101,9 @@ if (root) {
   };
 
   async function load(reset: boolean) {
-    if (busy) return;
+    if (busy && !reset) return; // a new filter never waits for the load before it
     busy = true;
+    const mine = ++turn;
     if (reset) {
       featured.replaceChildren();
       featured.hidden = true;
@@ -118,6 +120,7 @@ if (root) {
       const res = await fetch(`${API}notes/?${params}`, { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
       const page = (await res.json()) as Page;
+      if (mine !== turn) return;
       if (page.featured) {
         featured.append(withReadAll(noteEl(page.featured, s, lang, { featured: true, interactive: true }), page.featured, true));
         featured.hidden = false;
@@ -135,10 +138,11 @@ if (root) {
         show('empty');
       }
     } catch {
+      if (mine !== turn) return;
       show('error');
       more.hidden = true;
     } finally {
-      busy = false;
+      if (mine === turn) busy = false;
     }
   }
 
