@@ -156,6 +156,46 @@ if (root) {
     history.replaceState(null, '', url);
     load(true);
   });
+  // ---------- notes or map ----------
+  const map = q<HTMLElement>('[data-map]');
+  const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+  let mapState: 'idle' | 'loading' | 'ready' = 'idle';
+  const showView = (mode: 'notes' | 'map') => {
+    board.dataset.mode = mode;
+    map.hidden = mode !== 'map';
+    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === mode));
+    if (mode === 'map') loadMap();
+    else layout(); // the cork may have changed width while it was out of sight
+  };
+  async function loadMap() {
+    if (mapState !== 'idle') return;
+    mapState = 'loading';
+    const sum = q('[data-map-sum]');
+    const retry = q<HTMLElement>('[data-map-retry]');
+    sum.textContent = s.mapLoading!;
+    retry.hidden = true;
+    try {
+      const [{ drawMap }, res] = await Promise.all([import('./wall-map'), fetch(`${API}countries/`, { headers: { accept: 'application/json' } })]);
+      if (!res.ok) throw new Error(String(res.status));
+      const counts = await res.json();
+      q<HTMLElement>('[data-map-cols]').hidden = false;
+      // a country leads back to its notes, through the same filter
+      drawMap(map, counts, s, lang, (code) => {
+        filter.value = code;
+        filter.dispatchEvent(new Event('change'));
+        showView('notes');
+        views[0]!.focus(); // the pressed country is gone from the screen
+      });
+      mapState = 'ready';
+    } catch {
+      sum.textContent = s.mapError!;
+      retry.hidden = false;
+      mapState = 'idle';
+    }
+  }
+  for (const b of views) b.addEventListener('click', () => showView(b.dataset.view as 'notes' | 'map'));
+  q('[data-map-retry]').addEventListener('click', loadMap);
+
   more.addEventListener('click', () => load(false));
   q('[data-retry]').addEventListener('click', () => load(true));
 

@@ -225,3 +225,49 @@ test('a long note shows its first lines and opens whole in a dialog that closes 
   await expect(viewer).toBeHidden();
   await expect(notes.first().getByRole('button', { name: 'Read it all' })).toBeFocused();
 });
+
+test('map: loads on demand, a country leads to its notes, and a failure can be retried', async ({ page, baseURL }) => {
+  const { foreign, errors } = watch(page, new URL(baseURL!).origin);
+  const many = Object.fromEntries(['US', 'ES', 'GB', 'FR', 'DE', 'PT', 'JP', 'CO', 'BR', 'GF'].map((c, i) => [c, 20 - i])); // GF has no place of its own on the map
+  let asked = 0;
+  await mock(page, { list: (url) => (url.pathname.includes('/countries/') ? (asked++, { countries: many, none: 2 }) : url.searchParams.get('country') ? PAGE2 : PAGE) });
+  await page.goto('/es/wall/');
+  await expect(page.locator('[data-notes] .wall-note')).toHaveCount(4);
+  expect(asked).toBe(0);
+  await page.getByRole('button', { name: 'Mapa' }).click();
+  await expect(page.locator('[data-map-sum]')).toContainText('155 notas desde 10 países');
+  await expect(page.locator('[data-map-rest]')).toHaveText('Otras 2 no dicen de dónde vienen.');
+  await expect(page.locator('[data-map-list] li')).toHaveCount(10);
+  await expect(page.locator('.map-pin')).toHaveCount(9);
+  await expect(page.locator('[data-cork]')).toBeHidden();
+  expect((await axe(page).analyze()).violations).toEqual([]);
+
+  await page.locator('[data-map-list] button', { hasText: 'España' }).press('Enter');
+  await expect(page).toHaveURL(/country=ES/);
+  await expect(page.locator('[data-filter]')).toHaveValue('ES');
+  await expect(page.locator('[data-notes] .wall-note')).toHaveCount(1);
+  await expect(page.locator('[data-map]')).toBeHidden();
+  await page.getByRole('button', { name: 'Mapa' }).click();
+  await page.locator('.map-pin[data-code="JP"]').click();
+  await expect(page).toHaveURL(/country=JP/);
+  expect(asked).toBe(1);
+  expect(foreign).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('map on a phone: eight countries first, the rest on request; error and retry', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  let fails = true;
+  const many = Object.fromEntries(['US', 'ES', 'GB', 'FR', 'DE', 'PT', 'JP', 'CO', 'BR'].map((c) => [c, 1]));
+  await mock(page, { list: (url) => (url.pathname.includes('/countries/') ? (fails ? 500 : { countries: many, none: 0 }) : PAGE) });
+  await page.goto('/wall/');
+  await page.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(page.locator('[data-map-sum]')).toHaveText("The map didn't load.");
+  fails = false;
+  await page.locator('[data-map-retry]').click();
+  await expect(page.locator('[data-map-list] li:visible')).toHaveCount(8);
+  await page.getByRole('button', { name: 'See all 9 countries' }).click();
+  await expect(page.locator('[data-map-list] li:visible')).toHaveCount(9);
+  await expect(page.locator('[data-map-list] li').nth(8).locator('button')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

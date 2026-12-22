@@ -29,6 +29,10 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
         <h1 class="page-title">{t(locale, 'wall.title')}</h1>
       </div>
       <div class="tools">
+      <div class="view js-only" role="group" aria-label={t(locale, 'wall.viewLabel')}>
+        <button type="button" aria-pressed="true" data-view="notes">{t(locale, 'wall.viewNotes')}</button>
+        <button type="button" aria-pressed="false" data-view="map">{t(locale, 'wall.viewMap')}</button>
+      </div>
       <label class="filter">
         <span>{t(locale, 'wall.country')}</span>
         <select class="select lift" data-filter>
@@ -42,6 +46,23 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
 
     <div class="layout">
       <section class="board corkboard" aria-labelledby="board-title" aria-busy="true" data-board>
+        <!-- the map sheet: drawn by src/scripts/wall-map.ts, loaded when "Map" is first pressed -->
+        <div class="map" data-map hidden>
+          <span class="pin" aria-hidden="true"></span>
+          <span class="pin pin-end" aria-hidden="true"></span>
+          <h2>{t(locale, 'wall.mapTitle')}</h2>
+          <p role="status" data-map-sum></p>
+          <button type="button" class="btn btn-secondary btn-sm" data-map-retry hidden>{t(locale, 'wall.retry')}</button>
+          <div class="map-cols" data-map-cols hidden>
+            <div class="world" data-map-world></div>
+            <div>
+              <ul class="map-list" data-map-list></ul>
+              <button type="button" class="btn btn-secondary btn-sm map-all" data-map-all hidden></button>
+              <p class="map-rest" data-map-rest hidden></p>
+            </div>
+          </div>
+        </div>
+
         <h2 id="board-title" class="visually-hidden">{t(locale, 'wall.title')}</h2>
         <p class="visually-hidden" role="status" data-status>{t(locale, 'wall.loading')}</p>
 
@@ -203,6 +224,53 @@ const capsuleLabel = { birthday: 'wall.capsuleBirthday', halo: 'wall.capsuleHalo
     @keyframes pinned { from { opacity: 0; scale: 1.06; translate: 0 -0.5rem; } }
   }
   html[data-calm] .cork :global(.wall-note) { animation: none; }
+
+  /* ---- notes or map: with the map up, everything else on the cork (and the country filter) steps aside ---- */
+  :global(html:not([data-js])) .js-only { display: none; }
+  .view { display: flex; background: var(--surface); border: var(--border) solid var(--line); box-shadow: var(--shadow-sm); }
+  .view button { flex: 1; min-height: 44px; padding: 0 1.125rem; border: 0; background: none; font-weight: 700; cursor: pointer; }
+  .view button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .view [aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+  .view button:focus-visible { outline: none; box-shadow: 4px 4px 0 var(--era-accent-text); }
+  .board[data-mode='map'] { min-height: 0; align-content: start; }
+  .board[data-mode='map'] > :not(.map, .visually-hidden) { display: none; }
+  .wall-page:has([data-mode='map']) .filter { display: none; }
+
+  /* the map is a sheet of paper on the cork: the same in every theme */
+  .map { position: relative; min-width: 0; padding: 1.5rem; background: var(--c-flash); color: var(--c-ink); border: var(--border) solid var(--c-ink); box-shadow: 4px 6px 0 color-mix(in srgb, var(--c-ink) 30%, transparent); }
+  .map .pin { left: 4%; }
+  .map .pin-end { left: 96%; }
+  .map h2 { font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); font-stretch: 130%; text-wrap: balance; }
+  .map [data-map-sum] { margin-top: 0.25rem; }
+  .map [data-map-retry] { margin-top: 1rem; }
+  .map-cols { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1.5rem; align-items: start; margin-top: 1rem; }
+  .world { position: relative; }
+  .world :global(svg) { width: 100%; overflow: visible; }
+  .world :global(path) { fill: none; stroke: color-mix(in srgb, var(--c-ink) 24%, var(--c-flash)); stroke-width: 5.6; stroke-linecap: round; }
+  .world :global(path.on) { stroke: var(--c-strobe); stroke-width: 7; }
+  .world :global(line) { stroke: var(--c-ink); stroke-width: 1.5; }
+  .world :global(.map-pin) { position: absolute; translate: -50% -50%; min-width: 1.75rem; height: 1.75rem; padding: 0 0.375rem; border: var(--border) solid var(--c-ink); border-radius: 1rem; background: var(--c-aura); color: var(--c-ink); font: 700 0.875rem/1 var(--font-body); box-shadow: 2px 2px 0 color-mix(in srgb, var(--c-ink) 35%, transparent); cursor: pointer; }
+  .world :global(.map-pin[data-hi]) { z-index: 1; background: var(--c-lemon); }
+  /* too small to tap apart: the pins are only a drawing and the list below is the way in */
+  .world[data-small] :global(.map-pin) { min-width: 0; width: 0.875rem; height: 0.875rem; padding: 0; font-size: 0; box-shadow: none; pointer-events: none; }
+  .world[data-small] :global(path.on) { stroke-width: 9; }
+  .map-list { max-height: 24rem; margin: 0; padding: 0; list-style: none; overflow-y: auto; --scrollbar-thumb: var(--c-ink); --scrollbar-track: var(--c-flash); scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+  .map-list :global(button) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; min-height: 44px; padding: 0 0.5rem; border: 0; border-bottom: 2px dotted color-mix(in srgb, var(--c-ink) 40%, var(--c-flash)); background: none; font-weight: 700; text-align: start; cursor: pointer; }
+  .map-list :global(button[data-hi]) { background: var(--c-lemon); }
+  .map-list :global(button:focus-visible) { outline: 2px solid var(--c-ink); outline-offset: -2px; }
+  .map-list :global(.n) { font: 400 1.0625rem var(--font-hand); }
+  .map-all { display: none; margin-top: 1rem; }
+  .map-rest { margin-top: 0.75rem; font-size: 0.875rem; color: color-mix(in srgb, var(--c-ink) 75%, var(--c-flash)); }
+  @media (max-width: 52rem) {
+    .map { padding: 1.25rem 0.875rem; }
+    .map-cols { grid-template-columns: minmax(0, 1fr); }
+    .map-list { max-height: none; }
+    .map-list:not([data-open]) :global(li:nth-child(n + 9)) { display: none; }
+    .map-all:not([hidden]) { display: inline-flex; }
+  }
+  @media (max-width: 30rem) {
+    .view { flex: 1 1 100%; }
+  }
 
   /* ---- the note viewer: the paper at reading size, straight, over a dimmed page ---- */
   .viewer { width: min(26rem, 100vw - 2rem); max-height: calc(100dvh - 2rem); padding: 1.5rem 0.5rem 0.5rem; border: 0; background: none; overflow: visible; }

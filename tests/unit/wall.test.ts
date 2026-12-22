@@ -234,3 +234,19 @@ describe('pack', async () => {
     expect(one[0]!.x).toBe(0);
   });
 });
+
+describe('wall map', async () => {
+  const { spreadPins } = await import('../../src/scripts/wall-map');
+  const { COUNTRIES } = await import('../../src/lib/wall/countries');
+  const world = (await import('../../src/data/world-dots.json')).default;
+  it('keeps every pin apart, even two on the same spot, and leaves lone pins alone', () => {
+    const pins = [{ x: 100, y: 100 }, { x: 100, y: 100 }, { x: 108, y: 96 }, { x: 95, y: 110 }, { x: 400, y: 50 }];
+    const out = spreadPins(pins, 31);
+    for (const [i, a] of out.entries()) for (const b of out.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(30);
+    expect(out[4]).toEqual(pins[4]);
+    expect(spreadPins(pins, 31)).toEqual(out);
+  });
+  it('draws only countries the wall accepts (and land without a code)', () => {
+    expect([...Object.keys(world.land), ...Object.keys(world.at)].filter((c) => c && !COUNTRIES.has(c))).toEqual([]);
+  });
+});
