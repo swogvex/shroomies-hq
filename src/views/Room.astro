@@ -49,7 +49,7 @@ const hotspots = byArea(room.hotspots).map((h, i) => {
     hint: c.hint[locale],
     line: c.line[locale],
     cta: c.cta?.[locale],
-    link: link === localePath('/gallery/', locale) ? null : link, // the gallery ships in M10: until then the note only
+    link,
     // where the tooltip and the note sit, worked out here so the CSS needs no inline style (CSP)
     tag: y < 120 ? 'below' : 'above',
     align: x < 150 ? 'start' : x + w > 1290 ? 'end' : 'center',

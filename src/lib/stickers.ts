@@ -8,10 +8,10 @@ export type Progress = { stickers: Owned; visits: string[]; era: string | null; 
 export const KEEP_VISITS = 60; // enough for the 30-day streak and the hints, small enough for the backup code
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Rules that can fire today; the gallery waits for its page, so its hints wait too. */
+/** Rules that can fire today: a rule missing here gives no hint. */
 export const LIVE_RULES = new Set([
   'first-visit', 'tracker-visit', 'wall-week-note', 'streak-30', 'song-of-day-listened', 'open-oldest-release',
-  '404-shatter', 'second-day', 'aura-twice', 'first-wall-note', 'play-ltf', 'halo-sunset',
+  '404-shatter', 'second-day', 'gallery-visit', 'aura-twice', 'first-wall-note', 'play-ltf', 'halo-sunset',
   'room-la-radio-night', 'room-la-bed', 'room-la-hook', 'room-la-plant',
   'room-wichita-guitar', 'room-wichita-postcard', 'room-dorm-monitors', 'room-dorm-bunny', 'room-dorm-spindle',
   'room-backstage-controller', 'room-backstage-cases',

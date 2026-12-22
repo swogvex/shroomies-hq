@@ -1,0 +1,257 @@
+---
+// 05 · The Scrapbook (11-spec-gallery, B2-Gallery). Four collections behind tabs, each a collage on a corkboard, and one
+// viewer for all. Without JS every collection shows, stacked, and a photo opens its big file.
+import { getCollection } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { t, type Locale } from '../i18n';
+import { formatDate } from '../lib/dates';
+
+const locale = (Astro.currentLocale ?? 'en') as Locale;
+const files = import.meta.glob<ImageMetadata>('../assets/photos/*/*.webp', { eager: true, import: 'default' });
+const collections = await Promise.all(
+  (await getCollection('gallery'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (c) => ({
+      id: c.id,
+      title: c.data.title[locale],
+      intro: c.data.intro[locale],
+      photos: await Promise.all(
+        c.data.photos.map(async (p) => {
+          const src = files[`../assets/photos/${p.file}`];
+          if (!src) throw new Error(`src/content/gallery/${c.id}.md: no file src/assets/photos/${p.file}`);
+          const big = await getImage({ src, widths: [800, 1200, src.width], format: 'webp', quality: 72 });
+          const meta = [p.place, p.date && formatDate(p.date, locale), p.photographer && t(locale, 'gallery.by', { name: p.photographer })].filter(Boolean).join(' · ');
+          return { src, big, alt: p.alt[locale], caption: p.caption[locale], meta };
+        }),
+      ),
+    })),
+);
+/** Computers: rows of three, the last ones of four, so no photo is left alone (6 photos or more). [size of its row, starts a row] */
+const place = (n: number, total: number): [3 | 4, boolean] => {
+  const threes = total - (total % 3) * 4;
+  return n < threes ? [3, n % 3 === 0] : [4, (n - threes) % 4 === 0];
+};
+---
+
+<Base title={t(locale, 'gallery.title')} description={t(locale, 'gallery.description')}>
+  <div class="gallery" data-gallery data-unlock="gallery-visit" data-photo={t(locale, 'gallery.photo')}>
+    <header>
+      <p class="kicker">{t(locale, 'gallery.kicker')}</p>
+      <h1 class="page-title">{t(locale, 'gallery.heading')}</h1>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label={t(locale, 'gallery.tabs')} data-tabs>
+      {collections.map((c, i) => (
+        <button type="button" role="tab" class="tab lift" id={`tab-${c.id}`} aria-controls={c.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{c.title}</button>
+      ))}
+    </div>
+
+    {collections.map((c, i) => (
+      <section class="panel" id={c.id} aria-labelledby={`title-${c.id}`} data-panel data-open={i === 0 ? '' : undefined}>
+        <h2 class="panel-title" id={`title-${c.id}`}>{c.title}</h2>
+        <div class="board corkboard">
+          <p class="intro"><span class="pin" aria-hidden="true"></span>{c.intro}</p>
+          <ul class="prints">
+            {c.photos.map((p, n) => {
+              const [row, starts] = place(n, c.photos.length);
+              return (<>
+              {n > 0 && starts && <li class="break" aria-hidden="true"></li>}
+              <li class={`r${row}`}>
+                <a class="print" href={p.big.src} data-print data-srcset={p.big.srcSet.attribute} data-w={p.src.width} data-h={p.src.height} data-meta={p.meta}>
+                  <span class={n % 3 === 1 ? 'pin' : 'tape'} aria-hidden="true"></span>
+                  <Image src={p.src} alt={p.alt} widths={[320, 480, 720]} sizes="(max-width: 40rem) calc(100vw - 6rem), 24rem" quality={62} loading={i === 0 && n < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 && n === 0 ? 'high' : undefined} />
+                  <span class="caption">{p.caption}</span>
+                </a>
+              </li>
+              </>);
+            })}
+          </ul>
+        </div>
+      </section>
+    ))}
+
+    <dialog class="viewer" aria-labelledby="viewer-title" data-viewer>
+      <div class="bar">
+        <p class="lcd"><span data-count></span><span class="esc"> · {t(locale, 'gallery.esc')}</span></p>
+        <div class="keys">
+          <button type="button" class="btn btn-secondary btn-sm" aria-label={t(locale, 'gallery.zoomOut')} data-zoom="-1">−</button>
+          <button type="button" class="btn btn-secondary btn-sm" aria-label={t(locale, 'gallery.zoomIn')} data-zoom="1">+</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-close>{t(locale, 'gallery.close')}</button>
+        </div>
+      </div>
+      <div class="stage" role="group" aria-label={t(locale, 'gallery.stage')} data-stage><img alt="" data-big /></div>
+      <div class="foot">
+        <button type="button" class="btn btn-primary btn-sm" aria-label={t(locale, 'gallery.prev')} data-step="-1">←</button>
+        <div class="text" aria-live="polite">
+          <h2 id="viewer-title" data-title></h2>
+          <p class="meta" data-meta-line></p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" aria-label={t(locale, 'gallery.next')} data-step="1">→</button>
+      </div>
+    </dialog>
+  </div>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-gallery]')!;
+  const tablist = root.querySelector<HTMLElement>('[data-tabs]')!;
+  const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+  // ---- tabs (WAI-ARIA pattern): one collection at a time, arrow keys move between them ----
+  for (const panel of root.querySelectorAll('[data-panel]')) {
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', `tab-${panel.id}`);
+  }
+  const open = (tab: HTMLButtonElement, remember = true) => {
+    for (const x of tabs) {
+      x.setAttribute('aria-selected', String(x === tab));
+      x.tabIndex = x === tab ? 0 : -1;
+      document.getElementById(x.getAttribute('aria-controls')!)!.toggleAttribute('data-open', x === tab);
+    }
+    if (remember) history.replaceState(null, '', `#${tab.getAttribute('aria-controls')}`);
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => open(tab));
+    tab.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length]!;
+      open(next);
+      next.focus();
+    });
+  });
+  const linked = tabs.find((x) => `#${x.getAttribute('aria-controls')}` === location.hash);
+  if (linked) open(linked, false);
+
+  // ---- the viewer ----
+  const viewer = root.querySelector<HTMLDialogElement>('[data-viewer]')!;
+  const stage = viewer.querySelector<HTMLElement>('[data-stage]')!;
+  const big = viewer.querySelector<HTMLImageElement>('[data-big]')!;
+  const zooms = [...viewer.querySelectorAll<HTMLButtonElement>('[data-zoom]')];
+  const ZOOMS = [1, 1.5, 2.25];
+  let prints: HTMLAnchorElement[] = [];
+  let at = 0;
+  let level = 0;
+
+  const zoom = (to: number) => {
+    level = Math.max(0, Math.min(ZOOMS.length - 1, to));
+    big.style.width = big.style.maxWidth = big.style.maxHeight = ''; // back to the fitted size, to measure it
+    if (level) {
+      big.style.width = `${big.clientWidth * ZOOMS[level]!}px`;
+      big.style.maxWidth = big.style.maxHeight = 'none';
+      stage.tabIndex = 0; // the arrows move around the photo while the focus is on it
+    } else stage.removeAttribute('tabindex');
+    stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2);
+    for (const b of zooms) b.setAttribute('aria-disabled', String(level === (b.dataset.zoom === '1' ? ZOOMS.length - 1 : 0)));
+  };
+  const show = (to: number) => {
+    at = (to + prints.length) % prints.length;
+    const a = prints[at]!;
+    big.removeAttribute('srcset'); // never the previous photo under the new caption
+    big.removeAttribute('src');
+    big.width = Number(a.dataset.w);
+    big.height = Number(a.dataset.h);
+    big.alt = a.querySelector('img')!.alt;
+    big.sizes = '100vw';
+    big.srcset = a.dataset.srcset!;
+    big.src = a.href;
+    viewer.querySelector('[data-title]')!.textContent = a.querySelector('.caption')!.textContent;
+    viewer.querySelector('[data-meta-line]')!.textContent = a.dataset.meta!;
+    viewer.querySelector('[data-count]')!.textContent = root.dataset.photo!.replace('{n}', String(at + 1)).replace('{total}', String(prints.length));
+    zoom(0);
+  };
+  root.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-print]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; // a new tab still opens the file
+    e.preventDefault();
+    prints = [...a.closest('[data-panel]')!.querySelectorAll<HTMLAnchorElement>('[data-print]')];
+    viewer.showModal();
+    show(prints.indexOf(a));
+  });
+  viewer.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button');
+    if (e.target === viewer || b?.hasAttribute('data-close')) viewer.close(); // the backdrop closes it too
+    else if (b?.dataset.step) show(at + Number(b.dataset.step));
+    else if (b?.dataset.zoom) zoom(level + Number(b.dataset.zoom));
+  });
+  viewer.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // the browser's own zoom and history
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step && !(level && e.target === stage)) show(at + step);
+    else if (e.key === '+' || e.key === '=') zoom(level + 1);
+    else if (e.key === '-') zoom(level - 1);
+    else return;
+    e.preventDefault();
+  });
+  viewer.addEventListener('close', () => prints[at]?.focus()); // on the last photo seen, not only the first one opened
+  addEventListener('resize', () => viewer.open && zoom(0));
+</script>
+
+<style>
+  .gallery { width: var(--column); margin-inline: auto; display: grid; gap: 1.5rem; padding-block: 0.5rem 2rem; }
+  .tabs { display: none; flex-wrap: wrap; gap: 0.75rem; }
+  :global(html[data-js]) .tabs { display: flex; }
+  :global(html[data-js]) .panel:not([data-open]), :global(html[data-js]) .panel-title { display: none; }
+  .tab { min-height: 44px; padding: 0 1rem; font: 700 1rem var(--font-body); color: var(--ink); background: var(--surface); border: var(--border) solid var(--line); }
+  .tab[aria-selected='true'] { background: var(--era-accent); color: var(--on-era-accent); }
+  .page-title { margin-top: 0.12em; } /* room for the accent of Álbum */
+  .panel { min-width: 0; }
+  .panel-title { margin-bottom: 1rem; font: 900 1.75rem var(--font-display); font-stretch: 125%; }
+
+  /* ---- the collage: the prints of a row share one height, so it fills up whatever their shapes ---- */
+  .board { --wide: min(100vw - 2rem, var(--column) + 10rem); display: grid; justify-items: center; gap: 2rem; width: var(--wide); margin-inline: calc((100% - var(--wide)) / 2); padding: 2.25rem clamp(0.75rem, 2.5vw, 2rem) 2.75rem; }
+  .intro { position: relative; max-width: 28rem; padding: 1.125rem 1.5rem 0.875rem; background: var(--c-lemon); color: var(--c-ink); font: 400 1.25rem / 1.35 var(--font-hand); text-align: center; text-wrap: balance; rotate: -1deg; box-shadow: 3px 5px 0 color-mix(in srgb, var(--c-ink) 22%, transparent); }
+  .prints { container-type: inline-size; display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem 1.5rem; width: 100%; margin: 0; padding: 0; list-style: none; }
+  .break { display: none; }
+  .print { position: relative; display: grid; padding: 0.75rem 0.75rem 0; background: #fdfdfb; color: var(--c-ink); text-decoration: none; rotate: var(--tilt); box-shadow: 0 2px 0 #e2e2e6, 4px 8px 14px color-mix(in srgb, var(--c-ink) 32%, transparent); transition: rotate 160ms, translate 160ms, box-shadow 160ms; }
+  .print img { width: auto; height: var(--h, 15rem); background: #d9d9de; }
+  /* the caption never makes the print wider than its photo */
+  .caption { width: 0; min-width: 100%; padding: 0.625rem 0.125rem 0.75rem; font: 400 1.0625rem / 1.2 var(--font-hand); text-wrap: balance; }
+  .prints li { --tilt: -2.5deg; }
+  .prints li:nth-child(4n + 2) { --tilt: 1.75deg; margin-top: 1rem; }
+  .prints li:nth-child(4n + 3) { --tilt: -1deg; }
+  .prints li:nth-child(5n + 4) { --tilt: 3deg; margin-top: 0.5rem; }
+  .prints li:nth-child(7n) { --tilt: -3.5deg; }
+  .prints li:nth-child(3n) { --tape-tilt: 5deg; }
+  .print:is(:hover, :focus-visible) { z-index: 1; rotate: 0deg; translate: 0 -0.375rem; box-shadow: 0 2px 0 #e2e2e6, 8px 14px 0 color-mix(in srgb, var(--c-ink) 32%, transparent); }
+  .print:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--c-flash), 0 0 0 6px var(--c-strobe); }
+
+  /* ---- the viewer ---- */
+  .viewer { width: min(100vw - 1.5rem, 72rem); max-width: none; max-height: none; height: calc(100dvh - 1.5rem); padding: 0.875rem; background: var(--surface); color: var(--ink); border: var(--border) solid var(--line); overflow: hidden; }
+  .viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.75rem; }
+  .viewer::backdrop { background: rgb(18 18 22 / 0.8); }
+  .bar, .foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .keys { display: flex; gap: 0.625rem; }
+  .viewer .btn { min-width: 44px; }
+  .viewer .btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+  .stage { display: flex; min-width: 0; min-height: 0; overflow: auto; background: var(--c-ink); }
+  .stage img { flex: none; margin: auto; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+  .stage:focus-visible { outline: 3px solid var(--era-accent-text); outline-offset: 2px; }
+  .text { min-width: 0; text-align: center; }
+  .text h2 { font: 400 clamp(1.125rem, 1rem + 1vw, 1.5rem) / 1.2 var(--font-hand); text-wrap: balance; }
+  .meta { font-size: var(--fs-small); color: var(--muted); }
+  .meta:empty { display: none; }
+
+  /* 24px of paper and 24px of gap per print; 3.8 and 4.5 = the widest rows, as the sum of their width/height ratios */
+  @media (min-width: 60rem) {
+    .break { display: block; flex: 0 0 100%; height: 0; margin: 0 0 -2rem; }
+    .r3 { --h: min(17rem, (100cqi - 7.5rem) / 3.8); }
+    .r4 { --h: min(17rem, (100cqi - 10.5rem) / 4.5); }
+  }
+  @media (max-width: 40rem) {
+    .tabs { display: none; }
+    :global(html[data-js]) .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+    .tab { padding-inline: 0.5rem; }
+    .board { padding: 1.75rem 1rem 2.25rem; }
+    .prints { display: grid; gap: 2rem; }
+    .prints li:nth-child(n) { margin-top: 0; }
+    .print img { width: 100%; height: auto; }
+    .print { rotate: calc(var(--tilt) * 0.6); }
+    .esc { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .print { transition: none; } }
+  :global(html[data-calm]) .print { transition: none; }
+</style>
