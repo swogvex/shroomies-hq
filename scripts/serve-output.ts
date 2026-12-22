@@ -2,7 +2,7 @@
 // static files, the config.json redirects and 404 rules, and /api/* through the built server function.
 // `astro preview` stopped working once the site gained server routes (the Vercel adapter has no preview).
 // Usage: node scripts/serve-output.ts [port]
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -40,7 +40,7 @@ async function file(path: string): Promise<string | null> {
   return null;
 }
 
-createServer(async (req, res) => {
+async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '/', `http://localhost:${port}`);
   const extra: Record<string, string> = {};
   const send = async (path: string, status = 200) => {
@@ -83,4 +83,12 @@ createServer(async (req, res) => {
     }
   }
   return send(join(staticDir, '404.html'), 404);
+}
+
+// a request Node cannot represent (TRACE, a malformed URL) is answered, never a crash
+createServer((req, res) => {
+  handle(req, res).catch(() => {
+    if (!res.headersSent) res.writeHead(400);
+    res.end();
+  });
 }).listen(port, () => console.log(`serving .vercel/output on http://localhost:${port}/`));
