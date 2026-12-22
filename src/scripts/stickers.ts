@@ -3,7 +3,7 @@ import { localDateKey } from '../lib/dates';
 import { readJSON, writeJSON } from '../lib/storage';
 import { recordVisit, visitRules, type Owned } from '../lib/stickers';
 
-type Sticker = { id: string; name: string; svg: string; unlock: string; rarity: 'common' | 'rare' | 'secret' };
+type Sticker = { id: string; n: number; name: string; unlock: string; rarity: 'common' | 'rare' | 'secret' };
 const HOLD = { common: 2700, rare: 3700, secret: 5000 }; // how long each tier stays on screen before it flies off
 const data = document.querySelector('[data-sticker-data]');
 
@@ -38,13 +38,17 @@ if (data) {
   const target = () =>
     ['[data-stickers-key]', '.remote-lcd.lcd-mob', '.remote-lcd'].map((q) => document.querySelector<HTMLElement>(q)).find((e) => e && e.offsetParent !== null && e.getClientRects().length) ?? null;
 
-  const next = () => {
+  const next = async () => {
     const s = queue.shift();
     if (!s) return void (busy = false);
     busy = true;
     const n = Object.keys(owned).length - queue.length;
     const text = fill(lcd, { n, total: album.length });
-    pop.querySelector<HTMLImageElement>('[data-sticker-img]')!.src = s.svg;
+    const imgs = [...pop.querySelectorAll<HTMLImageElement>('[data-sticker-img]')]; // the gap it leaves, its face, its back
+    for (const i of imgs) i.src = `/stickers/art/${s.id}${i.dataset.stickerImg}.webp`;
+    await Promise.race([Promise.all(imgs.map((i) => i.decode())).catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); // never show an empty sheet, never wait for long
+    pop.querySelector('[data-sticker-n]')!.textContent = `#${String(s.n).padStart(2, '0')}`;
+    pop.querySelector('[data-sticker-name]')!.textContent = s.name;
     pop.querySelector('[data-sticker-lcd]')!.textContent = text;
     sayEl.textContent = fill(say, { name: s.name, n, total: album.length });
     flashLcd(text);
@@ -56,21 +60,31 @@ if (data) {
     pop.hidden = false;
     void pop.offsetWidth; // restart the CSS timeline for a second find in a row
     pop.classList.add(quiet ? 'quiet' : 'play');
-    const stage = pop.querySelector<HTMLElement>('[data-sticker-stage]')!;
+    const flyer = pop.querySelector<HTMLElement>('[data-sticker-fly]')!;
+    const rest = [...pop.querySelectorAll<HTMLElement>('[data-sticker-sheet], [data-sticker-label]')];
     const dim = pop.querySelector<HTMLElement>('.sp-dim')!;
     setTimeout(() => {
-      const to = target()?.getBoundingClientRect();
-      const from = stage.getBoundingClientRect();
+      const key = target();
+      const to = key?.getBoundingClientRect();
+      const from = flyer.getBoundingClientRect();
       const dx = to ? to.left + to.width / 2 - (from.left + from.width / 2) : 0;
       const dy = to ? to.top + to.height / 2 - (from.top + from.height / 2) : 0;
-      const out = { duration: quiet ? 300 : 650, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' as const };
-      dim.animate([{ opacity: 1 }, { opacity: 0 }], out);
-      // into the backpack: shrink and fly to the key (or just fade when motion is off)
-      const fly = quiet ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(0.1) rotate(14deg)`, opacity: 0.3 }];
-      stage.animate(fly, out).finished.then(() => {
+      const out = { duration: quiet ? 300 : 750, fill: 'forwards' as const };
+      // the empty sheet drops away and the sticker flies to the backpack in an arc (or all of it fades when motion is off)
+      const fade = [{ opacity: 1 }, { opacity: 0 }];
+      const drop = [{ transform: 'none', opacity: 1, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translateY(40vh) rotate(-8deg)', opacity: 0 }];
+      const arc = [
+        { transform: 'none', easing: 'cubic-bezier(.3,0,.7,.6)' },
+        { transform: `translate(${dx * 0.45}px, ${Math.min(dy * 0.15, 0) - 70}px) scale(0.75) rotate(-10deg)`, offset: 0.45, easing: 'cubic-bezier(.4,.2,.8,.7)' },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.14) rotate(24deg)` },
+      ];
+      const moving = [...rest.map((e) => e.animate(quiet ? fade : drop, out)), flyer.animate(quiet ? fade : arc, out), dim.animate(fade, out)];
+      Promise.all(moving.map((a) => a.finished)).then(() => {
         pop.hidden = true;
         pop.classList.remove('play', 'quiet');
-        for (const a of [...stage.getAnimations(), ...dim.getAnimations()]) a.cancel();
+        for (const a of moving) a.cancel();
+        // the key swallows it
+        if (!quiet) key?.animate([{ scale: '1' }, { scale: '1.16 0.86' }, { scale: '0.95 1.08' }, { scale: '1' }], { duration: 420, easing: 'ease-out' });
         dot();
         document.dispatchEvent(new CustomEvent('shq:found', { detail: s.id }));
         setTimeout(next, 250);
