@@ -168,6 +168,23 @@ export async function songTrack(releases: readonly ShelfRelease[], song: { title
   return t ? { n: t.n, title: song.title, ...t.preview!, cover: await thumb((mine ? own : other)!.image), unlock: playRules(song.release) } : null;
 }
 
+export type PoolTrack = PlayerTrack & { release: string; releaseTitle: string; year: number };
+
+/** Every song of her own that has a preview, each with the release it comes from (the echo well, the radio dial). */
+export async function previewPool(): Promise<PoolTrack[]> {
+  const releases = await discography();
+  const songs = await Promise.all(
+    (await surprisePool()).map(async (ref) => {
+      const [slug, n] = ref.split('#') as [string, string];
+      const r = releases.find((x) => x.slug === slug)!;
+      const tr = r.tracks.find((x) => x.n === Number(n))!;
+      const track = await songTrack(releases, { title: tr.title, release: slug, n: tr.n });
+      return track && { ...track, release: slug, releaseTitle: r.title, year: Number(r.date.slice(0, 4)) };
+    }),
+  );
+  return songs.filter((x) => x !== null);
+}
+
 /** Size step (0 = biggest … 3) for a huge display title, so its longest word never breaks and long titles stay short. */
 export function titleFit(title: string): 0 | 1 | 2 | 3 {
   const longest = Math.max(...title.split(/\s+/).map((w) => w.length));

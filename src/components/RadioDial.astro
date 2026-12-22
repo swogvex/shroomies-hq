@@ -1,0 +1,89 @@
+---
+// Radio dial (idea 8, 14-spec-return-loop): one of her songs per year, chosen again every day. The years before her
+// first release only give static: that was the covers era, so they point to the Wichita room.
+// Nothing loads from Apple until the player's own button is pressed.
+import Player from './Player.astro';
+import { localePath, t, type Locale } from '../i18n';
+import { previewPool, type PoolTrack } from '../lib/music';
+import { seededShuffle } from '../lib/song-of-day';
+
+interface Props {
+  locale: Locale;
+  /** The build's day: it seeds the choice. */
+  day: string;
+}
+
+const { locale, day } = Astro.props;
+const FIRST = 2015; // her first covers
+const byYear: Record<number, PoolTrack> = {};
+for (const song of seededShuffle(await previewPool(), day)) byYear[song.year] ??= song;
+const years = Object.keys(byYear).map(Number);
+const last = Math.max(...years);
+const data = JSON.stringify({ byYear, base: localePath('/music/', locale), from: t(locale, 'mixtape.from', { release: '{release}', year: '{year}' }), covers: t(locale, 'room.dialCovers') }).replace(/</g, '\\u003c');
+const start = byYear[last]!;
+---
+
+<div class="dial" data-dial>
+  <script type="application/json" data-dial-data set:html={data} />
+  <p class="dial-head"><span>{t(locale, 'room.dial')}</span> <span class="lcd" aria-hidden="true" data-dial-year>{last}</span></p>
+  <input class="dial-range" type="range" min={FIRST} max={last} step="1" value={last} aria-label={t(locale, 'room.dial')} aria-valuetext={`${last}: ${start.title}`} data-dial-range />
+  <p class="dial-ends" aria-hidden="true"><span>{FIRST}</span><span>{last}</span></p>
+  <p class="dial-hint" data-dial-hint>{t(locale, 'room.dialHint')}</p>
+  <div class="dial-song" hidden data-dial-song>
+    <Player locale={locale} tracks={[start]} links={{}} />
+    <a class="dial-from" href="#" data-dial-from></a>
+  </div>
+  <a class="dial-room" href={localePath('/room/wichita-2017/', locale)} hidden data-dial-room>{t(locale, 'room.dialRoom')} →</a>
+</div>
+
+<script>
+  import type { PoolTrack } from '../lib/music';
+
+  for (const dial of document.querySelectorAll<HTMLElement>('[data-dial]')) {
+    const $ = <T extends HTMLElement>(q: string) => dial.querySelector<T>(q)!;
+    const { byYear, base, from, covers } = JSON.parse($('[data-dial-data]').textContent!) as { byYear: Record<string, PoolTrack>; base: string; from: string; covers: string };
+    const hint = $('[data-dial-hint]');
+    const range = $<HTMLInputElement>('[data-dial-range]');
+    dial.style.setProperty('--n', String(Number(range.max) - Number(range.min))); // a mark per year (CSSOM, allowed by the CSP)
+    range.addEventListener('input', () => {
+      const year = range.value;
+      const song = byYear[year];
+      $('[data-dial-year]').textContent = year;
+      hint.hidden = !!song;
+      hint.textContent = covers;
+      $('[data-dial-song]').hidden = !song;
+      $('[data-dial-room]').hidden = !!song;
+      range.setAttribute('aria-valuetext', `${year}: ${song?.title ?? covers}`);
+      if (song) {
+        $('[data-player]').dispatchEvent(new CustomEvent('player:set', { detail: [song] }));
+        const link = $<HTMLAnchorElement>('[data-dial-from]');
+        link.href = `${base}${song.release}/#t${song.n}`;
+        link.textContent = `${from.replace('{release}', song.releaseTitle).replace('{year}', year)} →`;
+      } else document.dispatchEvent(new CustomEvent('player:solo')); // static: whatever was playing stops
+      document.dispatchEvent(new CustomEvent('room:tune'));
+    });
+  }
+</script>
+
+<style>
+  .dial { display: grid; gap: 0.4rem; min-width: 0; margin-top: 0.75rem; padding-top: 0.75rem; border-top: var(--border) dashed currentColor; }
+  :global(html:not([data-js])) .dial { display: none; }
+  .dial-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font: 800 1rem/1.1 var(--font-display); }
+  .dial-head .lcd { font-size: 1.25rem; }
+  /* the tuner: a dark glass with a mark per year and a red needle */
+  .dial-range { width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: ew-resize; }
+  .dial-range::-webkit-slider-runnable-track { height: 34px; border: 2px solid var(--c-ink); border-radius: 6px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 1px, transparent 1px calc((100% - 1px) / var(--n, 11))) 3px 100% / calc(100% - 6px) 45% no-repeat, #1b1c2a; }
+  .dial-range::-moz-range-track { height: 30px; border: 2px solid var(--c-ink); border-radius: 6px; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 1px, transparent 1px calc((100% - 1px) / var(--n, 11))) 3px 100% / calc(100% - 6px) 45% no-repeat, #1b1c2a; }
+  .dial-range::-webkit-slider-thumb { appearance: none; width: 10px; height: 42px; margin-top: -6px; border: 2px solid var(--c-ink); border-radius: 3px; background: var(--c-aura); }
+  .dial-range::-moz-range-thumb { box-sizing: border-box; width: 10px; height: 42px; border: 2px solid var(--c-ink); border-radius: 3px; background: var(--c-aura); }
+  .dial-range:focus-visible { outline: none; }
+  .dial-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--c-strobe); }
+  .dial-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--c-strobe); }
+  .dial-ends { display: flex; justify-content: space-between; margin-top: -0.4rem; font: 1.05rem/1 var(--font-lcd); }
+  .dial-hint { font-size: 0.9375rem; }
+  .dial-song { display: grid; gap: 0.5rem; min-width: 0; margin-top: 0.35rem; }
+  .dial-song :global(.pl-cover) { display: none; } /* the note is narrow: the title gets the room */
+  .dial-song :global(.pl-deck) { grid-template-columns: minmax(0, 1fr) auto; }
+  .dial-from, .dial-room { font-size: 0.875rem; font-weight: 700; color: inherit; }
+  [hidden] { display: none; }
+</style>

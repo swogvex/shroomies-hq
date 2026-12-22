@@ -494,5 +494,11 @@
   "room.showObjects": "Mostrar objetos",
   "room.listButton": "Objetos en lista",
   "room.listTitle": "Todo lo que hay en el cuarto",
+  "room.soundOff": "Sonido: no",
+  "room.soundOn": "Sonido: sí",
+  "room.dial": "Dial de la radio",
+  "room.dialHint": "Gíralo: una canción por año.",
+  "room.dialCovers": "Solo interferencias. Por entonces todo eran covers.",
+  "room.dialRoom": "Ir al cuarto de Wichita",
   "room.mobile": "Se ve mejor en un ordenador. Aquí: el cuarto recortado, los mismos objetos y los mismos stickers."
 }

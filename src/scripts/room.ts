@@ -1,5 +1,7 @@
 // The room island (10-spec-room): light states, toggles, objects, the note, the list view and the room stickers.
+import { cleanOwned } from '../lib/stickers';
 import { readJSON } from '../lib/storage';
+import { fx, power } from './room-sound';
 import { earns, litInBase, nextState, overlayShown, stateFor, type Hotspot, type Room } from '../lib/room';
 
 const root = document.querySelector<HTMLElement>('[data-room-root]');
@@ -101,7 +103,13 @@ if (root) {
     const extra = item.querySelector<HTMLElement>('[data-extra]');
     if (extra) noteExtra.append(extra); // moved, not copied: the player gate keeps its listeners
     note.hidden = false;
-    // beside the object (right of it on the left half, left of it on the right half), kept inside the scene and under the chip
+    fx('pop');
+    place(h);
+    buttons.get(h.id)?.setAttribute('aria-expanded', 'true');
+    open = { id: h.id, extra, home: extra && item.querySelector('.item-body') };
+  };
+  // beside the object (right of it on the left half, left of it on the right half), kept inside the scene and under the chip
+  const place = (h: Hotspot) => {
     const box = scene.getBoundingClientRect();
     const k = box.width / 1440;
     const [x, y, w, hh] = h.rect;
@@ -110,9 +118,9 @@ if (root) {
     const clamp = (v: number, max: number, min = 8) => Math.round(Math.min(Math.max(v, min), Math.max(max, 8)));
     note.style.setProperty('--nx', `${clamp(x + w / 2 < 720 ? (x + w) * k + 16 : x * k - 16 - nw, box.width - nw - 8)}px`);
     note.style.setProperty('--ny', `${clamp((y + hh / 2) * k - nh / 2, box.height - nh - 8, chip.offsetTop + chip.offsetHeight + 8)}px`);
-    buttons.get(h.id)?.setAttribute('aria-expanded', 'true');
-    open = { id: h.id, extra, home: extra && item.querySelector('.item-body') };
   };
+  // the note grows when a player opens or the radio dial finds a song
+  new ResizeObserver(() => open && place(spots.get(open.id)!)).observe(note);
   note.querySelector('[data-note-close]')!.addEventListener('click', () => {
     const id = open?.id;
     closeNote();
@@ -134,6 +142,7 @@ if (root) {
     const [kind, arg] = h.action.split(':') as [string, string | undefined];
     if (kind === 'toggle') {
       chosen.set(arg!, !isOn(arg!));
+      fx('switch');
       paint();
     } else if (kind === 'light') setState(nextState(room, state));
     if (earns(h, { n, on: kind === 'toggle' && isOn(arg!), state, hour: new Date().getHours() })) unlock(h.unlock!);
@@ -164,6 +173,7 @@ if (root) {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-light]');
     if (!b) return;
     stopWatch();
+    fx('switch');
     setState(b.dataset.light!); // the visitor's choice wins over the clock for this visit
   });
   root.querySelector('[data-watch]')!.addEventListener('click', () => {
@@ -180,6 +190,16 @@ if (root) {
   const objects = root.querySelector<HTMLButtonElement>('[data-objects]')!;
   objects.addEventListener('click', () => objects.setAttribute('aria-pressed', String(scene.classList.toggle('show-objects'))));
 
+  // ---- our own small sounds: off until asked for, on every visit ----
+  const sound = root.querySelector<HTMLButtonElement>('[data-sound]')!;
+  let loud = false;
+  sound.addEventListener('click', () => {
+    loud = !loud;
+    power(loud);
+    sound.textContent = (loud ? sound.dataset.on : sound.dataset.off)!;
+  });
+  document.addEventListener('room:tune', () => fx('tune'));
+
   // ---- parallax: the camera follows the mouse up to 13 px ----
   scene.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || quiet()) return;
@@ -194,7 +214,7 @@ if (root) {
 
   // ---- stickers found so far, on the chip ----
   const found = root.querySelector<HTMLElement>('[data-found]')!;
-  const count = () => (found.textContent = String(Object.keys(readJSON<Record<string, string>>('stickers', {})).length));
+  const count = () => (found.textContent = String(Object.keys(cleanOwned(readJSON('stickers', {}))).length));
   document.addEventListener('shq:found', count);
   count();
 

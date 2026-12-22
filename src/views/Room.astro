@@ -6,6 +6,7 @@ import type { ImageMetadata } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PlayerGate from '../components/PlayerGate.astro';
+import RadioDial from '../components/RadioDial.astro';
 import { localePath, t, type Locale } from '../i18n';
 import { anniversaries, formatDate } from '../lib/dates';
 import { lcdText } from '../lib/lcd';
@@ -124,13 +125,14 @@ const chipCount = t(locale, 'room.chip', { time: '\u0000', n: '\u0001', total: '
         {room.states.map((s) => <button type="button" class="seg" data-light={s.id} aria-pressed={s.id === state0.id}>{s.label[locale]}</button>)}
       </div>
 
-      <div class="note" id="room-note" role="status" data-note hidden>
+      <!-- white paper in every theme, so it keeps the light tokens for the links and players inside it -->
+      <div class="note" id="room-note" role="status" data-theme="original" data-note hidden>
         <button type="button" class="note-x" data-note-close aria-label={t(locale, 'room.close')}>✕</button>
         <p class="note-hint" data-note-hint></p>
         <p class="note-name" data-note-name></p>
         <p class="note-line" data-note-line></p>
         <a class="btn btn-primary btn-sm lift" data-note-cta hidden></a>
-        <div data-note-extra></div>
+        <div class="note-extra" data-note-extra></div>
       </div>
     </div>
 
@@ -142,6 +144,7 @@ const chipCount = t(locale, 'room.chip', { time: '\u0000', n: '\u0001', total: '
         <button type="button" class="btn btn-secondary btn-sm lift" data-watch>{t(locale, room.contentKey === 'backstage' ? 'room.watchNight' : 'room.watchDay')}</button>
         <button type="button" class="btn btn-secondary btn-sm lift" data-objects aria-pressed="false">{t(locale, 'room.showObjects')}</button>
         <a class="btn btn-secondary btn-sm lift" href="#room-list">{t(locale, 'room.listButton')}</a>
+        <button type="button" class="btn btn-secondary btn-sm lift" data-sound data-on={t(locale, 'room.soundOn')} data-off={t(locale, 'room.soundOff')}>{t(locale, 'room.soundOff')}</button>
       </div>
     </div>
     <p class="mobile-note">{t(locale, 'room.mobile')}</p>
@@ -160,14 +163,17 @@ const chipCount = t(locale, 'room.chip', { time: '\u0000', n: '\u0001', total: '
                     <p>{h.line}</p>
                     {h.link && h.cta && <a class="btn btn-primary btn-sm lift" href={h.link}>{h.cta}</a>}
                     {h.action === 'toggle:radio' && (
-                      <div class="extra" data-extra={h.id} data-days>
-                        {perDay.map(({ day, song, release, listen }) => (
-                          <div data-day={day} hidden={day !== buildDay}>
-                            <p class="song-name" lang="en">{song.title}</p>
-                            <p class="song-from"><a href={localePath(`/music/${release.slug}/#t${song.n}`, locale)}>{t(locale, 'mixtape.from', { release: release.title, year: release.date.slice(0, 4) })}</a></p>
-                            <PlayerGate locale={locale} title={song.title} links={listen} artistSpotify={site.official.spotify.url} unlock="song-of-day-listened" inline />
-                          </div>
-                        ))}
+                      <div class="extra" data-extra={h.id}>
+                        <div data-days>
+                          {perDay.map(({ day, song, release, listen }) => (
+                            <div data-day={day} hidden={day !== buildDay}>
+                              <p class="song-name" lang="en">{song.title}</p>
+                              <p class="song-from"><a href={localePath(`/music/${release.slug}/#t${song.n}`, locale)}>{t(locale, 'mixtape.from', { release: release.title, year: release.date.slice(0, 4) })}</a></p>
+                              <PlayerGate locale={locale} title={song.title} links={listen} artistSpotify={site.official.spotify.url} unlock="song-of-day-listened" inline />
+                            </div>
+                          ))}
+                        </div>
+                        <RadioDial locale={locale} day={buildDay} />
                       </div>
                     )}
                     {h.action === 'notifications' && (
@@ -302,16 +308,19 @@ const chipCount = t(locale, 'room.chip', { time: '\u0000', n: '\u0001', total: '
   .note { position: absolute; z-index: 3; left: var(--nx, 1rem); top: var(--ny, 1rem); width: min(19rem, 90%); max-height: calc(100% - 1rem); overflow-y: auto; display: grid; gap: 0.5rem; padding: 0.95rem 2.9rem 1rem 1rem; background: #fff; color: var(--c-ink); border: 2px solid var(--c-ink); box-shadow: 6px 6px 0 var(--c-strobe); animation: pop 0.28s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
   @keyframes pop { from { opacity: 0; transform: translateY(12px) rotate(-1.5deg); } }
   .note[hidden] { display: none; }
-  .note-x { position: absolute; right: 0.25rem; top: 0.25rem; width: 44px; height: 44px; border: 0; background: transparent; color: var(--c-ink); font: 700 1.25rem var(--font-body); cursor: pointer; }
+  .note-x { position: sticky; z-index: 1; top: 0; justify-self: end; margin: -0.7rem -2.65rem calc(-44px + 0.2rem) 0; width: 44px; height: 44px; border: 0; background: #fff; color: var(--c-ink); font: 700 1.25rem var(--font-body); cursor: pointer; }
   .note-x:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--c-strobe); }
   .note-hint { font: 1.2rem/1 var(--font-lcd); color: var(--c-aura-text); }
   .note-name { font: 900 1.5rem/1 var(--font-display); font-stretch: 125%; }
   .note-line { font-size: 0.9375rem; line-height: 1.4; }
   .note .btn { justify-self: start; }
+  .note-extra { margin-inline-end: -1.9rem; } /* under the close button's column: the players use the whole width */
+  .note-extra:empty { display: none; }
   .song-name { font: 900 1.25rem/1.05 var(--font-display); }
 
-  .room-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; justify-self: center; width: max(var(--stage), min(100%, 57rem)); } /* one row on short screens too, where the scene is narrower */
+  .room-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; justify-self: center; width: max(var(--stage), min(100%, 64rem)); } /* one row on short screens too, where the scene is narrower */
   .eras, .room-tools { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  @media (min-width: 48rem) and (max-width: 70rem) { .room-bar, .eras, .room-tools { gap: 0.5rem; } }
   .eras [aria-current] { background: var(--ink); color: var(--surface); }
   .room-tools [aria-pressed='true'] { background: var(--c-lemon); color: var(--c-ink); }
   .mobile-note { display: none; font-size: var(--fs-small); }

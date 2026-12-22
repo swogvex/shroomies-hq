@@ -494,5 +494,11 @@
   "room.showObjects": "Show objects",
   "room.listButton": "Objects as a list",
   "room.listTitle": "Everything in the room",
+  "room.soundOff": "Sound: off",
+  "room.soundOn": "Sound: on",
+  "room.dial": "Radio dial",
+  "room.dialHint": "Turn it: one song per year.",
+  "room.dialCovers": "Only static. Back then it was all covers.",
+  "room.dialRoom": "Go to the Wichita room",
   "room.mobile": "Best on a computer. Here: a cropped room, same objects, same stickers."
 }

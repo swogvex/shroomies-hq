@@ -11,7 +11,7 @@ import EchoWell from '../components/EchoWell.astro';
 import { localePath, t, type Locale } from '../i18n';
 import { lcdText } from '../lib/lcd';
 import { anniversaries, formatDate } from '../lib/dates';
-import { allShows, discography, journal, listenFor, mixtapes, songsOfDays, songTrack, surprisePool, titleFit } from '../lib/music';
+import { allShows, discography, journal, listenFor, mixtapes, previewPool, songsOfDays, songTrack, surprisePool, titleFit } from '../lib/music';
 import { lastRelease, monthlyCounts, nextShow } from '../lib/portal';
 import { seededShuffle } from '../lib/song-of-day';
 import { countsAsRelease } from '../lib/discography';
@@ -25,18 +25,7 @@ const buildDay = days[1]!;
 const site = (await getEntry('site', 'site'))!.data;
 const shows = await allShows();
 const pool = await surprisePool();
-// the echo well answers with one of her songs that has a preview
-const wellPool = (
-  await Promise.all(
-    pool.map(async (ref) => {
-      const [slug, n] = ref.split('#') as [string, string];
-      const r = releases.find((x) => x.slug === slug)!;
-      const tr = r.tracks.find((x) => x.n === Number(n))!;
-      const track = await songTrack(releases, { title: tr.title, release: slug, n: tr.n });
-      return track && { ...track, release: slug, releaseTitle: r.title };
-    }),
-  )
-).filter((x) => x !== null);
+const wellPool = await previewPool(); // the echo well answers with one of them
 const entries = await journal(locale);
 const tapes = await mixtapes();
 const featured = seededShuffle(tapes, buildDay)[0];

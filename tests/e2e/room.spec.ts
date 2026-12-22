@@ -135,6 +135,56 @@ test('backstage: the controller gives its sticker only while the show is on', as
   await expect.poll(async () => Object.keys(await owned(page))).toContain('london-set');
 });
 
+test('the radio dial plays one song per year, gives static in the covers years and loads nothing from Apple', async ({ page, baseURL }) => {
+  const { foreign, errors } = watch(page, new URL(baseURL!).origin);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/room/');
+  await page.locator('[data-hs="radio"]').focus();
+  await page.keyboard.press('Enter');
+  const dial = page.locator('[data-note] [data-dial]');
+  const range = dial.getByRole('slider', { name: 'Radio dial' });
+  await range.fill('2018');
+  await expect(range).toHaveAttribute('aria-valuetext', /^2018: ./);
+  await expect(dial.locator('[data-pl-title]')).toHaveText((await range.getAttribute('aria-valuetext'))!.slice(6));
+  await expect(dial.locator('[data-dial-from]')).toHaveAttribute('href', /^\/music\/.+\/#t\d+$/);
+  // the note grew with the player: still inside the scene
+  await expect.poll(async () => {
+    const [note, scene] = [(await page.locator('[data-note]').boundingBox())!, (await page.locator('[data-scene]').boundingBox())!];
+    return note.y >= scene.y && note.y + note.height <= scene.y + scene.height;
+  }).toBe(true);
+  await range.fill('2015');
+  await expect(dial.locator('[data-dial-song]')).toBeHidden();
+  await expect(dial.getByRole('link', { name: /Wichita/ })).toHaveAttribute('href', '/room/wichita-2017/');
+  for (const theme of ['original', 'dark']) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    expect((await axe(page).analyze()).violations, theme).toEqual([]);
+  }
+  expect(foreign).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('sound is off until asked for, and off again on the next visit', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { contexts: AudioContext[] };
+    w.contexts = [];
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real { constructor() { super(); w.contexts.push(this); } };
+  });
+  const states = () => page.evaluate(() => (window as unknown as { contexts: AudioContext[] }).contexts.map((c) => c.state));
+  await page.goto('/room/backstage-halo/');
+  const button = page.locator('[data-sound]');
+  await expect(button).toHaveText('Sound: off');
+  await page.locator('details[data-item="neon"] summary').click();
+  expect(await states()).toEqual([]);
+  await button.click();
+  await expect(button).toHaveText('Sound: on');
+  await expect.poll(states).toEqual(['running']);
+  await button.click();
+  await expect.poll(states).toEqual(['suspended']);
+  await page.reload();
+  await expect(button).toHaveText('Sound: off');
+});
+
 test('small laptops: the title and the light control never touch, and the buttons stay on one row', async ({ page }) => {
   for (const [width, height] of [[1280, 720], [1024, 600], [768, 1024]] as const) {
     await page.setViewportSize({ width, height });

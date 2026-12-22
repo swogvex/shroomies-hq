@@ -1,7 +1,7 @@
 // The sticker engine in the browser (see StickerFinder.astro): counts the visit, fires the rules, plays the find moment.
 import { localDateKey } from '../lib/dates';
 import { readJSON, writeJSON } from '../lib/storage';
-import { recordVisit, visitRules, type Owned } from '../lib/stickers';
+import { cleanOwned, recordVisit, visitRules } from '../lib/stickers';
 
 type Sticker = { id: string; n: number; name: string; unlock: string; rarity: 'common' | 'rare' | 'secret' };
 const HOLD = { common: 2700, rare: 3700, secret: 5000 }; // how long each tier stays on screen before it flies off
@@ -15,7 +15,7 @@ if (data) {
   const today = localDateKey();
   const visits = recordVisit(readJSON<string[]>('visits', []), today);
   writeJSON('visits', visits);
-  const owned = readJSON<Owned>('stickers', {});
+  const owned = cleanOwned(readJSON('stickers', {}));
   const queue: Sticker[] = [];
   let busy = false;
 

@@ -25,7 +25,12 @@ const TYPES: Record<string, string> = {
 
 /** A file under static/ for this path (directories → index.html), never outside it. */
 async function file(path: string): Promise<string | null> {
-  const p = normalize(join(staticDir, decodeURIComponent(path)));
+  let p: string;
+  try {
+    p = normalize(join(staticDir, decodeURIComponent(path)));
+  } catch {
+    return null; // malformed escapes (/%ff/): a 404, not a crash
+  }
   if (!p.startsWith(staticDir)) return null;
   for (const c of [p, join(p, 'index.html')]) {
     try {
