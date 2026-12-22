@@ -1,6 +1,6 @@
 // The room island (10-spec-room): light states, toggles, objects, the note, the list view and the room stickers.
 import { readJSON } from '../lib/storage';
-import { afterMidnight, nextState, overlayShown, stateFor, type Hotspot, type Room } from '../lib/room';
+import { earns, litInBase, nextState, overlayShown, stateFor, type Hotspot, type Room } from '../lib/room';
 
 const root = document.querySelector<HTMLElement>('[data-room-root]');
 
@@ -21,8 +21,10 @@ if (root) {
   const bassfluff = 'bassfluff' in html.dataset && !('calm' in html.dataset);
 
   let state = stateFor(room, html.dataset.slot);
-  // a toggle is on or off; in Bassfluff hours the party lights start on (disco, LED, neon)
-  const on = new Map(Object.entries(room.toggles).map(([id, t]) => [id, t.onByDefault.includes(state) || (bassfluff && ['disco', 'led', 'neon'].includes(id))]));
+  // a toggle follows the light (the dorm LED is on at 2 a.m.) until the visitor switches it; in Bassfluff hours the
+  // party lights start on (disco, LED, neon)
+  const chosen = new Map<string, boolean>();
+  const isOn = (id: string) => chosen.get(id) ?? (litInBase(room.toggles[id]!, state) || (bassfluff && ['disco', 'led', 'neon'].includes(id)));
 
   // ---- pictures ----
   const warm = (img: HTMLImageElement) => {
@@ -43,11 +45,11 @@ if (root) {
       return true;
     });
     for (const img of overlays) {
-      const show = () => img.dataset.state === state && overlayShown(room.toggles[img.dataset.toggle!]!, state, on.get(img.dataset.toggle!)!);
+      const show = () => img.dataset.state === state && overlayShown(room.toggles[img.dataset.toggle!]!, state, isOn(img.dataset.toggle!));
       if (show()) reveal(img, show);
       else img.classList.remove('on');
     }
-    scene.classList.toggle('ambient', !!room.ambientHotspot && !!on.get(room.ambientHotspot) && !quiet());
+    scene.classList.toggle('ambient', !!room.ambientHotspot && isOn(room.ambientHotspot) && !quiet());
     for (const b of root.querySelectorAll<HTMLButtonElement>('[data-light]')) b.setAttribute('aria-pressed', String(b.dataset.light === state));
     root.querySelector('[data-time]')!.textContent = room.states.find((s) => s.id === state)!.time;
   };
@@ -99,14 +101,15 @@ if (root) {
     const extra = item.querySelector<HTMLElement>('[data-extra]');
     if (extra) noteExtra.append(extra); // moved, not copied: the player gate keeps its listeners
     note.hidden = false;
-    // beside the object (right of it on the left half, left of it on the right half), kept inside the scene
+    // beside the object (right of it on the left half, left of it on the right half), kept inside the scene and under the chip
     const box = scene.getBoundingClientRect();
     const k = box.width / 1440;
     const [x, y, w, hh] = h.rect;
     const [nw, nh] = [note.offsetWidth, note.offsetHeight];
-    const clamp = (v: number, max: number) => Math.round(Math.min(Math.max(v, 8), Math.max(max, 8)));
+    const chip = root.querySelector<HTMLElement>('.room-chip')!;
+    const clamp = (v: number, max: number, min = 8) => Math.round(Math.min(Math.max(v, min), Math.max(max, 8)));
     note.style.setProperty('--nx', `${clamp(x + w / 2 < 720 ? (x + w) * k + 16 : x * k - 16 - nw, box.width - nw - 8)}px`);
-    note.style.setProperty('--ny', `${clamp((y + hh / 2) * k - nh / 2, box.height - nh - 8)}px`);
+    note.style.setProperty('--ny', `${clamp((y + hh / 2) * k - nh / 2, box.height - nh - 8, chip.offsetTop + chip.offsetHeight + 8)}px`);
     buttons.get(h.id)?.setAttribute('aria-expanded', 'true');
     open = { id: h.id, extra, home: extra && item.querySelector('.item-body') };
   };
@@ -130,22 +133,18 @@ if (root) {
     clicks.set(h.id, n);
     const [kind, arg] = h.action.split(':') as [string, string | undefined];
     if (kind === 'toggle') {
-      const now = !on.get(arg!);
-      on.set(arg!, now);
+      chosen.set(arg!, !isOn(arg!));
       paint();
-      // a toggle's sticker (LA radio → Wub) is for switching it on after midnight on the visitor's real clock
-      if (h.unlock && now && afterMidnight(new Date().getHours())) unlock(h.unlock);
-    } else {
-      if (kind === 'light') setState(nextState(room, state));
-      if (h.unlock && n >= h.clicks) unlock(h.unlock); // secrets and objects with a sticker; the bunny wants three squeezes
-    }
+    } else if (kind === 'light') setState(nextState(room, state));
+    if (earns(h, { n, on: kind === 'toggle' && isOn(arg!), state, hour: new Date().getHours() })) unlock(h.unlock!);
   };
 
   const items = new Map([...root.querySelectorAll<HTMLDetailsElement>('[data-item]')].map((d) => [d.dataset.item!, d]));
   for (const [id, b] of buttons) {
     b.addEventListener('click', () => {
       const h = spots.get(id)!;
-      if (open?.id === id && !h.action.startsWith('toggle') && h.action !== 'light') return closeNote();
+      // a second click closes the note, once the object has had the clicks it wants (the bunny: three squeezes)
+      if (open?.id === id && clicks.get(id)! >= h.clicks && !h.action.startsWith('toggle') && h.action !== 'light') return closeNote();
       act(h);
       showNote(h, items.get(id)!);
     });

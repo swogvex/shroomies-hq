@@ -8,11 +8,13 @@ export type Progress = { stickers: Owned; visits: string[]; era: string | null; 
 export const KEEP_VISITS = 60; // enough for the 30-day streak and the hints, small enough for the backup code
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Rules that can fire today; the rooms not built yet and the gallery wait for their pages, so their hints wait too. */
+/** Rules that can fire today; the gallery waits for its page, so its hints wait too. */
 export const LIVE_RULES = new Set([
   'first-visit', 'tracker-visit', 'wall-week-note', 'streak-30', 'song-of-day-listened', 'open-oldest-release',
   '404-shatter', 'second-day', 'aura-twice', 'first-wall-note', 'play-ltf', 'halo-sunset',
   'room-la-radio-night', 'room-la-bed', 'room-la-hook', 'room-la-plant',
+  'room-wichita-guitar', 'room-wichita-postcard', 'room-dorm-monitors', 'room-dorm-bunny', 'room-dorm-spindle',
+  'room-backstage-controller', 'room-backstage-cases',
 ]);
 
 /** Today's date added once; the newest KEEP_VISITS different days kept, oldest first. */

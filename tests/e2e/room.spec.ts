@@ -4,13 +4,20 @@ import { axe, watch } from './helpers';
 const owned = (page: import('@playwright/test').Page) => page.evaluate(() => JSON.parse(localStorage.getItem('shq:stickers') ?? '{}') as Record<string, string>);
 const pictures = (urls: string[]) => urls.filter((u) => /\/_astro\/(morning|afternoon|sunset|night)[.-]/.test(u));
 
-test('the room renders in EN and ES with no axe violations, third-party requests or console errors', async ({ page, baseURL }) => {
+test('the rooms render with no axe violations, third-party requests or console errors', async ({ page, baseURL }) => {
   const { foreign, errors } = watch(page, new URL(baseURL!).origin);
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const path of ['/room/', '/es/room/']) {
+  for (const [path, title, objects] of [
+    ['/room/', 'TIFF’S ROOM · LA, 2026', 10],
+    ['/es/room/', 'TIFF’S ROOM · LA, 2026', 10],
+    ['/room/wichita-2017/', 'TIFF’S ROOM · WICHITA, 2017', 9],
+    ['/es/room/dorm-2021/', 'TIFF’S ROOM · DORM, 2021', 11],
+    ['/room/backstage-halo/', 'BACKSTAGE · HALO TOUR', 11],
+  ] as const) {
     await page.goto(path, { waitUntil: 'networkidle' });
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('TIFF’S ROOM · LA, 2026');
-    await expect(page.locator('[data-hs]')).toHaveCount(10);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.locator('[data-hs]')).toHaveCount(objects);
+    await expect(page.locator('.eras [aria-current="page"]')).toHaveAttribute('href', path);
     expect((await axe(page).analyze()).violations, path).toEqual([]);
   }
   expect(foreign).toEqual([]);
@@ -85,6 +92,61 @@ test('the plant pot gives the secret sticker once, from the scene or from the li
   await list.locator('details[data-item="plant"] summary').click();
   await expect.poll(async () => Object.keys(await owned(list))).toContain('halo-shroom');
   await fresh.close();
+});
+
+test('the dorm bunny wants three squeezes; the note stays open meanwhile', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/room/dorm-2021/');
+  const bunny = page.locator('[data-hs="bunny"]');
+  await bunny.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  expect(Object.keys(await owned(page))).not.toContain('night-shift-bunny');
+  await expect(page.locator('[data-note]')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => Object.keys(await owned(page))).toContain('night-shift-bunny');
+});
+
+test('a light that belongs to an hour follows it until the visitor switches it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/room/dorm-2021/');
+  const off = page.locator('.ov.on[data-state="night"][data-toggle="led"]'); // difference: shown = the LED is off
+  await page.getByRole('button', { name: 'Morning', exact: true }).click();
+  await page.getByRole('button', { name: '2 a.m.', exact: true }).click();
+  await expect(page.locator('.fr.on')).toHaveAttribute('data-state', 'night');
+  await expect(off).toHaveCount(0);
+  await page.locator('[data-hs="led"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(off).toHaveCount(1);
+});
+
+test('backstage: the controller gives its sticker only while the show is on', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/room/backstage-halo/');
+  await page.getByRole('button', { name: 'Doors', exact: true }).click();
+  const decks = page.locator('[data-hs="controller"]');
+  await decks.focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  expect(Object.keys(await owned(page))).not.toContain('london-set');
+  await page.getByRole('button', { name: 'Show', exact: true }).click();
+  await decks.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => Object.keys(await owned(page))).toContain('london-set');
+});
+
+test('small laptops: the title and the light control never touch, and the buttons stay on one row', async ({ page }) => {
+  for (const [width, height] of [[1280, 720], [1024, 600], [768, 1024]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const path of ['/room/wichita-2017/', '/es/room/wichita-2017/', '/es/room/dorm-2021/', '/es/room/backstage-halo/']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+      const [title, lights, eras, tools] = [await box('.room-chip'), await box('[data-lights]'), await box('.eras'), await box('.room-tools')];
+      expect(lights.x - title.x - title.width, `${path} ${width}`).toBeGreaterThan(4);
+      if (width >= 1024) expect(tools.y, `${path} ${width}`).toBe(eras.y);
+    }
+  }
 });
 
 test('phone: the scene pans inside its strip and the page never scrolls sideways', async ({ page }) => {
