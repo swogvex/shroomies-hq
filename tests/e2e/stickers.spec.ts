@@ -8,6 +8,7 @@ test('the first visit finds Flash: it pops, is announced, lights the backpack do
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/journal/');
   await expect(page.locator('[data-sticker-pop]')).toBeVisible();
+  await expect(page.locator('[data-sticker-name]')).toHaveText('Flash');
   await expect(page.locator('[data-sticker-say]')).toContainText('Flash');
   await expect(page.locator('[data-sticker-pop]')).toBeHidden({ timeout: 6000 });
   await expect(page.locator('[data-stickers-new]')).toBeVisible();
