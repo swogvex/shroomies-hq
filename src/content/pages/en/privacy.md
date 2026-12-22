@@ -2,7 +2,7 @@
 title: Privacy
 description: How Shroomies HQ handles your data. No cookies, no accounts, no tracking.
 summary: No cookies, no accounts, no tracking. Your settings stay in your browser. The fan wall keeps only what you choose to write, and you can delete it.
-updated: 2026-12-18
+updated: 2026-12-22
 draft: false
 ---
 
@@ -16,7 +16,7 @@ Some choices are saved in your own browser (`localStorage`), never in a cookie a
 
 - your theme (Original, Light or Dark), the era colour you picked and calm mode;
 - the songs *Surprise me* has already sent you to, so it doesn't repeat them;
-- your sticker album, the days you visited (for your streak), today's coin in the echo well and your last aura reading;
+- your sticker album, the days you visited (for your streak), today's coin in the echo well, today's unmarked disc game and your last aura reading;
 - on the fan wall: a random code for this device, the reactions you gave and the notes you sent from it. A note you are still writing is kept only until you close the tab.
 
 You can remove them at any time by clearing this site's data in your browser. Because they only make the features you use work, no consent banner is needed. **We don't use cookies.**

@@ -1,0 +1,264 @@
+---
+// Guess the release · "Unmarked disc" (14-spec-return-loop idea 6, docs/design/guess). One puzzle per local calendar date.
+// Built without the answer on screen; the browser picks the disc of its own date. The game stays in the browser (shq:guess).
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BlankDisc from '../components/BlankDisc.astro';
+import { localePath, t, type Key, type Locale } from '../i18n';
+import { utcDateKey } from '../lib/dates';
+import { countsAsRelease } from '../lib/discography';
+import { TRIES, titleClue } from '../lib/guess';
+import { discography, duration } from '../lib/music';
+
+const locale = (Astro.currentLocale ?? 'en') as Locale;
+const eras = Object.fromEntries((await getCollection('eras')).map((e) => [e.id, e.data.title]));
+// her own releases that are out and have every clue
+const releases = (await discography()).filter((r) => countsAsRelease(r) && r.date <= utcDateKey() && r.tracks.length > 0 && r.durationMs !== null);
+const discs = await Promise.all(
+  releases.map(async (r) => {
+    const { first, n } = titleClue(r.title);
+    const partner = r.type === 'collab' && r.artistCredit.split(' & ').slice(1).join(' & ');
+    const type = t(locale, `type.${r.type === 'collab' ? 'single' : r.type}` as Key); // "Collaboration" would give it away: only a couple exist
+    return {
+      slug: r.slug,
+      title: r.title,
+      clues: [
+        `${type} · ${t(locale, r.tracks.length === 1 ? 'release.track' : 'release.tracks', { n: String(r.tracks.length) })}`,
+        duration(r.durationMs!),
+        eras[r.era],
+        r.date.slice(0, 4),
+        partner || t(locale, 'guess.letters', { first, n: String(n) }),
+      ],
+      collab: !!partner,
+      cover: r.image && (await getImage({ src: r.image, width: 640, height: 640, fit: 'cover', format: 'webp', quality: 60 })).src,
+    };
+  }),
+);
+const labels = (['format', 'length', 'era', 'year', 'name'] as const).map((k) => t(locale, `guess.${k}`));
+const strings = Object.fromEntries((['try', 'miss', 'first', 'won', 'lost', 'copied', 'copyFailed', 'madeWith'] as const).map((k) => [k, t(locale, `guess.${k}`)]));
+const data = JSON.stringify({ discs, s: strings, base: localePath('/music/', locale) }).replace(/</g, '\\u003c');
+const byTitle = [...discs].sort((a, b) => a.title.localeCompare(b.title, 'en'));
+---
+
+<Base title={t(locale, 'guess.title')} description={t(locale, 'guess.description')} lcd="UNMARKED DISC">
+  <div class="guess" data-guess>
+    <script type="application/json" data-guess-data set:html={data} />
+    <header>
+      <p class="kicker">{t(locale, 'guess.kicker')}</p>
+      <h1 class="page-title">{t(locale, 'guess.heading')}</h1>
+      <p class="lead">{t(locale, 'guess.lead')}</p>
+      <p class="nojs">{t(locale, 'guess.nojs')}</p>
+    </header>
+
+    <div class="game">
+      <div class="object">
+        <div class="pack">
+          <span class="sleeve" aria-hidden="true"></span>
+          <BlankDisc number class="disc" />
+          <img class="art" alt="" width="640" height="640" data-art hidden />
+        </div>
+        <ol class="tries" aria-hidden="true">
+          {Array.from({ length: TRIES }, (_, i) => <li data-try>{i + 1}</li>)}
+        </ol>
+        <p class="small" data-count>{t(locale, 'guess.try', { n: '1' })}</p>
+      </div>
+
+      <div class="paper">
+        <section class="end" data-end hidden aria-labelledby="guess-answer">
+          <h2 id="guess-answer" tabindex="-1" lang="en" data-answer></h2>
+          <p data-verdict></p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" data-copy>{t(locale, 'guess.copy')}</button>
+            <a class="btn btn-secondary" href={localePath('/music/', locale)} data-open>{t(locale, 'guess.open')}</a>
+          </div>
+          <p class="small" role="status" data-copy-status></p>
+          <p class="small">{t(locale, 'guess.next')}</p>
+        </section>
+
+        <section class="sheet" aria-labelledby="guess-sheet">
+          <span class="tape" aria-hidden="true"></span>
+          <h2 id="guess-sheet">{t(locale, 'guess.sheet')}</h2>
+          <dl>
+            {labels.map((label) => (
+              <div class="row" data-row>
+                <dt>{label}</dt>
+                <dd><span class="bar" data-bar><span class="visually-hidden">{t(locale, 'guess.covered')}</span></span><span data-clue hidden></span></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <ul class="misses" aria-label={t(locale, 'guess.misses')} data-misses hidden></ul>
+
+        <form class="pick" data-pick>
+          <label for="guess-pick">{t(locale, 'guess.pick')}</label>
+          <select id="guess-pick" class="select lift" required>
+            <option value="">{t(locale, 'guess.placeholder')}</option>
+            {byTitle.map((d) => <option value={d.slug} lang="en">{d.title}</option>)}
+          </select>
+          <button class="btn btn-primary">{t(locale, 'guess.go')}</button>
+        </form>
+        <p class="visually-hidden" role="status" data-say></p>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { localDateKey } from '../lib/dates';
+  import { discNumber, gameFor, isOver, isWon, score, shareText, TRIES } from '../lib/guess';
+  import { readJSON, writeJSON } from '../lib/storage';
+
+  type Disc = { slug: string; title: string; clues: string[]; collab: boolean; cover?: string };
+  const root = document.querySelector<HTMLElement>('[data-guess]')!;
+  const $ = <T extends HTMLElement>(q: string) => root.querySelector<T>(q)!;
+  const { discs, s, base } = JSON.parse($('[data-guess-data]').textContent!) as { discs: Disc[]; s: Record<string, string>; base: string };
+  const fill = (str: string, v: Record<string, string>) => str.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
+  const disc = (slug: string) => discs.find((d) => d.slug === slug)!;
+
+  const game = gameFor(readJSON('guess', {}), discs.map((d) => d.slug), localDateKey());
+  const answer = disc(game.answer);
+  const select = $<HTMLSelectElement>('#guess-pick');
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+  if (answer.collab) rows.at(-1)!.querySelector('dt')!.textContent = s.madeWith!;
+  $('[data-disc-no]').textContent = `#${discNumber(game.day)}`;
+
+  function paint() {
+    const { guesses } = game;
+    const won = isWon(game);
+    const over = isOver(game);
+    rows.forEach((row, i) => {
+      const open = over || i <= guesses.length;
+      row.querySelector<HTMLElement>('[data-bar]')!.hidden = open;
+      const clue = row.querySelector<HTMLElement>('[data-clue]')!;
+      clue.hidden = !open;
+      if (open) clue.textContent = answer.clues[i]!; // a covered clue is not in the page, for the eye or a screen reader
+    });
+    root.querySelectorAll<HTMLElement>('[data-try]').forEach((dot, i) => {
+      const hit = won && i === guesses.length - 1;
+      dot.dataset.state = i >= guesses.length ? '' : hit ? 'hit' : 'miss';
+      dot.textContent = i >= guesses.length ? String(i + 1) : hit ? '✓' : '×';
+    });
+    $('[data-count]').textContent = over ? score(game) : fill(s.try!, { n: String(guesses.length + 1) });
+
+    const misses = guesses.filter((g) => g !== game.answer);
+    const list = $('[data-misses]');
+    list.hidden = !misses.length;
+    list.replaceChildren(...misses.map((g) => Object.assign(document.createElement('li'), { lang: 'en', textContent: disc(g).title })));
+    for (const o of select.options) o.disabled = o.hidden = guesses.includes(o.value);
+    select.value = '';
+
+    $('[data-pick]').hidden = over;
+    $('[data-end]').hidden = !over;
+    if (!over) return;
+    root.dataset.over = '';
+    $('[data-answer]').textContent = answer.title;
+    $('[data-verdict]').textContent = !won ? s.lost! : guesses.length === 1 ? s.first! : fill(s.won!, { n: String(guesses.length) });
+    $<HTMLAnchorElement>('[data-open]').href = `${base}${answer.slug}/`;
+    const art = $<HTMLImageElement>('[data-art]');
+    if (answer.cover) {
+      art.src = answer.cover;
+      art.hidden = false;
+    }
+  }
+
+  $('[data-pick]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!select.value || isOver(game)) return;
+    game.guesses.push(select.value);
+    writeJSON('guess', game); // blocked storage: the game still plays, it just isn't remembered
+    paint();
+    if (isOver(game)) {
+      $('[data-answer]').focus();
+    } else {
+      const i = game.guesses.length;
+      $('[data-say]').textContent = `${fill(s.miss!, { title: disc(game.guesses.at(-1)!).title, clue: `${rows[i]!.querySelector('dt')!.textContent}, ${answer.clues[i]}` })} ${fill(s.try!, { n: String(i + 1) })} (${TRIES - i})`;
+      select.focus();
+    }
+  });
+
+  $('[data-copy]').addEventListener('click', async () => {
+    const text = `${shareText(game)}\n${location.origin}${location.pathname}`;
+    const status = $('[data-copy-status]');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = s.copied!;
+    } catch {
+      status.textContent = `${s.copyFailed} ${text}`;
+    }
+  });
+
+  paint();
+  root.dataset.ready = '';
+</script>
+
+<style>
+  .guess { width: var(--column); margin-inline: auto; padding-block: 0.625rem 1rem; }
+  .lead { max-width: 56ch; margin: 0.75rem 0 2.25rem; text-wrap: pretty; }
+  :global(html[data-js]) .nojs { display: none; }
+  :global(html:not([data-js])) .game { display: none; }
+  .guess:not([data-ready]) .game { visibility: hidden; } /* a finished game never flashes as a new one */
+
+  .game { display: grid; grid-template-columns: 19rem minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+  .small { font-size: 0.875rem; color: var(--muted); }
+
+  /* the disc in its paper sleeve; at the end the real cover takes its place and the disc peeks out */
+  .pack { position: relative; aspect-ratio: 1; rotate: -2deg; }
+  :global(html[data-calm]) .pack { rotate: none; }
+  .sleeve, .art { position: absolute; inset: 0; border: var(--border) solid var(--c-ink); box-shadow: var(--shadow-md); }
+  .sleeve { background: var(--c-flash); }
+  .sleeve::before { content: ''; position: absolute; inset: 0 0 auto; height: 9%; border-bottom: 2px dashed color-mix(in srgb, var(--c-ink) 40%, var(--c-flash)); }
+  .art { width: 100%; height: 100%; object-fit: cover; background: var(--c-flash); }
+  .pack :global(.disc) { position: absolute; left: 13%; top: 17%; width: 74%; }
+  [data-over] .pack:has(.art:not([hidden])) .sleeve { display: none; }
+  [data-over] .pack:has(.art:not([hidden])) :global(.disc) { left: auto; right: -11%; top: 6%; width: 88%; }
+  [data-over] .art { animation: show 300ms; }
+
+  .tries { display: flex; gap: 0.5rem; margin: 1.75rem 0 0.5rem; padding: 0; list-style: none; }
+  .tries li { display: grid; place-items: center; width: 2rem; height: 2rem; font-weight: 700; font-size: 1rem; line-height: 1; border: var(--border) solid var(--line); border-radius: 50%; background: var(--surface); }
+  .tries [data-state='miss'] { background: var(--c-ink); color: var(--c-flash); }
+  .tries [data-state='hit'] { background: var(--c-aura); color: var(--c-ink); }
+
+  /* the sheet is paper on the board: the same in every theme */
+  .sheet { position: relative; padding: 1.75rem 1.5rem 1.25rem; background: var(--c-flash); color: var(--c-ink); border: var(--border) solid var(--c-ink); box-shadow: var(--shadow-md); }
+  .sheet h2 { margin-bottom: 0.75rem; font-size: 1.25rem; font-stretch: 130%; }
+  dl { margin: 0; }
+  .row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; min-height: 3.25rem; border-top: 2px dotted color-mix(in srgb, var(--c-ink) 40%, var(--c-flash)); }
+  dt { font-size: 0.875rem; color: color-mix(in srgb, var(--c-ink) 75%, var(--c-flash)); }
+  dd { margin: 0; font-size: 1.1875rem; font-weight: 700; }
+  [data-clue] { animation: show 300ms; }
+  .bar { display: block; width: 60%; height: 1.625rem; background: var(--c-ink); clip-path: polygon(0 12%, 3% 0, 98% 6%, 100% 20%, 99% 92%, 60% 100%, 1% 94%); }
+  .row:nth-child(2) .bar { width: 34%; }
+  .row:nth-child(4) .bar { width: 30%; }
+  .row:nth-child(5) .bar { width: 74%; }
+  @keyframes show { from { opacity: 0; } }
+
+  .misses { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 1.125rem 0 0; padding: 0; list-style: none; }
+  .misses :global(li)::before { content: '×' / ''; margin-inline-end: 0.375rem; font-weight: 700; }
+
+  .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.375rem 0.75rem; margin-top: 1.5rem; }
+  .pick label { grid-column: 1 / -1; font-weight: 700; }
+  .pick .select { min-width: 0; width: 100%; }
+
+  .end { margin-bottom: 2.25rem; }
+  .end h2 { font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem); font-stretch: 130%; overflow-wrap: break-word; }
+  .end h2:focus { outline: none; }
+  .end p { margin-top: 0.375rem; white-space: pre-line; overflow-wrap: anywhere; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0 0.75rem; }
+
+  @media (max-width: 52rem) {
+    .game { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .pack { width: 12.5rem; margin-inline: auto; }
+    [data-over] .pack { translate: -0.625rem 0; }
+    .tries { justify-content: center; margin-top: 1.25rem; }
+    [data-count] { text-align: center; }
+  }
+  @media (max-width: 30rem) {
+    .sheet { padding-inline: 1rem; }
+    .sheet h2 { font-size: 1.125rem; font-stretch: 115%; }
+    .row { grid-template-columns: 6rem minmax(0, 1fr); }
+    .pick { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+    .actions .btn { width: 100%; }
+  }
+</style>

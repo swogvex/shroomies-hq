@@ -1,0 +1,42 @@
+---
+// Sends to the daily unmarked disc (Guess the release): Home and the tracker. No script: the whole strip is one link.
+import BlankDisc from './BlankDisc.astro';
+import { localePath, t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<a class="guess-teaser lift" href={localePath('/play/guess/', locale)}>
+  <span class="disc"><BlankDisc /></span>
+  <span class="words">
+    <span class="small">{t(locale, 'guess.kicker')}</span>
+    <span class="big">{t(locale, 'guess.teaser')}</span>
+  </span>
+  <span class="cta">{t(locale, 'guess.teaserCta')} <span aria-hidden="true">→</span></span>
+</a>
+
+<style>
+  .guess-teaser {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: var(--border) solid var(--line);
+    text-decoration: none;
+  }
+  .disc { rotate: -8deg; }
+  .words { display: grid; gap: 0.25rem; min-width: 0; }
+  .small { font-size: var(--fs-small); color: var(--muted); text-wrap: balance; }
+  .big { font: 900 var(--fs-h3) / 1.1 var(--font-display); font-stretch: 120%; text-wrap: balance; }
+  .cta { font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+  @media (max-width: 40rem) {
+    .guess-teaser { grid-template-columns: 3.75rem minmax(0, 1fr); padding-inline: 1rem; }
+    .cta { grid-column: 2; }
+  }
+</style>
