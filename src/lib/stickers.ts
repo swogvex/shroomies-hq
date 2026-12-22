@@ -17,10 +17,14 @@ export const LIVE_RULES = new Set([
   'room-backstage-controller', 'room-backstage-cases',
 ]);
 
-/** Today's date added once; the newest KEEP_VISITS different days kept, oldest first. */
+/** Today's date added once; the newest KEEP_VISITS different days kept, oldest first. Anything in storage that is not a date is dropped. */
 export function recordVisit(visits: readonly string[], today: string): string[] {
-  return [...new Set([...visits, today])].sort().slice(-KEEP_VISITS);
+  return [...new Set([...visits.filter((d) => typeof d === 'string' && DAY.test(d)), today])].sort().slice(-KEEP_VISITS);
 }
+
+/** The stickers in storage, without any entry whose date is not a date. */
+export const cleanOwned = (raw: Record<string, unknown>): Owned =>
+  Object.fromEntries(Object.entries(raw).filter((e): e is [string, string] => typeof e[1] === 'string' && DAY.test(e[1])));
 
 /** Rules a visit fires on its own: the first visit, a second different day, thirty different days. */
 export function visitRules(visits: readonly string[]): string[] {

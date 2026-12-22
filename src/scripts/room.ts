@@ -1,4 +1,5 @@
 // The room island (10-spec-room): light states, toggles, objects, the note, the list view and the room stickers.
+import { cleanOwned } from '../lib/stickers';
 import { readJSON } from '../lib/storage';
 import { fx, power } from './room-sound';
 import { earns, litInBase, nextState, overlayShown, stateFor, type Hotspot, type Room } from '../lib/room';
@@ -213,7 +214,7 @@ if (root) {
 
   // ---- stickers found so far, on the chip ----
   const found = root.querySelector<HTMLElement>('[data-found]')!;
-  const count = () => (found.textContent = String(Object.keys(readJSON<Record<string, string>>('stickers', {})).length));
+  const count = () => (found.textContent = String(Object.keys(cleanOwned(readJSON('stickers', {}))).length));
   document.addEventListener('shq:found', count);
   count();
 

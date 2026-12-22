@@ -130,7 +130,7 @@ const data = JSON.stringify({ eras, strings: { ...strings, fanLine: t(locale, 'a
 <script>
   import { localDateKey } from '../lib/dates';
   import { read, readJSON, write, writeJSON } from '../lib/storage';
-  import { decodeBackup, encodeBackup, hintFor, merge, type Owned, type Progress } from '../lib/stickers';
+  import { cleanOwned, decodeBackup, encodeBackup, hintFor, merge, type Progress } from '../lib/stickers';
 
   const root = document.querySelector<HTMLElement>('[data-album]')!;
   const { eras, strings: s, locale } = JSON.parse(root.querySelector('[data-album-data]')!.textContent!) as {
@@ -144,7 +144,7 @@ const data = JSON.stringify({ eras, strings: { ...strings, fanLine: t(locale, 'a
   const fill = (str: string, v: Record<string, string | number>) => str.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
   const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const progress = (): Progress => ({
-    stickers: readJSON<Owned>('stickers', {}),
+    stickers: cleanOwned(readJSON('stickers', {})),
     visits: readJSON<string[]>('visits', []),
     era: read('era'),
     opened: readJSON<string[]>('stickers-seen', []),
